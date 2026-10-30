@@ -1,4 +1,4 @@
-import { Quote, Sparkles, Star, TrendingUp } from "lucide-react";
+import { Quote, Sparkles, Star, TrendingUp, Users } from "lucide-react";
 import { FadeIn, ScaleIn, StaggerContainer, StaggerItem } from "@/components/motion";
 
 // Daniel's video testimonial slot. When the file lands, drop it in public/proof/
@@ -8,8 +8,22 @@ const ALL_YUKON_VIDEO: string | null = null;
 // Every claim on this block traces to a source someone outside the studio can check:
 // Daniel's own email + ChatGPT screenshot (2026-09-13), and the two Google reviews
 // quoted on the wall below. ChatGPT answers vary run to run, so this is shown as what
-// Daniel saw, never as a ranking we promise.
+// Daniel saw, never as a ranking we promise. Joe's $250K and Anthony's 30 members are
+// the owners' own counts from the 2026-10 results form (Joe: ~30 jobs x ~$8K avg job,
+// Bluewater was a client Jan-May 2026).
+const bluewaterStats = [
+  { value: "10,000+", label: "people sent to the site" },
+  { value: "~30", label: "jobs traced back to it" },
+  { value: "~$8K", label: "average job" },
+];
+
 const quickWins = [
+  {
+    icon: Users,
+    value: "30 new members",
+    label: "about $5K a month in value, and \"it has saved me a tremendous amount of time\"",
+    who: "Anthony Romero, Genius Fitness & MMA",
+  },
   {
     icon: Star,
     value: "0 → 11",
@@ -36,6 +50,63 @@ export function ProofResults() {
             Found on Google. <span className="text-primary">Picked by AI.</span>
           </h2>
         </FadeIn>
+
+        <ScaleIn>
+          <div className="glass-strong rounded-2xl border border-primary/40 shadow-glow overflow-hidden mb-5">
+            <div className="grid lg:grid-cols-2">
+              <div className="p-6 md:p-10 flex flex-col justify-center gap-6">
+                <div>
+                  <p className="font-heading font-bold text-6xl md:text-8xl text-primary leading-none">$250K</p>
+                  <p className="text-lg md:text-2xl font-heading font-semibold text-foreground mt-3">
+                    in work generated in under 6 months
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-3 gap-3">
+                  {bluewaterStats.map((s) => (
+                    <div key={s.label} className="rounded-xl bg-white/5 border border-white/10 p-3">
+                      <p className="font-heading font-bold text-xl md:text-2xl text-foreground">{s.value}</p>
+                      <p className="text-[11px] md:text-xs text-muted-foreground mt-1 leading-snug">{s.label}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <blockquote className="text-foreground/90 text-base md:text-lg leading-relaxed">
+                  <Quote size={24} className="text-primary/40 mb-2" aria-hidden />
+                  "Adam is a force to be reckoned with. Results oriented and on the same page as a company trying to
+                  succeed."
+                </blockquote>
+
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 shrink-0 rounded-xl bg-white flex items-center justify-center p-1.5">
+                    <img
+                      src="/logos/bluewater-stone.png"
+                      alt="Bluewater Stone Hardscaping"
+                      loading="lazy"
+                      className="max-w-full max-h-full object-contain"
+                    />
+                  </div>
+                  <div>
+                    <p className="font-heading font-semibold text-foreground">Joe Eddleston</p>
+                    <p className="text-xs text-muted-foreground">Bluewater Stone Hardscaping, Sarnia, ON (owner's count)</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-5 md:p-8 flex flex-col justify-center gap-3 bg-black/20 border-t lg:border-t-0 lg:border-l border-white/10">
+                <img
+                  src="/lovable-uploads/bluewater-stone.webp"
+                  alt="The Bluewater Stone Hardscaping website built by Saltarelli Web Studio"
+                  width={1280}
+                  height={720}
+                  loading="lazy"
+                  className="w-full rounded-xl border border-white/10"
+                />
+                <p className="text-xs text-muted-foreground">The site we built for Bluewater Stone.</p>
+              </div>
+            </div>
+          </div>
+        </ScaleIn>
 
         <ScaleIn>
           <div className="glass-strong rounded-2xl border border-primary/30 shadow-glow overflow-hidden">
@@ -117,7 +188,7 @@ export function ProofResults() {
           </div>
         </ScaleIn>
 
-        <StaggerContainer className="grid md:grid-cols-2 gap-5 mt-5">
+        <StaggerContainer className="grid md:grid-cols-3 gap-5 mt-5">
           {quickWins.map((w) => (
             <StaggerItem key={w.who}>
               <div className="glass rounded-xl p-6 border border-white/10 h-full flex items-start gap-4">
