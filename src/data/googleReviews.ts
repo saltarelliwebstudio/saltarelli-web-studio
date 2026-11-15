@@ -2,7 +2,7 @@
 // Generated from the GBP API dump (~/saltarelli-hub/data/reviews/sws-google-reviews.json,
 // refreshed with the gbp-post skill's dump_reviews.py). Never edit a quote by hand:
 // a paraphrased review is a quote the person never gave. The only changes are the
-// two corrections Adam approved (Claude Chaisson "Andrew" -> "Adam", Kyle McNabb's
+// two corrections Adam approved (plus Teresa's sign-off line, which is shown as her name) (Claude Chaisson "Andrew" -> "Adam", Kyle McNabb's
 // stray "11)" bracket) and collapsed line breaks.
 // Order is curated: strongest, most recent, most specific first.
 
@@ -14,13 +14,18 @@ export type GoogleReview = {
   date: string;
   stat?: { value: string; label: string };
   text: string;
+  /** The reviewer's own paragraph breaks, for long reviews shown in full. */
+  paragraphs?: string[];
 };
 
-export const GOOGLE_REVIEW_COUNT = 29;
+export const GOOGLE_REVIEW_COUNT = 34;
 export const GOOGLE_RATING = "5.0";
-export const GOOGLE_REVIEWS_AS_OF = "2026-10-02";
+export const GOOGLE_REVIEWS_AS_OF = "2026-11-15";
 
 export const googleReviews: GoogleReview[] = [
+  { name: "Dr. Teresa McFarland", business: "AcuPoint Wellness Clinic", date: "2026-11", text: "I’ve worked with Adam Saltarelli on SEO for my acupuncture practice, and I can’t recommend him highly enough. Adam does what he says he’s going to do. In this field that’s rare, and it’s made a real difference for my business in terms of website traffic, lead generation, and Google reviews. Adam finds effective fixes for SEO and digital marketing problems and suggests things I didn’t even know were possible. He’s proactive and sends me ideas before I think to ask, and he makes everything simple to put into practice. I especially appreciate how he walks me through automations step by step. I come away understanding how they work, instead of just being handed something I can’t manage. As a small business owner, the world of SEO and digital marketing can feel overwhelming and isolating. Having Adam on my team means I’m not doing it alone. If you’re looking for an SEO partner who is reliable, creative, and truly in your corner, Adam is the one to call.", paragraphs: ["I’ve worked with Adam Saltarelli on SEO for my acupuncture practice, and I can’t recommend him highly enough. Adam does what he says he’s going to do. In this field that’s rare, and it’s made a real difference for my business in terms of website traffic, lead generation, and Google reviews.", "Adam finds effective fixes for SEO and digital marketing problems and suggests things I didn’t even know were possible. He’s proactive and sends me ideas before I think to ask, and he makes everything simple to put into practice.", "I especially appreciate how he walks me through automations step by step. I come away understanding how they work, instead of just being handed something I can’t manage.", "As a small business owner, the world of SEO and digital marketing can feel overwhelming and isolating. Having Adam on my team means I’m not doing it alone. If you’re looking for an SEO partner who is reliable, creative, and truly in your corner, Adam is the one to call."] },
+  { name: "Janice Cook", date: "2026-10", text: "Adam is incredibly knowledgeable and has a great way of explaining things so they’re easy to understand, even for someone who isn’t particularly tech-savvy! I was impressed by how much valuable information and how many practical tips he was able to share in such a short amount of time. I walked away with useful strategies I can put into action right away to improve my business’s online presence and visibility. I really appreciated his approachable teaching style and willingness to share his expertise. Highly recommend!" },
+  { name: "David Harper", date: "2026-10", text: "Adam presented an amazing tour de force on how to clarify, understand, and evaluate Google and AI optimization this morning at the Niagara Falls Rankin Innovation Hub! He is a young rock star!" },
   { name: "Jim Powell", business: "Powell Electrical Contracting", date: "2026-10", text: "Adam was great to work with, had very quick turn around times, open to editing his work to meet our goals. His final product looks great, his monthly follow ups/reports are very detailed and have definitely made a difference in work intake volume. I would recommend Adam to any business looking to help boost their work intake volume." },
   { name: "Kyle McNabb", business: "Trades Pro Supply", date: "2026-09", stat: { value: "0 → 11", label: "five-star Google reviews in under a month" }, text: "Working with Adam has been an absolute pleasure. He fully understands his industry and is proficient in his work. He took us from zero reviews to 11 5 Star reviews in less than a month. Look forward to continuing our progress!" },
   { name: "Zachary Melnyk", business: "Melnyk Concrete", logo: "/logos/melnyk-concrete.png", date: "2026-02", text: "Adam has been a huge help to the business. He built out multiple automations to streamline our admin processes and took a lot of repetitive work off our plate. What stood out most was how responsive and thorough he was throughout the entire process. Anytime I needed adjustments, variations, or wanted to fine-tune how the automation worked, he handled it quickly and made sure everything was dialed in properly with our company's operating procedures. He’s knowledgeable, easy to communicate with, and clearly cares about doing things the right way, not just rushing to “get it done.” We’ll definitely be continuing to work with Adam moving forward and I’d recommend him to anyone looking to improve their systems and automate tasks the right way." },
@@ -46,6 +51,7 @@ export const googleReviews: GoogleReview[] = [
   { name: "Olivier Michel", date: "2025-12", text: "Salterelli web studio delivers high quality and timely websites. I highly recommend Adam because he’s amazing to work with." },
   { name: "Claude Chaisson", business: "Claude's Roofing", logo: "/logos/claudes-roofing.png", date: "2026-01", text: "I'm glad I found Adam to do this website for me. He made it easy and I appreciate it working with him and I. Thank you" },
   { name: "Michael La Spisa", date: "2026-06", text: "Adam is amazing! He's great to talk to and super friendly and easy to work with." },
+  { name: "Renee Guay", date: "2026-10", text: "Attended a workshop of Adam's, excellent information. Thank you!" },
   { name: "Ryan Mccooey", date: "2026-07", text: "So kind and helpful. He is truly a one of a kind human being and I couldn’t recommend more." },
   { name: "Matthew Acosta de la fuente", date: "2026-02", text: "Thank you for your awesome service. All your stuff you have done has been amazing!!!" },
 ];
