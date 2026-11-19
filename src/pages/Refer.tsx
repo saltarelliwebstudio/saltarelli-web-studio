@@ -6,6 +6,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
 import { businessSchema } from "@/lib/schema";
+import { trackFormLead } from "@/lib/analytics";
 import { supabase } from "@/integrations/supabase/client";
 
 // Referral page (Adam 2026-11-03). Submissions go through the same qualify-submit
@@ -72,6 +73,7 @@ const Refer = () => {
       });
       const payload = data as { error?: string } | null;
       if (error || payload?.error) throw new Error(payload?.error || error?.message || "Something went wrong.");
+      trackFormLead("refer_form");
       setStatus("success");
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Something went wrong. Please try again.");

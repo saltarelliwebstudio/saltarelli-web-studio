@@ -28,8 +28,17 @@ export const EMAIL = "saltarelliwebstudio@gmail.com";
  */
 export const LINKEDIN_URL = "https://www.linkedin.com/in/adamsaltarelli";
 
-/** Must match the links rendered in src/components/Footer.tsx. */
+/**
+ * The Google Business Profile, as a Maps CID URL. The CID was decoded from the
+ * review short link Adam confirmed on 2026-06-16 (g.page/r/CXhxacLPmqCqEAE,
+ * which Google redirects to ftid 0x43dac46faad45cd:0xaaa09acfc2697178).
+ * A CID URL is the stable form; the g.page link is a review shortcut.
+ */
+export const GBP_URL = "https://www.google.com/maps?cid=12294997199832052088";
+
+/** Social links must match the ones rendered in src/components/Footer.tsx. */
 export const SAME_AS = [
+  GBP_URL,
   "https://www.instagram.com/saltarelliwebstudio/",
   "https://www.facebook.com/profile.php?id=61585437915197",
   "https://www.youtube.com/@saltarelliwebstudio",
@@ -175,6 +184,10 @@ export const CITY_PAGES = [
   { city: "St. Catharines", slug: "web-design-st-catharines" },
   { city: "Fort Erie", slug: "web-design-fort-erie" },
   { city: "Crystal Beach", slug: "web-design-crystal-beach" },
+  { city: "Niagara Falls", slug: "web-design-niagara-falls" },
+  { city: "Grimsby", slug: "web-design-grimsby" },
+  { city: "Fonthill and Pelham", slug: "web-design-fonthill-pelham" },
+  { city: "Thorold and Niagara-on-the-Lake", slug: "web-design-thorold-niagara-on-the-lake" },
 ];
 
 /** Service pages (not city pages). Linked from the homepage, footer and every city page. */
@@ -261,7 +274,21 @@ export const profilePageSchema = {
  * Service schema for a city landing page.
  * `areaServed` is the single city so Google can tie the offering to the place.
  */
-export function cityServiceSchema(city: string, slug: string, description: string) {
+export function cityServiceSchema(
+  city: string,
+  slug: string,
+  description: string,
+  /** Real municipality names when one page covers more than one town. */
+  places?: string[],
+) {
+  const toCity = (name: string) => ({
+    "@type": "City",
+    name,
+    containedInPlace: {
+      "@type": "AdministrativeArea",
+      name: "Niagara Region, Ontario",
+    },
+  });
   return {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -275,14 +302,7 @@ export function cityServiceSchema(city: string, slug: string, description: strin
       telephone: TELEPHONE,
       url: SITE_URL,
     },
-    areaServed: {
-      "@type": "City",
-      name: city,
-      containedInPlace: {
-        "@type": "AdministrativeArea",
-        name: "Niagara Region, Ontario",
-      },
-    },
+    areaServed: places?.length ? places.map(toCity) : toCity(city),
     url: `${SITE_URL}/${slug}`,
   };
 }

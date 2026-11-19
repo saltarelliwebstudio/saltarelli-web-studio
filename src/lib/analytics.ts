@@ -40,15 +40,21 @@ export const trackButtonClick = (
 };
 
 /**
- * A form lead landed (homepage form, Get Found Score). Same GA event as a
- * Calendly booking, so both count as leads; `method` tells them apart.
+ * A form lead landed (homepage form, Get Found Score, referral form). Call it
+ * only AFTER qualify-submit returned success, never on click.
+ *
+ * Sends two GA4 events:
+ *  - `form_submit` with form_name, so GA reports show which form converted.
+ *    GA's automatic form_submit never fires here: these forms preventDefault
+ *    and post with fetch, so GA only ever saw `form_start`.
+ *  - `generate_lead`, the same event a Calendly booking sends, so every lead
+ *    lands in one number. Mark generate_lead as a key event in GA Admin.
  */
 export const trackFormLead = (method: string): void => {
   if (typeof window !== "undefined" && window.gtag) {
-    window.gtag("event", "generate_lead", {
-      method,
-      page_location: window.location.pathname,
-    });
+    const params = { method, form_name: method, page_location: window.location.pathname };
+    window.gtag("event", "form_submit", params);
+    window.gtag("event", "generate_lead", params);
   }
   trackEvent("form_lead", { method });
 };

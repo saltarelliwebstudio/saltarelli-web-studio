@@ -7,10 +7,10 @@ import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
 import { FadeIn, StaggerContainer, StaggerItem } from "@/components/motion";
 import { TrackedExternalLink } from "@/components/TrackedExternalLink";
-import { CalendlySection, CALENDLY_URL } from "@/components/CalendlyEmbed";
+import { CalendlySection } from "@/components/CalendlyEmbed";
 import { VslSlot } from "@/components/VslSlot";
 import { VSL, VSL_POSTER } from "@/config/vsl";
-import { withAttribution } from "@/lib/attribution";
+import { watchPageUrl } from "@/lib/attribution";
 import {
   Accordion,
   AccordionContent,
@@ -152,7 +152,7 @@ const GoogleAdsNiagara = () => (
             <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
               <Button variant="hero" size="lg" asChild>
                 <TrackedExternalLink
-                  href={withAttribution(CALENDLY_URL)}
+                  href={watchPageUrl()}
                   target="_blank"
                   rel="noopener noreferrer"
                   trackingLabel={`${SLUG}_hero_book_call`}

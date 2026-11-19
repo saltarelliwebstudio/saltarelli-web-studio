@@ -10,7 +10,7 @@ import { FadeIn } from "@/components/motion";
 import { TrackedExternalLink } from "@/components/TrackedExternalLink";
 import { CalendlySection, CALENDLY_URL } from "@/components/CalendlyEmbed";
 import { withAttribution } from "@/lib/attribution";
-import { cityServiceSchema, breadcrumbSchema, personSchema, CITY_PAGES, GOOGLE_ADS_PAGE } from "@/lib/schema";
+import { cityServiceSchema, breadcrumbSchema, personSchema, faqSchema, CITY_PAGES, GOOGLE_ADS_PAGE } from "@/lib/schema";
 
 interface CityPageLayoutProps {
   city: string;
@@ -21,6 +21,10 @@ interface CityPageLayoutProps {
   description: string;
   /** One-line promise shown under the h1. */
   intro: string;
+  /** Municipalities for the Service schema when one page covers several towns. */
+  places?: string[];
+  /** Local questions, rendered visibly and emitted as FAQPage schema. */
+  faq?: { q: string; a: string }[];
   children: React.ReactNode;
 }
 
@@ -38,6 +42,8 @@ export const CityPageLayout = ({
   title,
   description,
   intro,
+  places,
+  faq,
   children,
 }: CityPageLayoutProps) => {
   const others = CITY_PAGES.filter((c) => c.slug !== slug);
@@ -49,11 +55,13 @@ export const CityPageLayout = ({
         title={title}
         description={description}
         schema={[
-          cityServiceSchema(city, slug, description),
+          cityServiceSchema(city, slug, description, places),
           breadcrumbSchema(`Web Design in ${city}`, slug),
           // Who actually provides the service. These are the pages competing
           // on local intent, so the founder entity earns its bytes here.
           personSchema,
+          // Only when the questions are rendered below, as Google requires.
+          ...(faq?.length ? [faqSchema(faq)] : []),
         ]}
       />
 
@@ -100,6 +108,27 @@ export const CityPageLayout = ({
 
         {/* ── PAGE-SPECIFIC BODY ── */}
         {children}
+
+        {/* ── LOCAL FAQ (optional) ── */}
+        {faq?.length ? (
+          <section className="py-12 md:py-16 px-4 md:px-6 relative z-10">
+            <div className="container mx-auto max-w-3xl">
+              <FadeIn>
+                <h2 className="text-2xl md:text-3xl lg:text-4xl font-heading font-bold mb-6">
+                  Questions from {city} owners
+                </h2>
+                <div className="space-y-6">
+                  {faq.map((item) => (
+                    <div key={item.q}>
+                      <h3 className="font-heading font-semibold text-lg md:text-xl mb-2">{item.q}</h3>
+                      <p className="text-lg text-muted-foreground leading-relaxed">{item.a}</p>
+                    </div>
+                  ))}
+                </div>
+              </FadeIn>
+            </div>
+          </section>
+        ) : null}
 
         {/* ── NEARBY CITIES ── */}
         <section className="py-16 md:py-20 px-4 md:px-6 relative z-10">

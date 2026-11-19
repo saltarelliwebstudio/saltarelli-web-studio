@@ -15,7 +15,7 @@ import { SEO } from "@/components/SEO";
 import { TrackedLink } from "@/components/TrackedLink";
 import { TrackedExternalLink } from "@/components/TrackedExternalLink";
 import { CalendlyEmbed, CALENDLY_URL } from "@/components/CalendlyEmbed";
-import { withAttribution } from "@/lib/attribution";
+import { withAttribution, watchPageUrl } from "@/lib/attribution";
 import {
   Accordion,
   AccordionContent,
@@ -119,8 +119,8 @@ const Index = () => {
     <>
       <SEO
         canonical="/"
-        title="Niagara Google Ads & Local SEO | Saltarelli Web Studio"
-        description="More booked jobs from Google for Niagara businesses. Google Ads, local SEO and instant lead alerts in St. Catharines, Welland, Niagara Falls and Fort Erie."
+        title="Web Design Niagara & St. Catharines | Saltarelli Web Studio"
+        description="Web design, Google Ads and local SEO for St. Catharines and Niagara businesses. More booked jobs from Google, with a 60-day money-back guarantee."
         schema={[{
           // Name, address, phone, socials and the 12-city service area all come
           // from src/lib/schema.ts so they can't drift from the footer or the
@@ -223,8 +223,10 @@ const Index = () => {
                 className="flex flex-col sm:flex-row gap-4 justify-center px-4"
               >
                 <Button variant="hero" size="lg" asChild className="text-base">
+                  {/* Cold visitors watch the 8-minute video first, then book
+                      right under it (watch page, "not booked yet" variant). */}
                   <TrackedExternalLink
-                    href={withAttribution(CALENDLY)}
+                    href={watchPageUrl()}
                     trackingLabel="hero_book_call"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -327,8 +329,10 @@ const Index = () => {
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button variant="hero" size="lg" asChild>
                   <a
-                    href="#apply"
-                    onClick={() => trackButtonClick("how_it_works_book", "Book a Free Diagnostic Call", "#apply")}
+                    href={watchPageUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => trackButtonClick("how_it_works_book", "Book a Free Diagnostic Call", e.currentTarget.href)}
                     className="gap-2 inline-flex items-center justify-center"
                   >
                     Book a Free Diagnostic Call

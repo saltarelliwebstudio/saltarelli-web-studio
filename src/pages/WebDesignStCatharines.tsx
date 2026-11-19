@@ -9,8 +9,8 @@ const WebDesignStCatharines = () => (
   <CityPageLayout
     city="St. Catharines"
     slug="web-design-st-catharines"
-    title="Web Design in St. Catharines, ON"
-    description="Websites, Google reviews and local SEO for St. Catharines businesses. Built for Niagara's most competitive search market, where reviews decide the ranking."
+    title="St. Catharines Web Design & Local SEO"
+    description="Web design and local SEO for St. Catharines businesses. Websites, Google reviews and Google Ads built for Niagara's most competitive search market."
     intro="St. Catharines is the one Niagara market where you have real competition on Google. Ranking here is a different job than ranking in a small town, and it's won on reviews."
   >
     <CitySection heading="Here you are actually competing">

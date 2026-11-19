@@ -64,3 +64,24 @@ export const withAttribution = (url: string): string => {
   u.searchParams.set("utm_content", window.location.pathname);
   return u.toString();
 };
+
+/**
+ * The pre-call video page (separate Vercel project `sws-watch-page`, source
+ * ~/sws-specs). `src=site` switches it to the "not booked yet" variant: same
+ * video and proof, booking button straight under the video. The utm_* params
+ * are forwarded by that page to its /book Calendly embed, so a booking made
+ * there still shows where the visitor first came from.
+ */
+export const WATCH_PAGE_URL = "https://watch.saltarelliwebstudio.ca/";
+
+export const watchPageUrl = (): string => {
+  const u = new URL(WATCH_PAGE_URL);
+  u.searchParams.set("src", "site");
+  if (typeof window === "undefined") return u.toString();
+  if (!cached) captureFirstTouch();
+  u.searchParams.set("utm_source", cached?.source || "direct");
+  u.searchParams.set("utm_medium", "website");
+  u.searchParams.set("utm_campaign", cached?.landing || "/");
+  u.searchParams.set("utm_content", window.location.pathname);
+  return u.toString();
+};

@@ -31,6 +31,10 @@ const WebDesignWelland = React.lazy(() => import("./pages/WebDesignWelland"));
 const WebDesignFortErie = React.lazy(() => import("./pages/WebDesignFortErie"));
 const WebDesignCrystalBeach = React.lazy(() => import("./pages/WebDesignCrystalBeach"));
 const WebDesignStCatharines = React.lazy(() => import("./pages/WebDesignStCatharines"));
+const WebDesignNiagaraFalls = React.lazy(() => import("./pages/WebDesignNiagaraFalls"));
+const WebDesignGrimsby = React.lazy(() => import("./pages/WebDesignGrimsby"));
+const WebDesignFonthillPelham = React.lazy(() => import("./pages/WebDesignFonthillPelham"));
+const WebDesignThoroldNotl = React.lazy(() => import("./pages/WebDesignThoroldNotl"));
 
 const queryClient = new QueryClient();
 
@@ -67,6 +71,10 @@ const App = () => (
           <Route path="/web-design-fort-erie" element={<WebDesignFortErie />} />
           <Route path="/web-design-crystal-beach" element={<WebDesignCrystalBeach />} />
           <Route path="/web-design-st-catharines" element={<WebDesignStCatharines />} />
+          <Route path="/web-design-niagara-falls" element={<WebDesignNiagaraFalls />} />
+          <Route path="/web-design-grimsby" element={<WebDesignGrimsby />} />
+          <Route path="/web-design-fonthill-pelham" element={<WebDesignFonthillPelham />} />
+          <Route path="/web-design-thorold-niagara-on-the-lake" element={<WebDesignThoroldNotl />} />
 
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
