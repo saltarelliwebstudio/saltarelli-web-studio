@@ -73,9 +73,8 @@ const WebDesignWelland = () => (
         simply don't have.
       </p>
       <p>
-        Fifteen minutes down the canal in Port Colborne, I took a local gym to
-        number one on Google in the Niagara region in 60 days using the same
-        pieces: a proper site, a real Google profile, and reviews arriving
+        Fifteen minutes down the canal in Port Colborne, I helped a local gym
+        get found on Google using the same pieces: a proper site, a real Google profile, and reviews arriving
         steadily instead of in bursts. Nothing about that approach is specific to
         gyms, or to Port Colborne.
       </p>

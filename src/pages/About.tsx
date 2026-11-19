@@ -11,7 +11,7 @@ import { SEO } from "@/components/SEO";
 import { businessSchema, personSchema, profilePageSchema } from "@/lib/schema";
 import { TrackedLink } from "@/components/TrackedLink";
 import { TrackedExternalLink } from "@/components/TrackedExternalLink";
-import adamPhoto from "@/assets/adam-photo.png";
+import adamPhoto from "@/assets/adam-porch.jpg";
 import { CalendlySection, CALENDLY_URL } from "@/components/CalendlyEmbed";
 import { withAttribution } from "@/lib/attribution";
 
@@ -62,10 +62,10 @@ const About = () => {
           </motion.div>
 
           <FadeIn delay={0.2}>
-            <h1 className="text-4xl md:text-6xl font-heading font-bold mb-6">About Me</h1>
+            <h1 className="text-4xl md:text-6xl font-heading font-bold mb-6">Hi, I'm Adam</h1>
           </FadeIn>
           <FadeIn delay={0.3}>
-            <p className="text-xl text-muted-foreground">Web Designer • Runner • Martial Artist</p>
+            <p className="text-xl text-muted-foreground">Founder, Saltarelli Web Studio · Ultrarunner · Niagara</p>
           </FadeIn>
         </div>
       </section>
@@ -78,24 +78,28 @@ const About = () => {
               <div className="aspect-square rounded-2xl overflow-hidden">
                 <img 
                   src={adamPhoto} 
-                  alt="Adam - Web Designer" 
-                  className="w-full h-full object-cover object-top"
+                  alt="Adam Saltarelli"
+                  width={640}
+                  height={640}
+                  className="w-full h-full object-cover"
                 />
               </div>
             </div>
             <div>
+              <span className="inline-block rounded-full border border-primary/40 bg-primary/10 px-3 py-1 mb-4 text-xs font-medium uppercase tracking-wider text-primary">
+                The person you'll actually talk to
+              </span>
               <h2 className="text-3xl font-heading font-bold mb-6">
-                Hi, I'm Adam
+                Local systems, built by someone local
               </h2>
-              <p className="text-lg text-muted-foreground mb-4">I'm a tech-savvy guy from Ontario who sets up and manages websites, AI agents, and business automations. Ongoing systems that keep your business running smoothly. I combine practical design with quality workmanship, raised to believe if you won't do your best, don't bother.</p>
               <p className="text-lg text-muted-foreground mb-4">
-                Outside of design I train for marathons and practice MMA; that focus 
-                shows up in my attention to detail. Every project gets my full effort 
-                because your success matters to me.
+                I build websites, Google profiles and AI systems for local businesses across Niagara, so the phone rings and nothing slips through the cracks. Every client deals with me directly: no agency, no call centre, no runaround.
+              </p>
+              <p className="text-lg text-muted-foreground mb-4">
+                I started Saltarelli Web Studio to help the trades and local businesses I grew up around compete online. Today I work with electricians, contractors, clinics, realtors and more, setting up the systems that turn Google searches into booked jobs and taking the busywork off the owner's plate.
               </p>
               <p className="text-lg text-muted-foreground">
-                I believe in keeping things simple and effective. No unnecessary 
-                complexity, no inflated costs. Just honest work that delivers results.
+                Outside of work I run ultra distances for a cause, including 550 miles around Lake Ontario for Canadian Tire Jumpstart, and I coach at Genius Fitness &amp; MMA. Same rule everywhere: if you won't do your best, don't bother.
               </p>
             </div>
           </div>
@@ -146,7 +150,7 @@ const About = () => {
               <li className="flex items-start gap-3">
                 <span className="text-primary mt-1">•</span>
                 <div>
-                  <strong>Fast Setup:</strong> I can have your system set up and running within a few days. Then I handle everything ongoing so you never have to think about it.
+                  <strong>Fast Setup:</strong> Most builds go live in 7 to 14 days. Then I handle everything ongoing so you never have to think about it.
                 </div>
               </li>
               <li className="flex items-start gap-3">

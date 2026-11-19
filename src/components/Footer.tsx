@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Mail, Phone, Instagram, Facebook, Podcast, Linkedin, Youtube, Twitter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trackButtonClick } from "@/lib/analytics";
-import { CITY_PAGES } from "@/lib/schema";
+import { CITY_PAGES, GOOGLE_ADS_PAGE, TELEPHONE_HREF, TELEPHONE_DISPLAY } from "@/lib/schema";
 import logo from "@/assets/sws-logo.png";
 import { scrollToBooking } from "@/lib/scrollToBooking";
 
@@ -21,7 +21,7 @@ export const Footer = () => {
               <span className="font-heading font-bold text-lg">Saltarelli Web Studio</span>
             </div>
             <p className="text-muted-foreground mb-6 max-w-sm leading-relaxed">
-              Managed websites, Google reviews, and local SEO that get your business found on Google and bring in more customers. Because your success is my priority.
+              Google Ads, managed websites, Google reviews and local SEO that get your business found on Google and bring in more booked jobs. Because your success is my priority.
             </p>
             <div className="flex gap-4">
               <a href="https://www.instagram.com/saltarelliwebstudio/" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-all" aria-label="Instagram">
@@ -64,6 +64,11 @@ export const Footer = () => {
           <div>
             <h3 className="font-heading font-semibold mb-4">Service Area</h3>
             <ul className="space-y-3">
+              <li>
+                <Link to={`/${GOOGLE_ADS_PAGE.slug}`} className="text-muted-foreground hover:text-primary transition-colors">
+                  {GOOGLE_ADS_PAGE.label}
+                </Link>
+              </li>
               {CITY_PAGES.map((city) => (
                 <li key={city.slug}>
                   <Link to={`/${city.slug}`} className="text-muted-foreground hover:text-primary transition-colors">
@@ -81,9 +86,9 @@ export const Footer = () => {
           <div>
             <h3 className="font-heading font-semibold mb-4">Contact</h3>
             <div className="space-y-3">
-              <a href="tel:+12893029451" className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors">
+              <a href={TELEPHONE_HREF} className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors">
                 <Phone size={16} />
-                <span className="text-sm">(289) 302-9451</span>
+                <span className="text-sm">{TELEPHONE_DISPLAY}</span>
               </a>
               <a href="mailto:saltarelliwebstudio@gmail.com" className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors">
                 <Mail size={16} />

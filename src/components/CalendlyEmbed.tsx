@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { trackEvent } from "@/components/PageTracker";
 import { trackButtonClick } from "@/lib/analytics";
 import { withAttribution } from "@/lib/attribution";
+import { TELEPHONE_HREF, TELEPHONE_DISPLAY } from "@/lib/schema";
 
 export const CALENDLY_URL =
   "https://calendly.com/saltarelliwebstudio/30min";
@@ -131,6 +132,14 @@ export const CalendlySection = ({
             {subheading}
           </p>
         )}
+        {/* Every CTA section carries a tappable phone number (tracked as a
+            phone tap by PageTracker). Not everyone books online. */}
+        <p className="text-base text-muted-foreground mt-3">
+          Prefer the phone? Call{" "}
+          <a href={TELEPHONE_HREF} className="text-primary font-semibold hover:underline whitespace-nowrap">
+            {TELEPHONE_DISPLAY}
+          </a>
+        </p>
       </div>
       <CalendlyEmbed trackingLabel={trackingLabel} />
     </div>

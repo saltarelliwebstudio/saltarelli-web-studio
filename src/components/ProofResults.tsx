@@ -1,4 +1,4 @@
-import { Quote, Sparkles, Star, TrendingUp, Users } from "lucide-react";
+import { Clock, Quote, Sparkles, Target, TrendingUp, Users } from "lucide-react";
 import { FadeIn, ScaleIn, StaggerContainer, StaggerItem } from "@/components/motion";
 
 // Daniel's video testimonial slot. When the file lands, drop it in public/proof/
@@ -19,16 +19,26 @@ const bluewaterStats = [
 
 const quickWins = [
   {
+    // Owner's own text (verbatim in memory project_trades_pro_supply.md). Unnamed on
+    // purpose: the owner's survey asked for no business name, and the 11/12 case
+    // studies sent to Christian kept it unnamed. Name it only on Adam's go.
+    icon: Target,
+    value: "18 days",
+    label: "to hit a $5,000 web-sales goal set for six weeks out. \"He found us via Google.\"",
+    who: "Electrical supply company, owner's text",
+  },
+  {
     icon: Users,
     value: "30 new members",
     label: "about $5K a month in value, and \"it has saved me a tremendous amount of time\"",
     who: "Anthony Romero, Genius Fitness & MMA",
   },
   {
-    icon: Star,
-    value: "0 → 11",
-    label: "five-star Google reviews in under a month",
-    who: "Kyle McNabb, Trades Pro Supply",
+    // Teresa's own text, 2026-11-06; she approved this wording for the site 2026-11-07.
+    icon: Clock,
+    value: "3 minutes",
+    label: "from a new booking request to a booked patient. \"Because of your automation... So thank you!!\"",
+    who: "Teresa McFarland, AcuPoint Wellness Clinic",
   },
   {
     icon: TrendingUp,
@@ -188,7 +198,7 @@ export function ProofResults() {
           </div>
         </ScaleIn>
 
-        <StaggerContainer className="grid md:grid-cols-3 gap-5 mt-5">
+        <StaggerContainer className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mt-5">
           {quickWins.map((w) => (
             <StaggerItem key={w.who}>
               <div className="glass rounded-xl p-6 border border-white/10 h-full flex items-start gap-4">

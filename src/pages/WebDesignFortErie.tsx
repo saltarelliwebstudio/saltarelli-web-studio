@@ -57,8 +57,8 @@ const WebDesignFortErie = () => (
         and not.
       </p>
       <p>
-        Twenty minutes west in Port Colborne, I took a local gym to number one
-        on Google in the Niagara region in 60 days with the same three pieces:
+        Twenty minutes west in Port Colborne, I helped a local gym get found
+        on Google with the same three pieces:
         a real site, a filled-in Google profile, and a review engine so every
         happy customer was asked instead of being left to chance. Nothing about
         that is specific to gyms.

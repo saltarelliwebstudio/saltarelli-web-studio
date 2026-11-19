@@ -9,7 +9,7 @@ const WebDesignPortColborne = () => (
     city="Port Colborne"
     slug="web-design-port-colborne"
     title="Web Design in Port Colborne, Ontario"
-    description="Websites, Google reviews and local SEO for Port Colborne businesses. I'm based here. I took a local gym to #1 on Google in 60 days."
+    description="Websites, Google reviews and local SEO for Port Colborne businesses. I'm based here."
     intro="I live and work here. If you run a business in Port Colborne and you're not showing up when people search, that's a fixable problem, and it usually doesn't take long."
   >
     <CitySection heading="A small market is an advantage, not a problem">
@@ -38,16 +38,16 @@ const WebDesignPortColborne = () => (
 
     <CitySection heading="What that looked like for Genius Fitness & MMA">
       <p>
-        Anthony Romero runs Genius Fitness & MMA on West Street. He's a PFL world
-        champion who's fought on the UFC Contender Series, and he was running a
+        Anthony Romero runs Genius Fitness & MMA on West Street. He's fought on
+        the PFL Contender Series, and he was running a
         growing gym on manual check-ins, missed messages, and no way to book
         anything online.
       </p>
       <p>
         We built the site, set up the Google Business Profile properly, and got a
         review engine running so new members were actually asked for a review
-        instead of it being left to chance. Inside 60 days the gym was ranking
-        first on Google in the Niagara region for what it does. On the operations
+        instead of it being left to chance. Inside 60 days the gym was showing up
+        on Google for what it does. On the operations
         side he got a member portal and kiosk check-in, so the front desk stopped
         being a job.
       </p>

@@ -52,3 +52,19 @@ export const trackFormLead = (method: string): void => {
   }
   trackEvent("form_lead", { method });
 };
+
+/**
+ * A visitor tapped a tel: link. Not everyone fills a form: a phone tap is a lead
+ * too, so it gets its own GA event (mark `phone_click` as a key event in GA) and
+ * lands in our own tracker next to form leads. Fired by the sitewide click
+ * listener in PageTracker.tsx, so a new tel: link anywhere is covered for free.
+ */
+export const trackPhoneClick = (href: string): void => {
+  if (typeof window !== "undefined" && window.gtag) {
+    window.gtag("event", "phone_click", {
+      phone_number: href.replace(/^tel:/, ""),
+      page_location: window.location.pathname,
+    });
+  }
+  trackEvent("phone_click", { href });
+};

@@ -51,8 +51,8 @@ const WebDesignCrystalBeach = () => (
       </p>
       <p>
         Down the lake in Port Colborne, which swings the same way between July
-        and February, I took a local gym to number one on Google in the Niagara
-        region in 60 days with exactly those pieces: a real site, a proper
+        and February, I helped a local gym get found on Google with exactly
+        those pieces: a real site, a proper
         Google profile, and reviews arriving steadily instead of in bursts.
       </p>
     </CitySection>

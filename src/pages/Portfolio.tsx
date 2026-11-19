@@ -49,7 +49,7 @@ const featured: FeaturedStudy[] = [
     logo: "/logos/genius-fitness.webp",
     badges: ["Website", "Automation", "App"],
     blurb:
-      "A full digital system for UFC Contender Series fighter Anthony Romero's Niagara combat-sports gym: a custom website, automated member operations, and a native iOS app.",
+      "A full digital system for PFL Contender Series fighter Anthony Romero's Niagara combat-sports gym: a custom website, automated member operations, and a native iOS app.",
     result:
       "Website plus member portal, automated check-ins and notifications, and a published iOS app members carry in their pocket.",
     links: [

@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, Sparkles } from "lucide-react";
+import { Menu, X, Sparkles, Phone } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { trackButtonClick } from "@/lib/analytics";
 import logo from "@/assets/sws-logo.png";
 import { scrollToBooking } from "@/lib/scrollToBooking";
+import { TELEPHONE_HREF, TELEPHONE_DISPLAY } from "@/lib/schema";
 
 export const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -51,7 +52,8 @@ export const Header = () => {
     badge?: string;
   }> = [
     { href: "/", label: "Home" },
-    { href: "/portfolio", label: "Portfolio" },
+    { href: "/about", label: "About" },
+    { href: "/refer", label: "Refer & Earn" },
     { href: "/ai-operator-kit", label: "AI Operator Kit", badge: "FREE" },
     { href: "https://saltarelli-hub.vercel.app/login", label: "Dashboard", external: true },
   ];
@@ -108,13 +110,13 @@ export const Header = () => {
               whileHover={{ scale: 1.1, rotate: 5 }}
               transition={{ type: "spring", stiffness: 400, damping: 17 }}
             />
-            <span className="font-heading font-bold text-lg md:text-xl text-foreground hidden sm:block">
+            <span className="font-heading font-bold text-lg md:text-xl text-foreground hidden sm:block lg:hidden xl:block whitespace-nowrap">
               Saltarelli Web Studio
             </span>
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-10">
+          <div className="hidden lg:flex items-center gap-5 xl:gap-8">
             {navLinks.map((link) =>
               link.external ? (
                 <a
@@ -122,7 +124,7 @@ export const Header = () => {
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="relative text-sm font-medium transition-colors duration-300 inline-flex items-center gap-1.5 text-foreground/70 hover:text-foreground"
+                  className="relative text-sm font-medium whitespace-nowrap transition-colors duration-300 inline-flex items-center gap-1.5 text-foreground/70 hover:text-foreground"
                 >
                   {link.label}
                   {link.badge && (
@@ -135,7 +137,7 @@ export const Header = () => {
                 <Link
                   key={link.href}
                   to={link.href}
-                  className={`relative text-sm font-medium transition-colors duration-300 inline-flex items-center gap-1.5 ${
+                  className={`relative text-sm font-medium whitespace-nowrap transition-colors duration-300 inline-flex items-center gap-1.5 ${
                     location.pathname === link.href
                       ? "text-primary"
                       : "text-foreground/70 hover:text-foreground"
@@ -156,6 +158,16 @@ export const Header = () => {
                 </Link>
               )
             )}
+            {/* Icon only until there is room for the full number. */}
+            <a
+              href={TELEPHONE_HREF}
+              aria-label={`Call ${TELEPHONE_DISPLAY}`}
+              title={`Call ${TELEPHONE_DISPLAY}`}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary/80 transition-colors whitespace-nowrap"
+            >
+              <Phone size={16} />
+              <span className="hidden 2xl:inline text-foreground/80">{TELEPHONE_DISPLAY}</span>
+            </a>
             <Button variant="hero" size="sm" asChild className="ml-2">
               <a href="/#apply" onClick={(e) => { trackButtonClick("header_qualify", "Talk to an Expert", "#apply"); scrollToBooking(e); }} className="gap-2 inline-flex items-center">
                 <Sparkles size={16} />
@@ -164,10 +176,18 @@ export const Header = () => {
             </Button>
           </div>
 
-          {/* Mobile Menu Toggle */}
+          {/* Mobile: tap-to-call sits next to the menu toggle, always visible. */}
+          <div className="lg:hidden flex items-center gap-1 relative z-50">
+          <a
+            href={TELEPHONE_HREF}
+            aria-label={`Call ${TELEPHONE_DISPLAY}`}
+            className="w-10 h-10 flex items-center justify-center text-primary"
+          >
+            <Phone size={20} />
+          </a>
           <motion.button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="lg:hidden relative z-50 w-10 h-10 flex items-center justify-center text-foreground"
+            className="relative z-50 w-10 h-10 flex items-center justify-center text-foreground"
             aria-label="Toggle menu"
             whileTap={{ scale: 0.9 }}
           >
@@ -195,6 +215,7 @@ export const Header = () => {
               )}
             </AnimatePresence>
           </motion.button>
+          </div>
         </div>
 
         {/* Mobile Navigation Overlay */}

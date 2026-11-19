@@ -10,7 +10,7 @@ import { FadeIn } from "@/components/motion";
 import { TrackedExternalLink } from "@/components/TrackedExternalLink";
 import { CalendlySection, CALENDLY_URL } from "@/components/CalendlyEmbed";
 import { withAttribution } from "@/lib/attribution";
-import { cityServiceSchema, breadcrumbSchema, personSchema, CITY_PAGES } from "@/lib/schema";
+import { cityServiceSchema, breadcrumbSchema, personSchema, CITY_PAGES, GOOGLE_ADS_PAGE } from "@/lib/schema";
 
 interface CityPageLayoutProps {
   city: string;
@@ -118,6 +118,12 @@ export const CityPageLayout = ({
                     Web design in {c.city}
                   </Link>
                 ))}
+                <Link
+                  to={`/${GOOGLE_ADS_PAGE.slug}`}
+                  className="glass rounded-full px-6 py-3 text-primary border border-primary/40 hover:border-primary transition-colors"
+                >
+                  {GOOGLE_ADS_PAGE.label}
+                </Link>
                 <Link
                   to="/"
                   className="glass rounded-full px-6 py-3 text-muted-foreground hover:text-primary transition-colors"

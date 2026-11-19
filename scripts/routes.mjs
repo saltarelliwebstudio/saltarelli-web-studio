@@ -22,11 +22,13 @@ export const SITE_URL = "https://saltarelliwebstudio.ca";
 export const ROUTES = [
   { path: "/", source: "src/pages/Index.tsx", changefreq: "weekly", priority: "1.0" },
   { path: "/portfolio", source: "src/pages/Portfolio.tsx", changefreq: "weekly", priority: "0.8" },
+  { path: "/google-ads-niagara", source: "src/pages/GoogleAdsNiagara.tsx", changefreq: "monthly", priority: "0.9" },
   { path: "/web-design-port-colborne", source: "src/pages/WebDesignPortColborne.tsx", changefreq: "monthly", priority: "0.8" },
   { path: "/web-design-welland", source: "src/pages/WebDesignWelland.tsx", changefreq: "monthly", priority: "0.8" },
   { path: "/web-design-st-catharines", source: "src/pages/WebDesignStCatharines.tsx", changefreq: "monthly", priority: "0.8" },
   { path: "/web-design-fort-erie", source: "src/pages/WebDesignFortErie.tsx", changefreq: "monthly", priority: "0.8" },
   { path: "/web-design-crystal-beach", source: "src/pages/WebDesignCrystalBeach.tsx", changefreq: "monthly", priority: "0.8" },
+  { path: "/refer", source: "src/pages/Refer.tsx", changefreq: "monthly", priority: "0.6" },
   { path: "/get-started", source: "src/pages/GetStarted.tsx", changefreq: "monthly", priority: "0.7" },
   { path: "/score", source: "src/pages/GetFoundScore.tsx", changefreq: "monthly", priority: "0.6" },
   { path: "/ai-operator-kit", source: "src/pages/AiOperatorKit.tsx", changefreq: "monthly", priority: "0.7" },

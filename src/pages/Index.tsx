@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowRight, Sparkles, ShieldCheck, Star, CheckCircle, Calendar } from "lucide-react";
+import { ArrowRight, Sparkles, ShieldCheck, CheckCircle, Calendar } from "lucide-react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Starfield } from "@/components/Starfield";
@@ -8,6 +8,7 @@ import { Footer } from "@/components/Footer";
 import { TestimonialCard } from "@/components/TestimonialCard";
 import { TrustedBy } from "@/components/TrustedBy";
 import { ReviewWall } from "@/components/ReviewWall";
+import { ClientSpotlight } from "@/components/ClientSpotlight";
 import { ProofResults } from "@/components/ProofResults";
 import { FadeIn, StaggerContainer, StaggerItem, ScaleIn } from "@/components/motion";
 import { SEO } from "@/components/SEO";
@@ -25,7 +26,9 @@ import logo from "@/assets/sws-logo.png";
 import adamsEyeMark from "@/assets/adams-eye-mark.svg";
 import { supabase } from "@/integrations/supabase/client";
 import { trackButtonClick, trackFormLead } from "@/lib/analytics";
-import { businessSchema, personSchema, SERVICE_TYPES, faqSchema, CITY_PAGES } from "@/lib/schema";
+import { businessSchema, personSchema, SERVICE_TYPES, faqSchema, CITY_PAGES, GOOGLE_ADS_PAGE, TELEPHONE_HREF, TELEPHONE_DISPLAY } from "@/lib/schema";
+import { VslSlot } from "@/components/VslSlot";
+import { VSL, VSL_POSTER } from "@/config/vsl";
 
 // Booking is the primary conversion. Warm inbound should never have to fill out a
 // form to reach Adam -- every prominent CTA points here, and the #apply section
@@ -34,36 +37,60 @@ const CALENDLY = CALENDLY_URL;
 
 const smartStackCards = [
   {
+    emoji: "📣",
+    name: "Google Ads",
+    tagline: "Show up for the jobs you want",
+    detail: "We build and run your campaigns so you're seen when people search for what you do. Your ad budget goes to Google directly.",
+  },
+  {
     emoji: "🌐",
     name: "Managed Website",
-    tagline: "Built to rank and convert",
-    detail:
-      "We refine the entire front end and back end into a fast, mobile-first site built to rank on Google and turn visitors into calls. Hosting, updates, and edits all handled for you.",
+    tagline: "Built to turn visits into calls",
+    detail: "A fast, mobile-first site built to show up on Google. Hosting, updates and edits handled for you.",
   },
   {
     emoji: "⭐",
     name: "Google Review Engine",
-    tagline: "More 5-star reviews, higher rankings",
-    detail:
-      "More reviews means a higher spot in Google's local results, which means more customers find you first. The more you stack up, the higher you climb.",
+    tagline: "More 5-star reviews",
+    detail: "Every happy customer gets asked for a review, so more people pick you in the local results.",
   },
   {
     emoji: "📈",
-    name: "SEO + Systems",
-    tagline: "The engine that gets you to the top",
-    detail:
-      "Local SEO, Google Business Profile optimization, and the automations that capture every lead and notify you the second one comes in, so nothing slips through the cracks.",
+    name: "Google Profile + SEO",
+    tagline: "Get found, never miss a lead",
+    detail: "Your Google Business Profile and local SEO done properly, plus an alert the second a new lead comes in.",
+  },
+];
+
+// Mirrors the pre-call video (watch.saltarelliwebstudio.ca): ads first for calls
+// now, SEO for the long run, no missed leads, one place to see it all.
+const howItWorksSteps = [
+  {
+    title: "Show up at the top of Google today",
+    desc: "We run Google Ads aimed at buyers in your area. Bad searches get cut in the first days, so your budget goes to people ready to book. Every call is tracked.",
+  },
+  {
+    title: "Get found for the long run",
+    desc: "We work on your website and Google profile every month, with a page for every service you offer. Over time more customers find you without you paying for the click.",
+  },
+  {
+    title: "Never miss a lead",
+    desc: "Every lead hits your phone the second it comes in. Every finished job gets a review request, so the next customer picks you.",
+  },
+  {
+    title: "See every lead in one place",
+    desc: "One dashboard shows every call and form lead. You get a monthly report and a check-in call, so you always know what is working.",
   },
 ];
 
 const faqItems = [
   {
     q: "What exactly do I get?",
-    a: "A managed website, a Google review engine, and the local SEO that gets you ranking. I build it, I manage it, and I keep you climbing Google. It's one simple monthly plan with everything included.",
+    a: "A managed website, your Google Business Profile, Google Ads run for the jobs you want, a Google review engine, and the local SEO that gets you found. I build it, I manage it, and I keep you climbing Google. It's one simple monthly plan with everything included. Your Google Ads budget is paid to Google directly.",
   },
   {
     q: "How does the 60-day guarantee work?",
-    a: "If you're not satisfied inside the first 60 days, you get a full refund. Every dollar back, no awkward conversation, no fine print, and no conditions tied to review counts or ranking positions. That's the Clean Hands Guarantee.",
+    a: "If you're not satisfied in your first 60 days after launch, you get your monthly fees back. No awkward conversation, no fine print, and no conditions tied to review counts or ranking positions. The setup fee covers the build work and isn't refunded. That's the Clean Hands Guarantee.",
   },
   {
     q: "What kind of businesses is this for?",
@@ -71,7 +98,7 @@ const faqItems = [
   },
   {
     q: "Can you guarantee I'll be #1 on Google?",
-    a: "No one honestly can. Your market decides that. What I can show you: a 24/7 gym in Port Colborne went to number one on Google in the Niagara region in 60 days with the same site, review engine and local SEO I'd build for you. And if you're not satisfied in the first 60 days, you get your money back.",
+    a: "No one honestly can. Your market decides that. What I can promise: your site, Google profile, review engine and local SEO done properly, and a monthly report with the real numbers. And if you're not satisfied in your first 60 days, you get your monthly fees back.",
   },
   {
     q: "What areas do you serve?",
@@ -92,8 +119,8 @@ const Index = () => {
     <>
       <SEO
         canonical="/"
-        title="Niagara Web Design & Local SEO | Saltarelli Web Studio"
-        description="Niagara web design, Google reviews and local SEO for trades and local businesses in St. Catharines, Welland, Niagara Falls, Fort Erie and Port Colborne. 60-day money-back guarantee."
+        title="Niagara Google Ads & Local SEO | Saltarelli Web Studio"
+        description="More booked jobs from Google for Niagara businesses. Google Ads, local SEO and instant lead alerts in St. Catharines, Welland, Niagara Falls and Fort Erie."
         schema={[{
           // Name, address, phone, socials and the 12-city service area all come
           // from src/lib/schema.ts so they can't drift from the footer or the
@@ -172,9 +199,9 @@ const Index = () => {
                 }}
                 className="text-3xl sm:text-4xl md:text-5xl xl:text-6xl font-heading font-bold mb-5 leading-[1.1] max-w-5xl mx-auto text-balance"
               >
-                We Build Websites That{" "}
+                We Get High-Ticket Local Businesses{" "}
                 <span className="text-primary glow-text">
-                  Get Your Phone Ringing
+                  More Booked Jobs From Google
                 </span>
               </motion.h1>
 
@@ -185,7 +212,7 @@ const Index = () => {
                 transition={{ duration: 0.6, delay: 0.4 }}
                 className="text-[15px] sm:text-base md:text-lg text-foreground/75 mb-8 max-w-2xl mx-auto leading-relaxed px-2 sm:px-4"
               >
-                Most local businesses are stuck relying on word of mouth, referrals and paid lead sites. We replace all of that with one system that gets you found on Google, collects 5-star reviews and follows up on every lead, so more calls turn into booked jobs. Not satisfied in 60 days? You get your money back.
+                Google Ads that put you at the top of Google now, local SEO that gets you found for the long run, and every lead sent straight to your phone so you never miss one.
               </motion.p>
 
               {/* CTA Buttons */}
@@ -204,7 +231,7 @@ const Index = () => {
                     className="gap-2 inline-flex items-center justify-center"
                   >
                     <Calendar size={18} />
-                    Talk to an Expert
+                    Book a Free Diagnostic Call
                   </TrackedExternalLink>
                 </Button>
                 <Button variant="cosmic" size="lg" asChild className="text-base">
@@ -219,13 +246,108 @@ const Index = () => {
                 </Button>
               </motion.div>
 
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.6, delay: 0.7 }}
+                className="mt-5 text-sm text-foreground/70 px-4"
+              >
+                Month to month. If you're not satisfied inside the first 60 days, you get your money back.
+                <span className="block sm:inline sm:ml-1">
+                  Or call{" "}
+                  <a href={TELEPHONE_HREF} className="text-primary font-semibold hover:underline whitespace-nowrap">
+                    {TELEPHONE_DISPLAY}
+                  </a>
+                </span>
+              </motion.p>
 
+              {/* Short VSL. Set VSL.home in src/config/vsl.ts; empty = hidden. */}
+              <VslSlot
+                url={VSL.home}
+                poster={VSL_POSTER.home}
+                title="How we get local businesses more booked jobs from Google"
+                trackingLabel="home_hero_vsl"
+                className="mt-10"
+              />
             </div>
           </div>
         </section>
 
         {/* ──────────── TRUSTED BY (CLIENT LOGOS) ──────────── */}
         <TrustedBy />
+
+        {/* ──────────── HOW IT WORKS (4 steps, same order as the pre-call video) ──────────── */}
+        <section id="how-it-works" className="py-20 md:py-28 px-4 md:px-6 relative z-10">
+          <div className="container mx-auto max-w-4xl">
+            <FadeIn className="text-center mb-12 md:mb-16">
+              <span className="text-primary font-bold text-sm tracking-widest uppercase mb-3 block">
+                How It Works
+              </span>
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold mb-4">
+                Four Steps to More{" "}
+                <span className="text-primary">Booked Jobs</span>
+              </h2>
+              <p className="text-muted-foreground max-w-xl mx-auto">
+                Ads bring in calls now. SEO builds the calls you don't pay for. Nothing slips through the cracks.
+              </p>
+            </FadeIn>
+
+            <div className="max-w-2xl mx-auto">
+              {howItWorksSteps.map((step, idx) => (
+                <FadeIn key={step.title} delay={idx * 0.1}>
+                  <div className="relative flex gap-4 md:gap-6 group">
+                    <div className="flex flex-col items-center">
+                      <motion.div
+                        whileHover={{ scale: 1.1 }}
+                        className="w-12 h-12 md:w-14 md:h-14 shrink-0 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground font-bold text-lg shadow-glow transition-shadow duration-300"
+                      >
+                        {idx + 1}
+                      </motion.div>
+                      {idx < howItWorksSteps.length - 1 && (
+                        <div className="w-0.5 h-full bg-border mt-3 group-hover:bg-primary/50 transition-colors duration-500" />
+                      )}
+                    </div>
+                    <div className="flex-1 pb-10 md:pb-12">
+                      <h3 className="font-heading font-semibold text-lg md:text-xl mb-2 group-hover:text-primary transition-colors duration-300">
+                        {step.title}
+                      </h3>
+                      <p className="text-muted-foreground leading-relaxed">
+                        {step.desc}
+                      </p>
+                    </div>
+                  </div>
+                </FadeIn>
+              ))}
+            </div>
+
+            <FadeIn className="text-center">
+              <p className="text-sm text-muted-foreground mb-6 max-w-xl mx-auto">
+                Month to month. If you're not satisfied inside the first 60 days, you get your money back.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Button variant="hero" size="lg" asChild>
+                  <a
+                    href="#apply"
+                    onClick={() => trackButtonClick("how_it_works_book", "Book a Free Diagnostic Call", "#apply")}
+                    className="gap-2 inline-flex items-center justify-center"
+                  >
+                    Book a Free Diagnostic Call
+                    <ArrowRight size={18} />
+                  </a>
+                </Button>
+                <Button variant="outline" size="lg" asChild>
+                  <TrackedLink
+                    to={`/${GOOGLE_ADS_PAGE.slug}`}
+                    trackingLabel="how_it_works_google_ads"
+                    className="gap-2 inline-flex items-center justify-center"
+                  >
+                    How our Google Ads work
+                  </TrackedLink>
+                </Button>
+              </div>
+            </FadeIn>
+          </div>
+        </section>
 
         {/* ──────────── GENIUS FITNESS CASE STUDY ──────────── */}
         <section className="py-20 md:py-28 px-4 md:px-6 relative z-10">
@@ -235,11 +357,11 @@ const Index = () => {
                 Featured Client
               </span>
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold mb-4">
-                See Why UFC Contender Series Fighter{" "}
+                See Why PFL Contender Series Fighter{" "}
                 <span className="text-primary">Anthony Romero</span> Uses the Stack
               </h2>
               <p className="text-sm text-muted-foreground">
-                PFL World Champion · Owner, Genius Fitness & MMA, Port Colborne, Ontario
+                Owner, Genius Fitness & MMA, Port Colborne, Ontario
               </p>
             </FadeIn>
 
@@ -298,56 +420,8 @@ const Index = () => {
         {/* ──────────── REAL RESULTS (All Yukon + quick wins) ──────────── */}
         <ProofResults />
 
-        {/* ──────────── CLIENT SPOTLIGHT (Luke Ellis) ──────────── */}
-        <section className="py-16 md:py-24 px-4 md:px-6 relative z-10">
-          <div className="container mx-auto max-w-4xl">
-            <FadeIn className="text-center mb-10">
-              <span className="text-primary font-bold text-sm tracking-widest uppercase mb-3 block">
-                Client Spotlight
-              </span>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold">
-                "The value created for my business is{" "}
-                <span className="text-primary">beyond measurable.</span>"
-              </h2>
-            </FadeIn>
-
-            <ScaleIn>
-              <div className="glass-strong rounded-2xl border border-primary/30 shadow-glow p-6 md:p-10">
-                <div className="flex items-center gap-2 mb-5">
-                  <div className="flex gap-0.5">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} size={18} className="fill-primary text-primary" />
-                    ))}
-                  </div>
-                  <span className="text-xs text-muted-foreground">Shared publicly on Facebook</span>
-                </div>
-
-                <div className="space-y-4 text-foreground/90 text-base md:text-lg leading-relaxed">
-                  <p>
-                    "Been on the phone all morning with our new website developer Adam. He's 17 years old. This guy knows AI like nobody I've met.
-                  </p>
-                  <p>
-                    I met him in a Tim Hortons at 10pm a couple months ago. I was in the bathroom when my phone rang, declined it 3 times, then finally picked up. It was Adam, saying he was outside staring at my company van, telling me he'd already built me a whole new website while I was in the bathroom, using AI.
-                  </p>
-                  <p>
-                    Today we hopped on a call and within 2 hours he helped us streamline every aspect of the business. Automated booking, leads, AI phone calls. You name it, we touched on it. This kid is 17, and in 2 hours made more than most do in a day.
-                  </p>
-                  <p>
-                    The value created for my business is beyond measurable. He should have charged us double or triple what he did. We signed up for a monthly subscription to integrate every new AI feature we can into the business.
-                  </p>
-                  <p className="text-foreground font-semibold">
-                    The world is changing. Change with it or get left behind."
-                  </p>
-                </div>
-
-                <div className="mt-6 pt-6 border-t border-white/10">
-                  <p className="font-heading font-semibold text-foreground">Luke Ellis</p>
-                  <p className="text-sm text-muted-foreground">Owner, Luxury Details</p>
-                </div>
-              </div>
-            </ScaleIn>
-          </div>
-        </section>
+        {/* ──────────── CLIENT SPOTLIGHT (rotating: Luke, Teresa, Zach, Marc) ──────────── */}
+        <ClientSpotlight />
 
         {/* ──────────── GOOGLE REVIEW WALL (data: src/data/googleReviews.ts) ──────────── */}
         <ReviewWall />
@@ -427,65 +501,6 @@ const Index = () => {
           </div>
         </section>
 
-        {/* ──────────── HOW IT WORKS ──────────── */}
-        <section className="py-20 md:py-28 px-4 md:px-6 relative z-10">
-          <div className="container mx-auto max-w-4xl">
-            <FadeIn className="text-center mb-12 md:mb-16">
-              <span className="text-primary font-bold text-sm tracking-widest uppercase mb-3 block">
-                The Process
-              </span>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold mb-4">
-                Three Steps. Then It Just{" "}
-                <span className="text-primary">Runs.</span>
-              </h2>
-            </FadeIn>
-
-            <div className="max-w-2xl mx-auto">
-              {[
-                {
-                  num: 1,
-                  title: "Apply & Qualify",
-                  desc: "Tell me about your business in a quick form or call. I look at your Google presence and tell you honestly whether I can help. I only take 5 clients a month.",
-                },
-                {
-                  num: 2,
-                  title: "Build & Rank",
-                  desc: "I build your site, set up your review engine, and dial in your local SEO. You approve everything before it goes live.",
-                },
-                {
-                  num: 3,
-                  title: "You Climb. Jobs Come In.",
-                  desc: "You start climbing Google, reviews roll in, and the calls follow. If you're not satisfied with what we've done in 60 days, you don't pay a cent.",
-                },
-              ].map((step, idx) => (
-                <FadeIn key={idx} delay={idx * 0.15}>
-                  <div className="relative flex gap-4 md:gap-6 group">
-                    <div className="flex flex-col items-center">
-                      <motion.div
-                        whileHover={{ scale: 1.1 }}
-                        className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground font-bold text-lg shadow-glow transition-shadow duration-300"
-                      >
-                        {step.num}
-                      </motion.div>
-                      {idx < 2 && (
-                        <div className="w-0.5 h-full bg-border mt-3 group-hover:bg-primary/50 transition-colors duration-500" />
-                      )}
-                    </div>
-                    <div className="flex-1 pb-10 md:pb-12">
-                      <h3 className="font-heading font-semibold text-lg md:text-xl mb-2 group-hover:text-primary transition-colors duration-300">
-                        {step.title}
-                      </h3>
-                      <p className="text-muted-foreground leading-relaxed">
-                        {step.desc}
-                      </p>
-                    </div>
-                  </div>
-                </FadeIn>
-              ))}
-            </div>
-          </div>
-        </section>
-
         {/* ──────────── CLEAN HANDS GUARANTEE ──────────── */}
         <section className="py-20 md:py-28 px-4 md:px-6 relative z-10">
           <div className="container mx-auto max-w-3xl">
@@ -503,13 +518,13 @@ const Index = () => {
                     Clean Hands Guarantee
                   </h2>
                   <p className="text-muted-foreground text-base md:text-lg leading-relaxed max-w-2xl mx-auto mb-4">
-                    If you're not satisfied inside the first 60 days, I'll refund
-                    every dollar you paid. No awkward conversation. No fine print.
+                    If you're not satisfied in your first 60 days after launch,
+                    I'll refund your monthly fees. No awkward conversation. No fine print.
                     No conditions tied to review counts or ranking positions.
                   </p>
                   <p className="text-sm text-muted-foreground italic">
                     I don't promise #1. That's up to your market. I promise to do
-                    the work right, or you don't pay for it.
+                    the work right, or you get your monthly fees back.
                   </p>
                 </div>
               </div>
@@ -527,7 +542,7 @@ const Index = () => {
                 Local to Niagara
               </span>
               <h2 className="text-3xl md:text-4xl font-heading font-bold mb-4">
-                Web design and local SEO across the Niagara Region
+                Google Ads, web design and local SEO across the Niagara Region
               </h2>
               <p className="text-muted-foreground text-base md:text-lg leading-relaxed mb-6">
                 I live and work in Niagara. Every town here is its own Google
@@ -545,6 +560,13 @@ const Index = () => {
                     Web design in {c.city}
                   </TrackedLink>
                 ))}
+                <TrackedLink
+                  to={`/${GOOGLE_ADS_PAGE.slug}`}
+                  trackingLabel="home_city_google_ads"
+                  className="glass rounded-full border border-primary/40 px-4 py-2 text-sm font-semibold text-primary hover:border-primary transition-colors"
+                >
+                  {GOOGLE_ADS_PAGE.label}
+                </TrackedLink>
               </div>
             </FadeIn>
           </div>
@@ -591,7 +613,7 @@ const Index = () => {
           <div className="container mx-auto max-w-5xl">
             <FadeIn className="text-center mb-10">
               <span className="text-primary font-bold text-sm tracking-widest uppercase mb-3 block">
-                Free Strategy Call
+                Free Diagnostic Call
               </span>
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold mb-4">
                 Grab a time that works
@@ -599,7 +621,11 @@ const Index = () => {
               <p className="text-muted-foreground max-w-xl mx-auto">
                 30 minutes on Google Meet, no pressure. I'll have looked at your
                 site, your Google profile and your reviews before we talk, and
-                I'll show you where the calls are leaking.
+                I'll show you where the calls are leaking. Prefer the phone? Call{" "}
+                <a href={TELEPHONE_HREF} className="text-primary font-semibold hover:underline whitespace-nowrap">
+                  {TELEPHONE_DISPLAY}
+                </a>
+                .
               </p>
             </FadeIn>
 
@@ -677,7 +703,11 @@ const Index = () => {
                     </a>
                   </Button>
                   <p className="mt-5 text-sm text-white/80">
-                    Not ready yet?{" "}
+                    Rather talk now? Call{" "}
+                    <a href={TELEPHONE_HREF} className="text-white font-semibold underline underline-offset-4 whitespace-nowrap">
+                      {TELEPHONE_DISPLAY}
+                    </a>
+                    .{" "}Not ready yet?{" "}
                     <TrackedLink
                       to="/score?src=home-final"
                       trackingLabel="final_get_found_score"

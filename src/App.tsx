@@ -19,7 +19,9 @@ const About = React.lazy(() => import("./pages/About"));
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import SmsOptIn from "./pages/SmsOptIn";
+import Refer from "./pages/Refer";
 const Portfolio = React.lazy(() => import("./pages/Portfolio"));
+const GoogleAdsNiagara = React.lazy(() => import("./pages/GoogleAdsNiagara"));
 const GetStarted = React.lazy(() => import("./pages/GetStarted"));
 const AiOperatorKit = React.lazy(() => import("./pages/AiOperatorKit"));
 const GetFoundScore = React.lazy(() => import("./pages/GetFoundScore"));
@@ -50,7 +52,10 @@ const App = () => (
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/sms" element={<SmsOptIn />} />
+          <Route path="/refer" element={<Refer />} />
           <Route path="/portfolio" element={<Portfolio />} />
+          {/* Service page. Also in scripts/routes.mjs (prerender + sitemap). */}
+          <Route path="/google-ads-niagara" element={<GoogleAdsNiagara />} />
           <Route path="/get-started" element={<GetStarted />} />
           <Route path="/ai-operator-kit" element={<AiOperatorKit />} />
           <Route path="/score" element={<GetFoundScore />} />

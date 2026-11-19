@@ -15,6 +15,10 @@ export const LOGO_URL = `${SITE_URL}/sws-logo.png`;
 
 /** The one public business line. See also: src/components/Footer.tsx. */
 export const TELEPHONE = "+1-289-302-9451";
+/** Same number, for tel: links and visible text. Every tel: link on the site
+ *  is tracked as a phone tap by the click listener in PageTracker.tsx. */
+export const TELEPHONE_HREF = "tel:+12893029451";
+export const TELEPHONE_DISPLAY = "(289) 302-9451";
 export const EMAIL = "saltarelliwebstudio@gmail.com";
 
 /**
@@ -173,12 +177,16 @@ export const CITY_PAGES = [
   { city: "Crystal Beach", slug: "web-design-crystal-beach" },
 ];
 
+/** Service pages (not city pages). Linked from the homepage, footer and every city page. */
+export const GOOGLE_ADS_PAGE = { label: "Google Ads in Niagara", slug: "google-ads-niagara" };
+
 export const SERVICE_TYPES = [
   "Local SEO",
   "Web Design",
   "Website Management",
   "Google Business Profile Optimization",
   "Review Management",
+  "Google Ads Management",
 ];
 
 /**
@@ -194,7 +202,7 @@ export const businessSchema = {
   logo: LOGO_URL,
   image: LOGO_URL,
   description:
-    "Managed websites, Google review engines, and local SEO that get local businesses ranking at the top of Google in 60 days. Guaranteed, or you don't pay.",
+    "Managed websites, Google Business Profile, Google Ads and review requests that get Niagara businesses more booked jobs from Google. Backed by a 60-day money-back guarantee on the monthly fee.",
   telephone: TELEPHONE,
   email: EMAIL,
   address: POSTAL_ADDRESS,
