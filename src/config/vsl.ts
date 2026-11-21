@@ -9,9 +9,11 @@
  * e.g. "/vsl/home.mp4" for a file dropped in public/vsl/.
  */
 export const VSL = {
-  home: "",
+  home: "/vsl/sws-home-v4.mp4",
   googleAds: "",
 } as const;
 
 /** Optional poster image for .mp4 VSLs (YouTube uses its own thumbnail). */
-export const VSL_POSTER: Partial<Record<keyof typeof VSL, string>> = {};
+export const VSL_POSTER: Partial<Record<keyof typeof VSL, string>> = {
+  home: "/vsl/sws-home-poster.jpg",
+};

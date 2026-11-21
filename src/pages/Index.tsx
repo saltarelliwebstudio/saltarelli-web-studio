@@ -165,7 +165,7 @@ const Index = () => {
                 initial={{ opacity: 0, scale: 0.5, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                className="mb-8 flex justify-center"
+                className="mb-5 md:mb-6 flex justify-center"
               >
                 <motion.div
                   animate={{ y: [-10, 10, -10] }}
@@ -180,7 +180,7 @@ const Index = () => {
                   <img
                     src={logo}
                     alt="Saltarelli Web Studio"
-                    className="h-20 w-20 md:h-32 md:w-32 relative z-10 drop-shadow-2xl"
+                    className="h-16 w-16 md:h-20 md:w-20 relative z-10 drop-shadow-2xl"
                     width={160}
                     height={160}
                     fetchPriority="high"
@@ -210,10 +210,19 @@ const Index = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.4 }}
-                className="text-[15px] sm:text-base md:text-lg text-foreground/75 mb-8 max-w-2xl mx-auto leading-relaxed px-2 sm:px-4"
+                className="text-[15px] sm:text-base md:text-lg text-foreground/75 mb-6 max-w-2xl mx-auto leading-relaxed px-2 sm:px-4"
               >
                 Google Ads that put you at the top of Google now, local SEO that gets you found for the long run, and every lead sent straight to your phone so you never miss one.
               </motion.p>
+
+              {/* Short VSL, above the CTA (headline + video + CTA above the fold). Set VSL.home in src/config/vsl.ts; empty = hidden. */}
+              <VslSlot
+                url={VSL.home}
+                poster={VSL_POSTER.home}
+                title="How we get local businesses more booked jobs from Google"
+                trackingLabel="home_hero_vsl"
+                className="mb-8"
+              />
 
               {/* CTA Buttons */}
               <motion.div
@@ -263,14 +272,6 @@ const Index = () => {
                 </span>
               </motion.p>
 
-              {/* Short VSL. Set VSL.home in src/config/vsl.ts; empty = hidden. */}
-              <VslSlot
-                url={VSL.home}
-                poster={VSL_POSTER.home}
-                title="How we get local businesses more booked jobs from Google"
-                trackingLabel="home_hero_vsl"
-                className="mt-10"
-              />
             </div>
           </div>
         </section>

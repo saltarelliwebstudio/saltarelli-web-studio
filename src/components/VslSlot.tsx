@@ -1,6 +1,7 @@
 import { YouTubeFacade } from "@/components/YouTubeFacade";
 import { FadeIn } from "@/components/motion";
 import { trackEvent } from "@/components/PageTracker";
+import { UnskippableVsl } from "@/components/UnskippableVsl";
 
 /** Pulls the 11-char video id out of any common YouTube URL shape. */
 function youTubeId(url: string): string | null {
@@ -39,19 +40,7 @@ export function VslSlot({
           <YouTubeFacade videoId={id} title={title} />
         </div>
       ) : (
-        <div className="rounded-2xl overflow-hidden border border-white/10 bg-card/50">
-          <video
-            src={url}
-            controls
-            playsInline
-            preload="metadata"
-            poster={poster}
-            onPlay={() => trackEvent("vsl_play", { from: trackingLabel })}
-            className="w-full aspect-video"
-          >
-            Your browser does not support the video tag.
-          </video>
-        </div>
+        <UnskippableVsl src={url} poster={poster} title={title} trackingLabel={trackingLabel} />
       )}
     </FadeIn>
   );
