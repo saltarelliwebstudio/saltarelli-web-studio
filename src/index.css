@@ -121,6 +121,8 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    /* Push the page below the fixed event bar while it is showing (0 otherwise). */
+    padding-top: var(--banner-height, 0px);
   }
   
   h1, h2, h3, h4, h5, h6 {

@@ -189,16 +189,52 @@ export function getAddToCalendarUrl(session: NextSession): string {
 }
 
 // ---------------------------------------------------------------------------
-// One-off event: the NFIH community workshop, Fri Oct 16 2026, 11:00–12:30 ET.
-// Hosted and ticketed by the Niagara Falls Innovation Hub on Eventbrite, so the
-// banner links out rather than to an internal route.
-// The banner reads WORKSHOP_END to retire itself once the session is over.
+// One-off event: Niagara AI Advancement Programme, Fri Dec 4 2026, 11:30 AM ET,
+// at the Niagara Falls Rankin Innovation Hub. Ticketed on Eventbrite, so the
+// banner and the homepage card link out rather than to an internal route.
+// Both hide themselves at WORKSHOP_START (once it starts, registering is moot).
+// For the next event, change these constants; nothing else needs touching.
 // ---------------------------------------------------------------------------
 export const WORKSHOP_NAME =
-  "Get Found, Get Called: Google, Reviews, and AI For Business Owners";
+  "Niagara AI Advancement Programme: The AI Tools I Actually Use Every Day";
 
 export const WORKSHOP_URL =
-  "https://www.eventbrite.ca/e/get-found-get-called-google-reviews-and-ai-for-business-owners-tickets-2000174782618?aff=website";
+  "https://www.eventbrite.ca/e/niagara-ai-advancement-programme-the-ai-tools-i-actually-use-every-day-tickets-2004127548447?aff=sws-site";
 
-export const WORKSHOP_START = zonedWallToUtc(2026, 9, 16, 11, 0, TZ); // month is 0-indexed
-export const WORKSHOP_END = zonedWallToUtc(2026, 9, 16, 12, 30, TZ);
+export const WORKSHOP_VENUE = "Niagara Falls Rankin Innovation Hub";
+export const WORKSHOP_ADDRESS = "4551 Zimmerman Ave, Niagara Falls";
+
+// 2026-12-04T11:30:00-05:00
+export const WORKSHOP_START = zonedWallToUtc(2026, 11, 4, 11, 30, TZ); // month is 0-indexed
+
+/**
+ * "Now" for the event banner/card. In dev only, `?now=<ISO date>` fakes the
+ * clock (it keeps ticking from that point), so the countdown and auto-hide can
+ * be checked without waiting for Dec 4, e.g.
+ *   /?now=2026-12-04T11:29:50-05:00   (10s left, then it disappears)
+ * Production builds ignore the param entirely: import.meta.env.DEV is false.
+ */
+let fakeClockOffsetMs: number | null = null;
+export function getEventNow(): Date {
+  if (import.meta.env.DEV && typeof window !== "undefined") {
+    if (fakeClockOffsetMs === null) {
+      const raw = new URLSearchParams(window.location.search).get("now");
+      const parsed = raw ? Date.parse(raw) : NaN;
+      fakeClockOffsetMs = Number.isNaN(parsed) ? 0 : parsed - Date.now();
+    }
+    return new Date(Date.now() + fakeClockOffsetMs);
+  }
+  return new Date();
+}
+
+export function isWorkshopUpcoming(now: Date = getEventNow()): boolean {
+  return now.getTime() < WORKSHOP_START.getTime();
+}
+
+/** True while the static prerender pass (scripts/prerender.mjs) is running. */
+export function isPrerendering(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    Boolean((window as unknown as { __PRERENDER__?: boolean }).__PRERENDER__)
+  );
+}

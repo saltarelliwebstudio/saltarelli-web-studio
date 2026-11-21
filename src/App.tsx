@@ -45,7 +45,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        {/* Countdown to the Oct 16 NFIH workshop. Self-retires after the session. */}
+        {/* Countdown to the Dec 4 workshop (src/lib/liveSession.ts). Hides itself at the start time. */}
         <AnnouncementBanner />
         <ScrollToTop />
         <PageTracker />

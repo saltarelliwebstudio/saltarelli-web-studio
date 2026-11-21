@@ -1,102 +1,149 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
 import {
   WORKSHOP_START,
-  WORKSHOP_END,
   WORKSHOP_URL,
   getCountdownParts,
+  getEventNow,
+  isPrerendering,
+  isWorkshopUpcoming,
 } from "@/lib/liveSession";
+import { trackButtonClick } from "@/lib/analytics";
 
-const BANNER_HEIGHT_PX = 44;
+// Dismissing hides the bar for 24h, then it comes back (the event is still on).
+const DISMISS_KEY = "sws_event_banner_dismissed_at";
+const DISMISS_MS = 24 * 60 * 60 * 1000;
 
-const CountdownPill = ({ value, unit }: { value: number; unit: string }) => (
-  <span className="inline-flex items-baseline rounded-md bg-background/50 border border-primary/40 px-1.5 py-0.5 font-mono font-bold tabular-nums text-primary text-xs leading-none shadow-[0_0_12px_hsl(var(--primary)/0.25)]">
+const BRAND_GRADIENT = "linear-gradient(90deg, #FF8519, #AE3AEC)";
+
+function dismissedRecently(): boolean {
+  try {
+    const at = Number(localStorage.getItem(DISMISS_KEY));
+    return Number.isFinite(at) && at > 0 && Date.now() - at < DISMISS_MS;
+  } catch {
+    return false;
+  }
+}
+
+const Unit = ({ value, unit, className = "" }: { value: number; unit: string; className?: string }) => (
+  <span
+    className={`inline-flex items-baseline rounded-md bg-white/10 border border-white/15 px-1.5 py-0.5 font-mono font-bold tabular-nums text-white text-xs leading-none ${className}`}
+  >
     {String(value).padStart(2, "0")}
-    <span className="ml-0.5 text-[0.65em] text-primary/70">{unit}</span>
+    <span className="ml-0.5 text-[0.7em] font-sans font-semibold text-white/70">{unit}</span>
   </span>
 );
 
+/**
+ * Site-wide event bar with a live countdown. Renders nothing during the static
+ * prerender and nothing on the first client paint, so no frozen countdown or
+ * stale event ever gets baked into the HTML. It mounts, then appears.
+ */
 export const AnnouncementBanner = () => {
-  // Re-render every second so the countdown visibly ticks.
-  const [, setTick] = useState(0);
+  const [mounted, setMounted] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const [now, setNow] = useState<Date | null>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    const id = setInterval(() => setTick((t) => t + 1), 1000);
+    if (isPrerendering()) return;
+    setDismissed(dismissedRecently());
+    setNow(getEventNow());
+    setMounted(true);
+    const id = setInterval(() => setNow(getEventNow()), 1000);
     return () => clearInterval(id);
   }, []);
 
-  const now = new Date();
-  const isOver = now.getTime() > WORKSHOP_END.getTime();
-  const isLive =
-    now.getTime() >= WORKSHOP_START.getTime() && !isOver;
+  const visible = mounted && !dismissed && now !== null && isWorkshopUpcoming(now);
 
-  // Reserve the banner's height only while it is actually on screen, so the
-  // page reflows correctly the moment the workshop is over.
-  useEffect(() => {
+  // The header and page offset by --banner-height. The bar is one line on
+  // desktop and two on mobile, so measure it rather than hard-coding a height.
+  useLayoutEffect(() => {
     const root = document.documentElement;
-    root.style.setProperty("--banner-height", isOver ? "0px" : `${BANNER_HEIGHT_PX}px`);
+    const el = barRef.current;
+    if (!visible || !el) {
+      root.style.setProperty("--banner-height", "0px");
+      return;
+    }
+    const apply = () => root.style.setProperty("--banner-height", `${el.offsetHeight}px`);
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
     return () => {
+      ro.disconnect();
       root.style.setProperty("--banner-height", "0px");
     };
-  }, [isOver]);
+  }, [visible]);
 
-  // Self-retiring: once the session has ended the banner disappears on its own
-  // rather than counting down to a date that has already passed.
-  if (isOver) return null;
+  if (!visible || !now) return null;
 
   const cp = getCountdownParts(WORKSHOP_START.getTime() - now.getTime());
 
+  const dismiss = () => {
+    try {
+      localStorage.setItem(DISMISS_KEY, String(Date.now()));
+    } catch {
+      // Private mode etc.: still hide it for this page view.
+    }
+    setDismissed(true);
+  };
+
   return (
     <div
-      className="fixed top-0 left-0 right-0 z-[60] border-b border-primary/40 backdrop-blur-sm animate-gradient"
+      ref={barRef}
+      role="region"
+      aria-label="Upcoming event"
+      className="fixed top-0 left-0 right-0 z-[60] text-white border-b border-white/10"
       style={{
-        height: BANNER_HEIGHT_PX,
+        backgroundColor: "hsl(var(--background))",
         backgroundImage:
-          "linear-gradient(90deg, hsl(var(--primary) / 0.30), hsl(var(--accent) / 0.30), hsl(var(--secondary) / 0.28), hsl(var(--primary) / 0.30))",
+          "linear-gradient(90deg, rgba(255,133,25,0.22), rgba(174,58,236,0.22))",
       }}
     >
-      <div className="h-full container mx-auto px-4 md:px-6 flex items-center justify-between gap-3">
-        <div className="flex-1 flex justify-center min-w-0">
-          <a
-            href={WORKSHOP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group flex items-center gap-2 sm:gap-3 text-xs sm:text-sm font-medium min-w-0 text-foreground"
-          >
-            {isLive ? (
-              <span className="flex items-center gap-2 font-heading font-bold min-w-0">
-                <span className="relative flex h-2.5 w-2.5 flex-shrink-0">
-                  <span className="absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75 animate-ping" />
-                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-500" />
-                </span>
-                <span className="text-red-400 whitespace-nowrap">HAPPENING NOW</span>
-                <span className="hidden sm:inline truncate">
-                  · Niagara Falls Innovation Hub
-                </span>
-              </span>
-            ) : (
-              <span className="flex items-center gap-2 min-w-0">
-                <span className="hidden sm:inline flex-shrink-0">📍</span>
-                <span className="hidden md:inline font-heading font-bold text-primary whitespace-nowrap">
-                  FRI OCT 16
-                </span>
-                <span className="font-heading font-semibold truncate">
-                  Free workshop · Niagara Falls Innovation Hub
-                </span>
-                <span className="hidden sm:inline text-muted-foreground whitespace-nowrap">
-                  · starts in
-                </span>
-                <span className="flex items-center gap-1 flex-shrink-0">
-                  {cp.days > 0 && <CountdownPill value={cp.days} unit="d" />}
-                  <CountdownPill value={cp.hours} unit="h" />
-                  <CountdownPill value={cp.minutes} unit="m" />
-                  <CountdownPill value={cp.seconds} unit="s" />
-                </span>
-              </span>
-            )}
-            <span className="font-heading font-bold text-primary glow-text whitespace-nowrap group-hover:underline flex-shrink-0">
-              {isLive ? "Details →" : "Reserve a seat →"}
+      {/* Thin brand-gradient rule along the bottom edge */}
+      <div className="absolute inset-x-0 bottom-0 h-px" style={{ backgroundImage: BRAND_GRADIENT }} aria-hidden="true" />
+
+      <div className="container mx-auto pl-4 pr-1 md:px-6 flex items-center gap-1 md:gap-3">
+        <div className="flex-1 min-w-0 py-1.5 md:py-1 flex flex-col md:flex-row md:items-center md:justify-center gap-1 md:gap-4">
+          <p className="text-xs min-[375px]:text-[13px] sm:text-sm font-heading font-semibold leading-tight truncate">
+            <span className="hidden sm:inline mr-1.5" aria-hidden="true">📍</span>
+            Free live workshop · Fri Dec 4 · Niagara Falls
+          </p>
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            <span
+              className="flex items-center gap-1 flex-shrink-0"
+              aria-label={`Starts in ${cp.days} days, ${cp.hours} hours, ${cp.minutes} minutes`}
+            >
+              <span className="text-xs text-white/70 mr-0.5 whitespace-nowrap">Starts in</span>
+              <Unit value={cp.days} unit="d" />
+              <Unit value={cp.hours} unit="h" />
+              <Unit value={cp.minutes} unit="m" />
+              <Unit value={cp.seconds} unit="s" className="hidden sm:inline-flex" />
             </span>
-          </a>
+
+            {/* 32px tall visually; the ::before extends the hit area to 44px. */}
+            <a
+              href={WORKSHOP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackButtonClick("event_banner_dec4_save_seat", "Save my seat", WORKSHOP_URL)}
+              className="relative ml-auto md:ml-0 inline-flex items-center justify-center h-8 px-3.5 rounded-full text-xs sm:text-sm font-heading font-bold text-white whitespace-nowrap shadow-[0_0_16px_rgba(255,133,25,0.35)] hover:brightness-110 transition before:absolute before:content-[''] before:-inset-y-1.5 before:-inset-x-1"
+              style={{ backgroundImage: BRAND_GRADIENT }}
+            >
+              Save my seat
+            </a>
+          </div>
         </div>
+
+        <button
+          type="button"
+          onClick={dismiss}
+          aria-label="Dismiss event announcement"
+          className="flex-shrink-0 inline-flex items-center justify-center h-11 w-11 rounded-full text-white/70 hover:text-white hover:bg-white/10 transition"
+        >
+          <X size={18} />
+        </button>
       </div>
     </div>
   );

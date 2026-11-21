@@ -28,6 +28,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { trackButtonClick, trackFormLead } from "@/lib/analytics";
 import { businessSchema, personSchema, SERVICE_TYPES, faqSchema, CITY_PAGES, GOOGLE_ADS_PAGE, TELEPHONE_HREF, TELEPHONE_DISPLAY } from "@/lib/schema";
 import { VslSlot } from "@/components/VslSlot";
+import { EventCard } from "@/components/EventCard";
 import { VSL, VSL_POSTER } from "@/config/vsl";
 
 // Booking is the primary conversion. Warm inbound should never have to fill out a
@@ -505,6 +506,9 @@ const Index = () => {
             </FadeIn>
           </div>
         </section>
+
+        {/* ──────────── NEXT EVENT (client-only, hides itself at start time) ──────────── */}
+        <EventCard />
 
         {/* ──────────── CLEAN HANDS GUARANTEE ──────────── */}
         <section className="py-20 md:py-28 px-4 md:px-6 relative z-10">
