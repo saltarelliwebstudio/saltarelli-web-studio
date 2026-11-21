@@ -33,8 +33,16 @@ export function UnskippableVsl({
   const [muted, setMuted] = useState(true);
   const [pct, setPct] = useState(0);
 
-  const t = (event: string, meta: Record<string, unknown> = {}) =>
-    trackEvent(event, { from: trackingLabel, video: src.split("/").pop(), seconds: Math.round(maxWatched.current), ...meta });
+  const [fs, setFs] = useState(false);
+
+  // Every VSL event goes to the Hub (trackEvent) AND to GA4, so the views → page → booking funnel
+  // can be read in GA next to generate_lead.
+  const t = (event: string, meta: Record<string, unknown> = {}) => {
+    const params = { from: trackingLabel, video: src.split("/").pop(), seconds: Math.round(maxWatched.current), ...meta };
+    trackEvent(event, params);
+    const g = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;
+    if (g) g("event", event, { video_label: trackingLabel, video_file: params.video, percent: (meta as { percent?: number }).percent, page_location: window.location.pathname });
+  };
 
   const start = (userClick: boolean) => {
     const v = vid.current;
@@ -119,6 +127,12 @@ export function UnskippableVsl({
     };
     const onPlay = () => setPaused(false);
     const onPause = () => setPaused(true);
+    const onFs = () => {
+      const d = document as Document & { webkitFullscreenElement?: Element };
+      setFs((d.fullscreenElement || d.webkitFullscreenElement) === el);
+    };
+    document.addEventListener("fullscreenchange", onFs);
+    document.addEventListener("webkitfullscreenchange", onFs);
     const onKey = (e: KeyboardEvent) => {
       if (["ArrowRight", "ArrowLeft", "j", "l", ".", ",", "End"].includes(e.key)) e.preventDefault();
     };
@@ -152,6 +166,8 @@ export function UnskippableVsl({
       v.removeEventListener("play", onPlay);
       v.removeEventListener("pause", onPause);
       el.removeEventListener("keydown", onKey);
+      document.removeEventListener("fullscreenchange", onFs);
+      document.removeEventListener("webkitfullscreenchange", onFs);
       io?.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -174,7 +190,7 @@ export function UnskippableVsl({
         onClick={toggle}
         onContextMenu={(e) => e.preventDefault()}
         aria-label={title}
-        className="w-full h-full object-cover block"
+        className={`w-full h-full block ${fs ? "object-contain bg-black" : "object-cover"}`}
       />
 
       {!playing && (
@@ -232,7 +248,7 @@ export function UnskippableVsl({
         </div>
       )}
 
-      <div className="absolute inset-x-0 bottom-0 h-1 bg-white/10 z-30 pointer-events-none" aria-hidden="true">
+      <div className="absolute inset-x-0 bottom-0 h-1.5 bg-black/40 z-30 pointer-events-none" aria-hidden="true">
         <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
       </div>
     </div>
