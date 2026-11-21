@@ -41,7 +41,9 @@ export function UnskippableVsl({
     const params = { from: trackingLabel, video: src.split("/").pop(), seconds: Math.round(maxWatched.current), ...meta };
     trackEvent(event, params);
     const g = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;
-    if (g) g("event", event, { video_label: trackingLabel, video_file: params.video, percent: (meta as { percent?: number }).percent, page_location: window.location.pathname });
+    // GA4: one event name per milestone (vsl_progress_25 ...) so funnel reports need no custom dimension.
+    const gaName = event === "vsl_progress" ? `vsl_progress_${(meta as { percent?: number }).percent}` : event;
+    if (g) g("event", gaName, { video_label: trackingLabel, video_file: params.video, percent: (meta as { percent?: number }).percent, page_location: window.location.pathname });
   };
 
   const start = (userClick: boolean) => {
