@@ -21,7 +21,7 @@ function send(payload: Record<string, unknown>) {
   try {
     const body = JSON.stringify({ ...payload, sessionId: getSessionId() });
     if (navigator.sendBeacon) {
-      navigator.sendBeacon(ENDPOINT, new Blob([body], { type: "application/json" }));
+      navigator.sendBeacon(ENDPOINT, new Blob([body], { type: "text/plain" }) /* text/plain = no CORS preflight; a JSON-typed beacon is silently dropped (found 11/21) */);
     } else {
       fetch(ENDPOINT, {
         method: "POST",
