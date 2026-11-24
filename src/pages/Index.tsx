@@ -1,16 +1,14 @@
 import React, { useState } from "react";
-import { ArrowRight, Sparkles, ShieldCheck, CheckCircle, Calendar } from "lucide-react";
+import { ArrowRight, Sparkles, ShieldCheck, CheckCircle, Calendar, Map as MapIcon, Search, BellRing, LayoutDashboard } from "lucide-react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Starfield } from "@/components/Starfield";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { TestimonialCard } from "@/components/TestimonialCard";
 import { TrustedBy } from "@/components/TrustedBy";
 import { ReviewWall } from "@/components/ReviewWall";
-import { ClientSpotlight } from "@/components/ClientSpotlight";
 import { ProofResults } from "@/components/ProofResults";
-import { FadeIn, StaggerContainer, StaggerItem, ScaleIn } from "@/components/motion";
+import { FadeIn, StaggerContainer, StaggerItem } from "@/components/motion";
 import { SEO } from "@/components/SEO";
 import { TrackedLink } from "@/components/TrackedLink";
 import { TrackedExternalLink } from "@/components/TrackedExternalLink";
@@ -23,9 +21,8 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import logo from "@/assets/sws-logo.png";
-import adamsEyeMark from "@/assets/adams-eye-mark.svg";
 import { supabase } from "@/integrations/supabase/client";
-import { trackButtonClick, trackFormLead } from "@/lib/analytics";
+import { trackFormLead } from "@/lib/analytics";
 import { businessSchema, personSchema, SERVICE_TYPES, faqSchema, CITY_PAGES, GOOGLE_ADS_PAGE, TELEPHONE_HREF, TELEPHONE_DISPLAY } from "@/lib/schema";
 import { VslSlot } from "@/components/VslSlot";
 import { EventCard } from "@/components/EventCard";
@@ -36,51 +33,32 @@ import { VSL, VSL_POSTER } from "@/config/vsl";
 // embeds the calendar inline so booking never leaves the page.
 const CALENDLY = CALENDLY_URL;
 
-const smartStackCards = [
-  {
-    emoji: "📣",
-    name: "Google Ads",
-    tagline: "Show up for the jobs you want",
-    detail: "We build and run your campaigns so you're seen when people search for what you do. Your ad budget goes to Google directly.",
-  },
-  {
-    emoji: "🌐",
-    name: "Managed Website",
-    tagline: "Built to turn visits into calls",
-    detail: "A fast, mobile-first site built to show up on Google. Hosting, updates and edits handled for you.",
-  },
-  {
-    emoji: "⭐",
-    name: "Google Review Engine",
-    tagline: "More 5-star reviews",
-    detail: "Every happy customer gets asked for a review, so more people pick you in the local results.",
-  },
-  {
-    emoji: "📈",
-    name: "Google Profile + SEO",
-    tagline: "Get found, never miss a lead",
-    detail: "Your Google Business Profile and local SEO done properly, plus an alert the second a new lead comes in.",
-  },
-];
-
-// Mirrors the pre-call video (watch.saltarelliwebstudio.ca): ads first for calls
-// now, SEO for the long run, no missed leads, one place to see it all.
+// The offer's four steps. Same names, same order as the sales script and the
+// pitch slides, so the page, the call and the deck all say the same thing.
 const howItWorksSteps = [
   {
-    title: "Show up at the top of Google today",
-    desc: "We run Google Ads aimed at buyers in your area. Bad searches get cut in the first days, so your budget goes to people ready to book. Every call is tracked.",
+    icon: MapIcon,
+    title: "Game Plan",
+    points: ["We map who you want, where they are, and why they pick you"],
   },
   {
-    title: "Get found for the long run",
-    desc: "We work on your website and Google profile every month, with a page for every service you offer. Over time more customers find you without you paying for the click.",
+    icon: Search,
+    title: "Getting Found",
+    points: [
+      "Website live in 14 days",
+      "Google Business Profile, with a review request after every job",
+      "Google Ads tracked to cost per lead",
+    ],
   },
   {
-    title: "Never miss a lead",
-    desc: "Every lead hits your phone the second it comes in. Every finished job gets a review request, so the next customer picks you.",
+    icon: BellRing,
+    title: "Never Miss a Lead",
+    points: ["Instant text back to every new lead", "A phone alert the second one comes in"],
   },
   {
-    title: "See every lead in one place",
-    desc: "One dashboard shows every call and form lead. You get a monthly report and a check-in call, so you always know what is working.",
+    icon: LayoutDashboard,
+    title: "Dashboard View",
+    points: ["Every lead in one place", "A monthly check-in on the numbers"],
   },
 ];
 
@@ -277,102 +255,66 @@ const Index = () => {
           </div>
         </section>
 
-        {/* ──────────── TRUSTED BY (CLIENT LOGOS) ──────────── */}
-        <TrustedBy />
+        {/* ──────────── NEXT EVENT (client-only, hides itself at start time) ──────────── */}
+        <EventCard />
 
-        {/* ──────────── HOW IT WORKS (4 steps, same order as the pre-call video) ──────────── */}
-        <section id="how-it-works" className="py-20 md:py-28 px-4 md:px-6 relative z-10">
-          <div className="container mx-auto max-w-4xl">
-            <FadeIn className="text-center mb-12 md:mb-16">
+        {/* ──────────── HOW IT WORKS (the offer's 4 steps, same names as the sales script + pitch slides) ──────────── */}
+        <section id="how-it-works" className="py-16 md:py-24 px-4 md:px-6 relative z-10">
+          <div className="container mx-auto max-w-6xl">
+            <FadeIn className="text-center mb-10 md:mb-14">
               <span className="text-primary font-bold text-sm tracking-widest uppercase mb-3 block">
                 How It Works
               </span>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold mb-4">
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold text-balance">
                 Four Steps to More{" "}
                 <span className="text-primary">Booked Jobs</span>
               </h2>
-              <p className="text-muted-foreground max-w-xl mx-auto">
-                Ads bring in calls now. SEO builds the calls you don't pay for. Nothing slips through the cracks.
-              </p>
             </FadeIn>
 
-            <div className="max-w-2xl mx-auto">
+            <StaggerContainer className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
               {howItWorksSteps.map((step, idx) => (
-                <FadeIn key={step.title} delay={idx * 0.1}>
-                  <div className="relative flex gap-4 md:gap-6 group">
-                    <div className="flex flex-col items-center">
-                      <motion.div
-                        whileHover={{ scale: 1.1 }}
-                        className="w-12 h-12 md:w-14 md:h-14 shrink-0 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground font-bold text-lg shadow-glow transition-shadow duration-300"
-                      >
-                        {idx + 1}
-                      </motion.div>
-                      {idx < howItWorksSteps.length - 1 && (
-                        <div className="w-0.5 h-full bg-border mt-3 group-hover:bg-primary/50 transition-colors duration-500" />
-                      )}
+                <StaggerItem key={step.title}>
+                  <div className="glass rounded-2xl border border-white/10 p-5 md:p-6 h-full hover:border-primary/50 transition-colors">
+                    <div className="flex items-center gap-3 mb-4">
+                      <span className="w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground shadow-glow">
+                        <step.icon size={20} />
+                      </span>
+                      <span className="text-xs font-bold tracking-widest uppercase text-muted-foreground">
+                        Step {idx + 1}
+                      </span>
                     </div>
-                    <div className="flex-1 pb-10 md:pb-12">
-                      <h3 className="font-heading font-semibold text-lg md:text-xl mb-2 group-hover:text-primary transition-colors duration-300">
-                        {step.title}
-                      </h3>
-                      <p className="text-muted-foreground leading-relaxed">
-                        {step.desc}
-                      </p>
-                    </div>
+                    <h3 className="font-heading font-bold text-xl mb-3">{step.title}</h3>
+                    <ul className="space-y-2">
+                      {step.points.map((pt) => (
+                        <li key={pt} className="flex gap-2 text-sm text-foreground/80 leading-snug">
+                          <CheckCircle size={16} className="text-primary shrink-0 mt-0.5" />
+                          <span>{pt}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                </FadeIn>
+                </StaggerItem>
               ))}
-            </div>
-
-            <FadeIn className="text-center">
-              <p className="text-sm text-muted-foreground mb-6 max-w-xl mx-auto">
-                Month to month. If you're not satisfied inside the first 60 days, you get your money back.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button variant="hero" size="lg" asChild>
-                  <a
-                    href={watchPageUrl()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => trackButtonClick("how_it_works_book", "Book a Free Diagnostic Call", e.currentTarget.href)}
-                    className="gap-2 inline-flex items-center justify-center"
-                  >
-                    Book a Free Diagnostic Call
-                    <ArrowRight size={18} />
-                  </a>
-                </Button>
-                <Button variant="outline" size="lg" asChild>
-                  <TrackedLink
-                    to={`/${GOOGLE_ADS_PAGE.slug}`}
-                    trackingLabel="how_it_works_google_ads"
-                    className="gap-2 inline-flex items-center justify-center"
-                  >
-                    How our Google Ads work
-                  </TrackedLink>
-                </Button>
-              </div>
-            </FadeIn>
+            </StaggerContainer>
           </div>
         </section>
 
-        {/* ──────────── GENIUS FITNESS CASE STUDY ──────────── */}
-        <section className="py-20 md:py-28 px-4 md:px-6 relative z-10">
-          <div className="container mx-auto max-w-6xl">
-            <FadeIn className="text-center mb-12">
-              <span className="text-primary font-bold text-sm tracking-widest uppercase mb-3 block">
-                Featured Client
-              </span>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold mb-4">
-                See Why PFL Contender Series Fighter{" "}
-                <span className="text-primary">Anthony Romero</span> Uses the Stack
+        {/* ──────────── PROOF (all existing, sourced claims; nothing new invented) ──────────── */}
+        {/* Real results: Bluewater, All Yukon + quick wins */}
+        <ProofResults />
+
+        {/* Anthony's video testimonial, kept as a compact block */}
+        <section className="pb-12 md:pb-16 px-4 md:px-6 relative z-10">
+          <div className="container mx-auto max-w-3xl">
+            <FadeIn className="text-center mb-5">
+              <h2 className="text-2xl md:text-3xl font-heading font-bold text-balance">
+                Why PFL fighter <span className="text-primary">Anthony Romero</span> uses the stack
               </h2>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-muted-foreground mt-2">
                 Owner, Genius Fitness & MMA, Port Colborne, Ontario
               </p>
             </FadeIn>
-
-            {/* Video embed */}
-            <FadeIn className="mb-6 max-w-3xl mx-auto">
+            <FadeIn>
               <div className="rounded-2xl overflow-hidden border border-white/10 bg-card/50">
                 <video
                   src="/genius-fitness-case-study.mp4"
@@ -386,132 +328,50 @@ const Index = () => {
                 </video>
               </div>
             </FadeIn>
-
-            {/* Info strip */}
-            <StaggerContainer className="grid md:grid-cols-3 gap-6">
-              <StaggerItem>
-                <div className="glass rounded-xl p-6 text-center h-full">
-                  <p className="text-primary font-bold text-sm tracking-widest uppercase mb-2">
-                    The Client
-                  </p>
-                  <p className="text-muted-foreground">
-                    Genius Fitness & MMA, a Niagara combat sports gym with 80+ active members and growing.
-                  </p>
-                </div>
-              </StaggerItem>
-              <StaggerItem>
-                <div className="glass rounded-xl p-6 text-center h-full">
-                  <p className="text-primary font-bold text-sm tracking-widest uppercase mb-2">
-                    The Problem
-                  </p>
-                  <p className="text-muted-foreground">
-                    Manual check-ins, missed leads, no online scheduling, and zero follow-up automation.
-                  </p>
-                </div>
-              </StaggerItem>
-              <StaggerItem>
-                <div className="glass rounded-xl p-6 text-center h-full">
-                  <p className="text-primary font-bold text-sm tracking-widest uppercase mb-2">
-                    The Result
-                  </p>
-                  <p className="text-muted-foreground">
-                    Full member portal, kiosk check-in, automated notifications, and a coach who barely touches the tech.
-                  </p>
-                </div>
-              </StaggerItem>
-            </StaggerContainer>
           </div>
         </section>
 
-        {/* ──────────── REAL RESULTS (All Yukon + quick wins) ──────────── */}
-        <ProofResults />
-
-        {/* ──────────── CLIENT SPOTLIGHT (rotating: Luke, Teresa, Zach, Marc) ──────────── */}
-        <ClientSpotlight />
-
-        {/* ──────────── GOOGLE REVIEW WALL (data: src/data/googleReviews.ts) ──────────── */}
+        {/* Google review wall (data: src/data/googleReviews.ts) */}
         <ReviewWall />
 
-        {/* ──────────── SMART STACK PACK ──────────── */}
-        <section
-          id="smart-stack"
-          className="py-20 md:py-28 px-4 md:px-6 relative z-10"
-        >
-          <div className="container mx-auto max-w-6xl">
-            <FadeIn className="text-center mb-12">
+        {/* Client logos */}
+        <TrustedBy />
+
+        {/* ──────────── FAQ (handles objections, so it sits right after proof) ──────────── */}
+        <section id="faq" className="py-16 md:py-24 px-4 md:px-6 relative z-10">
+          <div className="container mx-auto max-w-[760px]">
+            <FadeIn className="text-center mb-10">
               <span className="text-primary font-bold text-sm tracking-widest uppercase mb-3 block">
-                The Offer
+                Questions
               </span>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold mb-4">
-                The Smart Stack Pack
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold">
+                Common Questions
               </h2>
             </FadeIn>
 
-            <StaggerContainer className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-5 mb-8">
-              {smartStackCards.map((card, i) => (
-                <StaggerItem key={i}>
-                  <SmartStackCard {...card} />
-                </StaggerItem>
-              ))}
-            </StaggerContainer>
-
-            <FadeIn className="text-center">
-              <p className="text-sm text-muted-foreground mb-6 max-w-xl mx-auto">
-                Everything above is bundled into one simple monthly plan.
-              </p>
-              <Button variant="hero" size="lg" asChild>
-                <a
-                  href="#apply"
-                  onClick={() => trackButtonClick("smartstack_qualify", "Talk to an Expert", "#apply")}
-                  className="gap-2 inline-flex items-center justify-center"
-                >
-                  Talk to an Expert
-                  <ArrowRight size={18} />
-                </a>
-              </Button>
-            </FadeIn>
-          </div>
-        </section>
-
-        {/* ──────────── ADAM'S EYE (audit brand, links out) ──────────── */}
-        <section className="py-12 md:py-16 px-4 md:px-6 relative z-10">
-          <div className="container mx-auto max-w-4xl">
             <FadeIn>
-              <div className="rounded-2xl border border-border bg-card/60 p-6 md:p-10 flex flex-col md:flex-row items-center gap-6 md:gap-10 text-center md:text-left">
-                <img src={adamsEyeMark} alt="Adam's Eye logo" width={160} height={89} loading="lazy" className="w-32 md:w-40 h-auto shrink-0" />
-                <div className="flex-1">
-                  <span className="text-primary font-bold text-sm tracking-widest uppercase mb-2 block">
-                    Not sure where to start?
-                  </span>
-                  <h2 className="text-2xl md:text-3xl font-heading font-bold mb-3">
-                    Adam's Eye: AI operations audits
-                  </h2>
-                  <p className="text-muted-foreground mb-5">
-                    I spend a day inside your business, find where time and money are leaking, and hand you a ranked fix list. Fix it yourself, or have us build it.
-                  </p>
-                  <Button variant="outline" size="lg" asChild>
-                    <TrackedExternalLink
-                      href="https://adamseye.ca"
-                      trackingLabel="home_adams_eye"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="gap-2 inline-flex items-center justify-center"
-                    >
-                      Book an Audit Day
-                      <ArrowRight size={18} />
-                    </TrackedExternalLink>
-                  </Button>
-                </div>
-              </div>
+              <Accordion type="single" collapsible className="space-y-3">
+                {faqItems.map((item, i) => (
+                  <AccordionItem
+                    key={i}
+                    value={`faq-${i}`}
+                    className="glass rounded-xl border border-white/10 px-5 md:px-6 overflow-hidden"
+                  >
+                    <AccordionTrigger className="text-left font-heading font-semibold text-base md:text-lg hover:no-underline py-5">
+                      {item.q}
+                    </AccordionTrigger>
+                    <AccordionContent className="text-muted-foreground text-base leading-relaxed">
+                      {item.a}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
             </FadeIn>
           </div>
         </section>
-
-        {/* ──────────── NEXT EVENT (client-only, hides itself at start time) ──────────── */}
-        <EventCard />
 
         {/* ──────────── CLEAN HANDS GUARANTEE ──────────── */}
-        <section className="py-20 md:py-28 px-4 md:px-6 relative z-10">
+        <section className="py-12 md:py-20 px-4 md:px-6 relative z-10">
           <div className="container mx-auto max-w-3xl">
             <FadeIn>
               <div className="relative rounded-2xl border border-primary/30 bg-card/50 backdrop-blur-sm p-8 md:p-12 text-center shadow-glow overflow-hidden">
@@ -541,91 +401,18 @@ const Index = () => {
           </div>
         </section>
 
-        {/* ──────────── SERVICE AREA ──────────── */}
-        {/* In-body links to the city pages. Google listed them as "Discovered,
-            not indexed" with only footer links pointing at them. */}
-        <section className="py-16 md:py-20 px-4 md:px-6 relative z-10">
-          <div className="container mx-auto max-w-[760px] text-center">
-            <FadeIn>
-              <span className="text-primary font-bold text-sm tracking-widest uppercase mb-3 block">
-                Local to Niagara
-              </span>
-              <h2 className="text-3xl md:text-4xl font-heading font-bold mb-4">
-                Google Ads, web design and local SEO across the Niagara Region
-              </h2>
-              <p className="text-muted-foreground text-base md:text-lg leading-relaxed mb-6">
-                I live and work in Niagara. Every town here is its own Google
-                search, so your site and your Google profile should name the
-                places you actually serve. Here is what that looks like where you are:
-              </p>
-              <div className="flex flex-wrap justify-center gap-3">
-                {CITY_PAGES.map((c) => (
-                  <TrackedLink
-                    key={c.slug}
-                    to={`/${c.slug}`}
-                    trackingLabel={`home_city_${c.slug}`}
-                    className="glass rounded-full border border-white/10 px-4 py-2 text-sm font-semibold hover:border-primary/60 transition-colors"
-                  >
-                    Web design in {c.city}
-                  </TrackedLink>
-                ))}
-                <TrackedLink
-                  to={`/${GOOGLE_ADS_PAGE.slug}`}
-                  trackingLabel="home_city_google_ads"
-                  className="glass rounded-full border border-primary/40 px-4 py-2 text-sm font-semibold text-primary hover:border-primary transition-colors"
-                >
-                  {GOOGLE_ADS_PAGE.label}
-                </TrackedLink>
-              </div>
-            </FadeIn>
-          </div>
-        </section>
-
-        {/* ──────────── FAQ ──────────── */}
-        <section className="py-20 md:py-28 px-4 md:px-6 relative z-10">
-          <div className="container mx-auto max-w-[760px]">
-            <FadeIn className="text-center mb-12">
-              <span className="text-primary font-bold text-sm tracking-widest uppercase mb-3 block">
-                Questions
-              </span>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold mb-4">
-                Common Questions
-              </h2>
-            </FadeIn>
-
-            <FadeIn>
-              <Accordion type="single" collapsible className="space-y-3">
-                {faqItems.map((item, i) => (
-                  <AccordionItem
-                    key={i}
-                    value={`faq-${i}`}
-                    className="glass rounded-xl border border-white/10 px-6 overflow-hidden"
-                  >
-                    <AccordionTrigger className="text-left font-heading font-semibold text-base md:text-lg hover:no-underline py-5">
-                      {item.q}
-                    </AccordionTrigger>
-                    <AccordionContent className="text-muted-foreground text-base leading-relaxed">
-                      {item.a}
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
-            </FadeIn>
-          </div>
-        </section>
-
-        {/* ──────────── APPLY / QUALIFY FORM ──────────── */}
+        {/* ──────────── FINAL CTA: book inline (primary), details form (fallback) ──────────── */}
         {/* Calendly needs ~1000px to lay out details + calendar side by side.
             Narrower than that and it collapses to one column with an inner
             scrollbar, which buries the date picker. */}
-        <section id="apply" className="py-20 md:py-28 px-4 md:px-6 relative z-10">
+        <section id="apply" className="py-16 md:py-24 px-4 md:px-6 relative z-10">
           <div className="container mx-auto max-w-5xl">
             <FadeIn className="text-center mb-10">
               <span className="text-primary font-bold text-sm tracking-widest uppercase mb-3 block">
                 Free Diagnostic Call
               </span>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold mb-4">
-                Grab a time that works
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold mb-4 text-balance">
+                Ready to Get <span className="text-primary">Found on Google</span>?
               </h2>
               <p className="text-muted-foreground max-w-xl mx-auto">
                 30 minutes on Google Meet, no pressure. I'll have looked at your
@@ -643,91 +430,61 @@ const Index = () => {
             </FadeIn>
 
             <div className="max-w-2xl mx-auto">
-              <FadeIn className="text-center mt-20 mb-10">
-                <div className="flex items-center gap-4 mb-10">
+              <FadeIn className="text-center mt-14 mb-8">
+                <div className="flex items-center gap-4 mb-8">
                   <span className="h-px flex-1 bg-white/10" />
                   <span className="text-xs uppercase tracking-widest text-muted-foreground">
                     Or
                   </span>
                   <span className="h-px flex-1 bg-white/10" />
                 </div>
-                <h2 className="text-2xl md:text-3xl font-heading font-bold mb-4">
+                <h3 className="text-2xl md:text-3xl font-heading font-bold mb-3">
                   Send me your details instead
-                </h2>
+                </h3>
                 <p className="text-muted-foreground max-w-xl mx-auto">
                   Not ready to pick a time? Drop your info and I'll personally
-                  review your business and get back to you.
+                  review your business and get back to you. Or{" "}
+                  <TrackedLink
+                    to="/score?src=home-final"
+                    trackingLabel="final_get_found_score"
+                    className="text-primary font-medium hover:underline"
+                  >
+                    see your Get Found Score first
+                  </TrackedLink>
+                  .
                 </p>
               </FadeIn>
               <FadeIn>
                 <ApplyForm />
               </FadeIn>
-            </div>
-          </div>
-        </section>
 
-        {/* ──────────── FINAL CTA ──────────── */}
-        <section className="py-20 md:py-28 px-4 md:px-6 relative z-10">
-          <div className="container mx-auto max-w-4xl">
-            <ScaleIn>
-              <motion.div
-                whileHover={{ scale: 1.02 }}
-                transition={{ type: "spring", stiffness: 300 }}
-                className="relative overflow-hidden rounded-3xl"
-              >
-                <div className="absolute inset-0 bg-gradient-to-r from-secondary via-accent to-secondary opacity-95" />
-                <div className="absolute inset-0 bg-gradient-to-t from-transparent to-white/10" />
-                <div className="relative p-8 md:p-12 lg:p-16 text-center">
-                  <motion.div
-                    animate={{ rotate: 360 }}
-                    transition={{
-                      duration: 20,
-                      repeat: Infinity,
-                      ease: "linear",
-                    }}
-                    className="inline-block mb-6"
-                  >
-                    <Sparkles className="text-white" size={48} />
-                  </motion.div>
-                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-heading font-bold mb-4 text-white">
-                    Ready to Get{" "}
-                    <span className="text-primary">Found on Google</span>?
-                  </h2>
-                  <p className="text-base sm:text-lg md:text-xl text-white/90 mb-8 max-w-xl mx-auto">
-                    I take 5 new Niagara businesses a month. Book a call and I'll show
-                    you exactly where you stand on Google and what it takes to climb.
-                  </p>
-                  <Button
-                    size="lg"
-                    asChild
-                    className="bg-background text-foreground hover:bg-background/90 font-semibold shadow-lg"
-                  >
-                    <a
-                      href="#apply"
-                      onClick={() => trackButtonClick("final_qualify", "Talk to an Expert", "#apply")}
-                      className="gap-2 inline-flex items-center justify-center"
-                    >
-                      <Sparkles size={18} />
-                      Talk to an Expert
-                    </a>
-                  </Button>
-                  <p className="mt-5 text-sm text-white/80">
-                    Rather talk now? Call{" "}
-                    <a href={TELEPHONE_HREF} className="text-white font-semibold underline underline-offset-4 whitespace-nowrap">
-                      {TELEPHONE_DISPLAY}
-                    </a>
-                    .{" "}Not ready yet?{" "}
+              {/* Service area, folded to one line. These in-body links to the
+                  city pages stay on purpose: with only footer links pointing at
+                  them, Google listed the city pages "Discovered, not indexed". */}
+              <p className="mt-12 text-center text-sm text-muted-foreground leading-relaxed">
+                Local to Niagara:{" "}
+                {CITY_PAGES.map((c, i) => (
+                  <React.Fragment key={c.slug}>
+                    {i > 0 && " · "}
                     <TrackedLink
-                      to="/score?src=home-final"
-                      trackingLabel="final_get_found_score"
-                      className="text-white font-medium underline underline-offset-4 hover:text-white/90"
+                      to={`/${c.slug}`}
+                      trackingLabel={`home_city_${c.slug}`}
+                      className="hover:text-primary underline-offset-4 hover:underline"
                     >
-                      See your Get Found Score first
+                      {c.city}
                     </TrackedLink>
-                  </p>
-                </div>
-              </motion.div>
-            </ScaleIn>
+                  </React.Fragment>
+                ))}
+                {" · "}
+                <TrackedLink
+                  to={`/${GOOGLE_ADS_PAGE.slug}`}
+                  trackingLabel="home_city_google_ads"
+                  className="text-primary hover:underline underline-offset-4"
+                >
+                  {GOOGLE_ADS_PAGE.label}
+                </TrackedLink>
+              </p>
+            </div>
           </div>
         </section>
 
@@ -736,48 +493,6 @@ const Index = () => {
     </>
   );
 };
-
-/* ── Smart Stack Card (inline) ── */
-function SmartStackCard({
-  emoji,
-  name,
-  tagline,
-  detail,
-}: {
-  emoji: string;
-  name: string;
-  tagline: string;
-  detail: string;
-}) {
-  const [hovered, setHovered] = useState(false);
-
-  return (
-    <div
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      className={`glass rounded-xl p-5 h-full transition-all duration-300 border ${
-        hovered ? "border-primary/60" : "border-white/10"
-      }`}
-    >
-      <span className="text-3xl mb-3 block">{emoji}</span>
-      <p className="font-heading font-bold text-base mb-1">{name}</p>
-      <p className="text-sm text-muted-foreground">{tagline}</p>
-      <div
-        className="overflow-hidden transition-all duration-300"
-        style={{
-          maxHeight: hovered ? "200px" : "0px",
-          opacity: hovered ? 1 : 0,
-        }}
-      >
-        <div className="border-t border-white/10 mt-3 pt-3">
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            {detail}
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 /* ── Apply / Qualify Form ── */
 function ApplyForm() {

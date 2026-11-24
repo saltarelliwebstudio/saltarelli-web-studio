@@ -1,23 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
 import { getCountdownParts, getEventNow, isPrerendering } from "@/lib/liveSession";
 import { formatEventDay, getNextEvent } from "@/lib/events";
 import { TrackedLink } from "@/components/TrackedLink";
 
-// Dismissing hides the bar for 24h, then it comes back (the event is still on).
-const DISMISS_KEY = "sws_event_banner_dismissed_at";
-const DISMISS_MS = 24 * 60 * 60 * 1000;
-
 const BRAND_GRADIENT = "linear-gradient(90deg, #FF8519, #AE3AEC)";
-
-function dismissedRecently(): boolean {
-  try {
-    const at = Number(localStorage.getItem(DISMISS_KEY));
-    return Number.isFinite(at) && at > 0 && Date.now() - at < DISMISS_MS;
-  } catch {
-    return false;
-  }
-}
 
 const Unit = ({ value, unit, className = "" }: { value: number; unit: string; className?: string }) => (
   <span
@@ -32,16 +18,16 @@ const Unit = ({ value, unit, className = "" }: { value: number; unit: string; cl
  * Site-wide event bar with a live countdown. Renders nothing during the static
  * prerender and nothing on the first client paint, so no frozen countdown or
  * stale event ever gets baked into the HTML. It mounts, then appears.
+ * Deliberately NOT dismissible (Adam, 2026-11-24): no close button, no
+ * localStorage. It shows whenever an event is upcoming and is gone at start time.
  */
 export const AnnouncementBanner = () => {
   const [mounted, setMounted] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
   const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (isPrerendering()) return;
-    setDismissed(dismissedRecently());
     setNow(getEventNow());
     setMounted(true);
     const id = setInterval(() => setNow(getEventNow()), 1000);
@@ -50,7 +36,7 @@ export const AnnouncementBanner = () => {
 
   // The next event that hasn't started (src/lib/events.ts). Gone at start time.
   const ev = now ? getNextEvent(now) : undefined;
-  const visible = mounted && !dismissed && now !== null && ev !== undefined;
+  const visible = mounted && now !== null && ev !== undefined;
 
   // The header and page offset by --banner-height. The bar is one line on
   // desktop and two on mobile, so measure it rather than hard-coding a height.
@@ -78,15 +64,6 @@ export const AnnouncementBanner = () => {
   const when = formatEventDay(ev, "short").replace(",", "");
   const city = ev.address.split(",").slice(-2, -1)[0]?.trim() ?? "";
 
-  const dismiss = () => {
-    try {
-      localStorage.setItem(DISMISS_KEY, String(Date.now()));
-    } catch {
-      // Private mode etc.: still hide it for this page view.
-    }
-    setDismissed(true);
-  };
-
   return (
     <div
       ref={barRef}
@@ -102,7 +79,7 @@ export const AnnouncementBanner = () => {
       {/* Thin brand-gradient rule along the bottom edge */}
       <div className="absolute inset-x-0 bottom-0 h-px" style={{ backgroundImage: BRAND_GRADIENT }} aria-hidden="true" />
 
-      <div className="container mx-auto pl-4 pr-1 md:px-6 flex items-center gap-1 md:gap-3">
+      <div className="container mx-auto px-4 md:px-6 flex items-center gap-1 md:gap-3">
         <div className="flex-1 min-w-0 py-1.5 md:py-1 flex flex-col md:flex-row md:items-center md:justify-center gap-1 md:gap-4">
           <p className="text-xs min-[375px]:text-[13px] sm:text-sm font-heading font-semibold leading-tight truncate">
             <span className="hidden sm:inline mr-1.5" aria-hidden="true">📍</span>
@@ -134,14 +111,6 @@ export const AnnouncementBanner = () => {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={dismiss}
-          aria-label="Dismiss event announcement"
-          className="flex-shrink-0 inline-flex items-center justify-center h-11 w-11 rounded-full text-white/70 hover:text-white hover:bg-white/10 transition"
-        >
-          <X size={18} />
-        </button>
       </div>
     </div>
   );

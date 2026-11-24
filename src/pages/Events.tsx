@@ -5,6 +5,7 @@ import { SEO } from "@/components/SEO";
 import { Starfield } from "@/components/Starfield";
 import { EventCardBody } from "@/components/EventCard";
 import { TrackedLink } from "@/components/TrackedLink";
+import { WorkshopSubscribe } from "@/components/WorkshopSubscribe";
 import { SITE_URL, businessSchema } from "@/lib/schema";
 import { eventSchema, getPastEvents, getUpcomingEvents } from "@/lib/events";
 
@@ -65,6 +66,10 @@ const Events = () => {
                 </TrackedLink>
               </div>
             )}
+
+            <section className="mt-12" aria-label="Workshop alerts">
+              <WorkshopSubscribe />
+            </section>
 
             {past.length > 0 && (
               <section className="mt-16">

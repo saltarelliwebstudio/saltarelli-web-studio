@@ -25,6 +25,7 @@ import {
   type SignupMode,
   type SwsEvent,
 } from "@/lib/events";
+import { errorMessage, readUtm } from "@/lib/signup";
 import NotFound from "./NotFound";
 
 const BRAND_GRADIENT = "linear-gradient(90deg, #FF8519, #AE3AEC)";
@@ -32,34 +33,6 @@ const BRAND_GRADIENT = "linear-gradient(90deg, #FF8519, #AE3AEC)";
 const TRIGGER = "min-h-[56px] py-3 text-left font-heading text-base md:text-lg font-bold hover:no-underline";
 const inputClass =
   "w-full rounded-xl bg-white/5 border border-white/15 px-4 py-3 text-foreground placeholder:text-muted-foreground focus:border-primary/60 focus:outline-none transition-colors";
-
-/** utm_* / src on the landing URL, passed through for attribution. */
-function readUtm(): Record<string, string> {
-  if (typeof window === "undefined") return {};
-  const p = new URLSearchParams(window.location.search);
-  const out: Record<string, string> = {};
-  for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "src"]) {
-    const v = p.get(k);
-    if (v) out[k] = v.slice(0, 200);
-  }
-  return out;
-}
-
-/** Pull the server's friendly message out of a non-2xx functions.invoke error. */
-async function errorMessage(error: unknown, data: unknown): Promise<string> {
-  const fromData = (data as { message?: string } | null)?.message;
-  if (fromData) return fromData;
-  const ctx = (error as { context?: Response } | null)?.context;
-  if (ctx && typeof ctx.json === "function") {
-    try {
-      const body = (await ctx.json()) as { message?: string };
-      if (body?.message) return body.message;
-    } catch {
-      // not JSON
-    }
-  }
-  return "Something went wrong. Please try again.";
-}
 
 const SignupForm = ({ ev, mode, setMode }: { ev: SwsEvent; mode: SignupMode; setMode: (m: SignupMode) => void }) => {
   const [form, setForm] = useState({ firstName: "", email: "", business: "", hp: "" });
