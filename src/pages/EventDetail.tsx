@@ -183,7 +183,7 @@ const SignupForm = ({ ev, mode, setMode }: { ev: SwsEvent; mode: SignupMode; set
             className={inputClass}
             autoComplete="given-name"
             required
-            maxLength={80}
+            maxLength={40}
           />
         </label>
         <label className="block">
@@ -214,12 +214,26 @@ const SignupForm = ({ ev, mode, setMode }: { ev: SwsEvent; mode: SignupMode; set
         />
       </label>
 
-      {/* Honeypot: hidden from people, irresistible to bots. */}
-      <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
-        <label>
-          Company website
-          <input type="text" tabIndex={-1} autoComplete="off" value={form.hp} onChange={update("hp")} />
-        </label>
+      {/*
+        Honeypot: hidden from people, irresistible to bots. Its name, id and
+        label deliberately match nothing Chrome/Safari autofill knows (the old
+        "Company website" label could get autofilled, silently dropping a real
+        signup as a bot). Still sent to the API as company_website.
+      */}
+      <div aria-hidden="true" className="absolute -left-[9999px] top-auto w-px h-px overflow-hidden">
+        <label htmlFor="hp_field_x">Leave this empty zq</label>
+        <input
+          id="hp_field_x"
+          name="hp_field_x"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          data-lpignore="true"
+          data-1p-ignore="true"
+          data-form-type="other"
+          value={form.hp}
+          onChange={update("hp")}
+        />
       </div>
 
       <label className="flex items-start gap-3 cursor-pointer select-none">
