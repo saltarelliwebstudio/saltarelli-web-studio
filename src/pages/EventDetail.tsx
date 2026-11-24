@@ -1,6 +1,9 @@
 import React, { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
-import { ArrowRight, CalendarDays, CheckCircle2, Clock, ExternalLink, MapPin, Radio, Ticket } from "lucide-react";
+import { ArrowRight, CalendarDays, CheckCircle2, ExternalLink, MapPin, Radio, Ticket } from "lucide-react";
+import * as AccordionPrimitive from "@radix-ui/react-accordion";
+import { Accordion, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { cn } from "@/lib/utils";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
@@ -25,6 +28,8 @@ import {
 import NotFound from "./NotFound";
 
 const BRAND_GRADIENT = "linear-gradient(90deg, #FF8519, #AE3AEC)";
+/** Accordion row: big tap target, no underline-on-hover. */
+const TRIGGER = "min-h-[56px] py-3 text-left font-heading text-base md:text-lg font-bold hover:no-underline";
 const inputClass =
   "w-full rounded-xl bg-white/5 border border-white/15 px-4 py-3 text-foreground placeholder:text-muted-foreground focus:border-primary/60 focus:outline-none transition-colors";
 
@@ -267,6 +272,19 @@ const SignupForm = ({ ev, mode, setMode }: { ev: SwsEvent; mode: SignupMode; set
   );
 };
 
+/**
+ * Dropdown body that stays in the DOM when closed (hidden via data-state), so
+ * the prerendered HTML still carries the text for search engines.
+ */
+const Panel = ({ className, children }: { className?: string; children: React.ReactNode }) => (
+  <AccordionPrimitive.Content
+    forceMount
+    className="overflow-hidden data-[state=closed]:hidden data-[state=open]:animate-accordion-down"
+  >
+    <div className={cn("pb-5 pt-0", className)}>{children}</div>
+  </AccordionPrimitive.Content>
+);
+
 const EventDetail = () => {
   const { slug } = useParams();
   const ev = getEvent(slug);
@@ -295,52 +313,37 @@ const EventDetail = () => {
         <div className="fixed inset-0 bg-mesh pointer-events-none z-0" />
         <Header />
 
-        <main className="relative z-10 flex-1 px-4 md:px-6 pt-32 md:pt-40 pb-20">
-          <div className="container mx-auto max-w-3xl">
-            {/* ── Hero ── */}
-            <span className="inline-flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-4 py-1.5 text-[11px] font-bold tracking-widest uppercase text-primary mb-6">
+        <main className="relative z-10 flex-1 px-4 md:px-6 pt-28 md:pt-36 pb-20">
+          <div className="container mx-auto max-w-2xl">
+            {/* ── Above the fold: what, when, where, and the two choices ── */}
+            <span className="inline-flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-3.5 py-1 text-[11px] font-bold tracking-widest uppercase text-primary mb-4">
               <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
               {past ? "Past session" : ev.free ? "Free workshop" : "Workshop"}
             </span>
-            <p className="text-sm md:text-base text-muted-foreground mb-2">{ev.series}</p>
-            <h1 className="font-heading text-4xl md:text-6xl font-bold leading-[1.05] tracking-tight mb-6 text-balance">
+            <p className="text-sm text-muted-foreground mb-2">{ev.series}</p>
+            <h1 className="font-heading text-[2.15rem] leading-[1.08] md:text-5xl font-bold tracking-tight mb-5 text-balance">
               {ev.title}
             </h1>
 
-            <ul className="space-y-2.5 text-foreground/85 text-base md:text-lg mb-6">
+            <ul className="space-y-2 text-foreground/90 text-base mb-7">
               <li className="flex items-start gap-3">
-                <CalendarDays size={20} className="text-primary mt-1 shrink-0" />
-                <span>{formatEventDay(ev)}</span>
+                <CalendarDays size={19} className="text-primary mt-0.5 shrink-0" />
+                <span className="min-w-0">
+                  {formatEventDay(ev)}
+                  <span className="block text-muted-foreground text-sm">{formatEventTime(ev)}</span>
+                </span>
               </li>
               <li className="flex items-start gap-3">
-                <Clock size={20} className="text-primary mt-1 shrink-0" />
-                <span>{formatEventTime(ev)}</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <MapPin size={20} className="text-primary mt-1 shrink-0" />
-                <span>
+                <MapPin size={19} className="text-primary mt-0.5 shrink-0" />
+                <span className="min-w-0">
                   {ev.venue}
-                  <span className="block text-muted-foreground text-sm md:text-base">{ev.address}</span>
+                  <span className="block text-muted-foreground text-sm">{ev.address}</span>
                 </span>
               </li>
             </ul>
-            <p className="text-lg text-foreground/75 leading-relaxed mb-10">{ev.summary}</p>
-
-            {/* ── You'll leave with ── */}
-            <section className="rounded-2xl border-2 border-primary/50 bg-primary/5 p-6 md:p-8 mb-12">
-              <h2 className="font-heading text-xl md:text-2xl font-bold text-primary mb-4">You'll leave with</h2>
-              <ul className="space-y-3">
-                {ev.bullets.map((b) => (
-                  <li key={b} className="flex items-start gap-3 text-foreground/90 leading-relaxed">
-                    <CheckCircle2 size={20} className="text-primary mt-0.5 shrink-0" />
-                    <span>{b}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
 
             {past ? (
-              <div className="glass-strong rounded-2xl border border-white/10 p-8 text-center">
+              <div className="glass-strong rounded-2xl border border-white/10 p-8 text-center mb-10">
                 <h2 className="font-heading text-2xl font-bold mb-2">This session has wrapped.</h2>
                 <p className="text-muted-foreground mb-4">See what's coming up next.</p>
                 <TrackedLink to="/events" trackingLabel={`event_${ev.slug}_past_to_events`} className="text-primary font-semibold underline underline-offset-4">
@@ -348,95 +351,154 @@ const EventDetail = () => {
                 </TrackedLink>
               </div>
             ) : (
-              <>
-                {/* ── Two choices ── */}
-                <h2 className="font-heading text-2xl md:text-3xl font-bold mb-5">How do you want to join?</h2>
-                <div className={`grid gap-4 mb-12 ${ev.livestream ? "md:grid-cols-2" : ""}`}>
-                  <div className="glass-strong rounded-2xl border border-white/10 p-6 flex flex-col">
-                    <div className="flex items-center gap-3 mb-3">
-                      <span className="w-10 h-10 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center">
-                        <Ticket className="w-5 h-5 text-primary" />
-                      </span>
-                      <h3 className="font-heading text-lg font-bold">Attend in person</h3>
-                    </div>
-                    <p className="text-sm text-muted-foreground leading-relaxed mb-5 flex-1">
-                      Free seat at {ev.venue}.{ev.seats ? ` Only ${ev.seats} seats.` : ""} Registration is on the
-                      venue's Eventbrite.
-                    </p>
-                    <TrackedExternalLink
-                      href={ev.eventbriteUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      trackingLabel={`event_${ev.slug}_eventbrite`}
-                      className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 rounded-full font-heading font-bold text-white shadow-[0_0_24px_rgba(255,133,25,0.35)] hover:brightness-110 transition"
-                      style={{ backgroundImage: BRAND_GRADIENT }}
-                    >
+              <div className="mb-10">
+                <div className={`grid gap-3 ${ev.livestream ? "sm:grid-cols-2" : ""}`}>
+                  <TrackedExternalLink
+                    href={ev.eventbriteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    trackingLabel={`event_${ev.slug}_eventbrite`}
+                    className="flex flex-col items-center justify-center min-h-[64px] px-5 py-3 rounded-2xl font-heading font-bold text-white text-lg shadow-[0_0_24px_rgba(255,133,25,0.35)] hover:brightness-110 transition"
+                    style={{ backgroundImage: BRAND_GRADIENT }}
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Ticket size={20} />
                       Reserve my seat
-                      <ExternalLink size={16} />
-                    </TrackedExternalLink>
+                    </span>
+                    <span className="text-xs font-medium text-white/85">
+                      Free, in person{ev.seats ? ` · ${ev.seats} seats` : ""}
+                    </span>
+                  </TrackedExternalLink>
+                  {ev.livestream && (
                     <button
                       type="button"
-                      onClick={() => goToForm("in_person")}
-                      className="mt-3 text-sm text-primary font-semibold underline underline-offset-4 min-h-[44px]"
+                      onClick={() => goToForm("livestream")}
+                      className="flex flex-col items-center justify-center min-h-[64px] px-5 py-3 rounded-2xl font-heading font-bold text-lg border-2 border-primary/60 bg-white/5 hover:border-primary hover:bg-primary/10 transition"
                     >
-                      Coming in person? Get the kit + reminders
-                    </button>
-                  </div>
-
-                  {ev.livestream && (
-                    <div className="glass-strong rounded-2xl border border-white/10 p-6 flex flex-col">
-                      <div className="flex items-center gap-3 mb-3">
-                        <span className="w-10 h-10 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center">
-                          <Radio className="w-5 h-5 text-primary" />
-                        </span>
-                        <h3 className="font-heading text-lg font-bold">Watch the livestream</h3>
-                      </div>
-                      <p className="text-sm text-muted-foreground leading-relaxed mb-5 flex-1">
-                        Can't make it to Niagara Falls? Watch live from anywhere. Free. We email you the link.
-                      </p>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="lg"
-                        className="min-h-[48px] rounded-full font-heading font-bold border-primary/60 hover:border-primary"
-                        onClick={() => goToForm("livestream")}
-                      >
+                      <span className="inline-flex items-center gap-2">
+                        <Radio size={20} className="text-primary" />
                         Watch the livestream
-                        <ArrowRight size={18} />
-                      </Button>
-                    </div>
+                      </span>
+                      <span className="text-xs font-medium text-muted-foreground">Free, from anywhere</span>
+                    </button>
                   )}
                 </div>
-
-                {/* ── Signup form ── */}
-                <section id="signup" className="scroll-mt-32 mb-12">
-                  <SignupForm ev={ev} mode={mode} setMode={setMode} />
-                </section>
-              </>
+                <button
+                  type="button"
+                  onClick={() => goToForm("in_person")}
+                  className="mt-2 w-full text-center text-sm text-primary font-semibold underline underline-offset-4 min-h-[44px]"
+                >
+                  In person? Get the free kit + reminders
+                </button>
+              </div>
             )}
 
-            {/* ── Host ── */}
-            <section className="flex items-center gap-4 rounded-2xl border border-white/10 bg-card/60 p-5">
-              {ev.image && (
-                <img
-                  src={ev.image}
-                  alt="Adam Saltarelli"
-                  width={64}
-                  height={64}
-                  className="w-16 h-16 rounded-full object-cover border border-primary/30 shrink-0"
-                  loading="lazy"
-                />
+            {/* ── Everything else, folded into dropdowns ── */}
+            <Accordion type="multiple" className="rounded-2xl border border-white/10 bg-card/50 backdrop-blur-sm px-5 mb-12">
+              <AccordionItem value="leave-with" className="border-white/10">
+                <AccordionTrigger className={TRIGGER}>What you'll leave with</AccordionTrigger>
+                <Panel className="text-base">
+                  <ul className="space-y-2.5">
+                    {ev.bullets.map((b) => (
+                      <li key={b} className="flex items-start gap-3 text-foreground/85 leading-relaxed">
+                        <CheckCircle2 size={18} className="text-primary mt-1 shrink-0" />
+                        <span className="min-w-0">{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </Panel>
+              </AccordionItem>
+
+              {ev.audience && ev.audience.length > 0 && (
+                <AccordionItem value="who-for" className="border-white/10">
+                  <AccordionTrigger className={TRIGGER}>Who it's for</AccordionTrigger>
+                  <Panel className="text-base">
+                    <ul className="space-y-2 text-foreground/85 leading-relaxed">
+                      {ev.audience.map((a) => (
+                        <li key={a}>{a}</li>
+                      ))}
+                    </ul>
+                  </Panel>
+                </AccordionItem>
               )}
-              <div>
-                <p className="font-heading font-bold">Hosted by Adam Saltarelli</p>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  Founder of Saltarelli Web Studio. Builds AI systems for Niagara businesses.{" "}
-                  <TrackedLink to="/about" trackingLabel={`event_${ev.slug}_about`} className="text-primary underline underline-offset-4">
-                    More about Adam
-                  </TrackedLink>
-                </p>
-              </div>
-            </section>
+
+              <AccordionItem value="where" className="border-white/10">
+                <AccordionTrigger className={TRIGGER}>Where + parking</AccordionTrigger>
+                <Panel className="text-base text-foreground/85 leading-relaxed space-y-2">
+                  <p>
+                    <strong className="text-foreground">{ev.venue}</strong>
+                    <br />
+                    {ev.address}
+                  </p>
+                  {ev.parking && <p className="text-muted-foreground">{ev.parking}</p>}
+                  <TrackedExternalLink
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${ev.venue}, ${ev.address}`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    trackingLabel={`event_${ev.slug}_maps`}
+                    className="inline-flex items-center gap-1.5 text-primary font-semibold underline underline-offset-4 min-h-[44px]"
+                  >
+                    Open in Google Maps
+                    <ExternalLink size={14} />
+                  </TrackedExternalLink>
+                </Panel>
+              </AccordionItem>
+
+              {ev.livestream && (
+                <AccordionItem value="livestream" className="border-white/10">
+                  <AccordionTrigger className={TRIGGER}>Can't make it in person?</AccordionTrigger>
+                  <Panel className="text-base text-foreground/85 leading-relaxed">
+                    <p className="mb-2">
+                      Watch it live from anywhere, free. Put your name and email in the form below and we'll email you
+                      the link the morning of.
+                    </p>
+                    {!past && (
+                      <button
+                        type="button"
+                        onClick={() => goToForm("livestream")}
+                        className="inline-flex items-center gap-1.5 text-primary font-semibold underline underline-offset-4 min-h-[44px]"
+                      >
+                        Get the livestream link
+                        <ArrowRight size={16} />
+                      </button>
+                    )}
+                  </Panel>
+                </AccordionItem>
+              )}
+
+              <AccordionItem value="host" className="border-b-0">
+                <AccordionTrigger className={TRIGGER}>Who's running it</AccordionTrigger>
+                <Panel className="text-base">
+                  <div className="flex items-start gap-4">
+                    {ev.image && (
+                      <img
+                        src={ev.image}
+                        alt="Adam Saltarelli"
+                        width={64}
+                        height={64}
+                        className="w-16 h-16 rounded-full object-cover border border-primary/30 shrink-0"
+                        loading="lazy"
+                      />
+                    )}
+                    <p className="min-w-0 text-foreground/85 leading-relaxed">
+                      <strong className="text-foreground">Adam Saltarelli</strong>, founder of Saltarelli Web Studio. He
+                      builds websites and AI systems for Niagara businesses and runs his own business on the tools he'll
+                      show you.{" "}
+                      <TrackedLink to="/about" trackingLabel={`event_${ev.slug}_about`} className="text-primary underline underline-offset-4">
+                        More about Adam
+                      </TrackedLink>
+                    </p>
+                  </div>
+                </Panel>
+              </AccordionItem>
+            </Accordion>
+
+            {/* ── Signup form ── */}
+            {!past && (
+              <section id="signup" className="scroll-mt-28">
+                <SignupForm ev={ev} mode={mode} setMode={setMode} />
+              </section>
+            )}
           </div>
         </main>
 

@@ -28,8 +28,12 @@ export interface SwsEvent {
   seats?: number;
   /** Livestream signup offered on our own form. */
   livestream: boolean;
-  /** Optional image under /public. */
+  /** Optional image under /public (host headshot). */
   image?: string;
+  /** "Who it's for" lines for the event page dropdown. */
+  audience?: string[];
+  /** Parking / arrival note for the "Where + parking" dropdown. */
+  parking?: string;
   free: boolean;
 }
 
@@ -53,7 +57,13 @@ export const EVENTS: SwsEvent[] = [
       "https://www.eventbrite.ca/e/niagara-ai-advancement-programme-the-ai-tools-i-actually-use-every-day-tickets-2004127548447?aff=sws-site",
     seats: 40,
     livestream: true,
-    image: "/adam-saltarelli.png",
+    image: "/adam-headshot.jpg",
+    audience: [
+      "Niagara business owners and trades who keep hearing about AI but haven't found where it fits.",
+      "Anyone who wants practical tools, not hype. No tech background needed.",
+    ],
+    // TODO(Adam): swap in the real parking + entrance details from the Hub.
+    parking: "Parking and entrance details are in your Eventbrite confirmation email.",
     free: true,
   },
 ];
