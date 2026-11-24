@@ -98,9 +98,9 @@ const About = () => {
                       className="inline-flex items-center justify-center gap-2 min-h-[48px] px-7 rounded-full font-heading font-bold text-white shadow-[0_0_24px_rgba(255,133,25,0.35)] hover:brightness-110 transition"
                       style={{ backgroundImage: "linear-gradient(90deg, #FF8519, #AE3AEC)" }}
                       // Same label as before so the About booking funnel stays comparable.
-                      onClick={() => trackButtonClick("about_book_call", "Book a 15-min call", "#apply")}
+                      onClick={() => trackButtonClick("about_book_call", "Book a 30-min call", "#apply")}
                     >
-                      Book a 15-min call
+                      Book a 30-min call
                       <ArrowRight size={18} />
                     </a>
                   </FadeIn>
