@@ -1,0 +1,159 @@
+// SWS events: single source of truth for /events, /events/:slug, the homepage
+// EventCard and the AnnouncementBanner.
+//
+// Adding next month's event = add ONE object to EVENTS below, plus the same
+// object in the Hub (saltarelli-hub supabase/functions/_shared/events.ts), which
+// is the server-side allowlist the signup form posts to. The route list for
+// prerender + sitemap reads this file's slugs via scripts/routes.mjs.
+
+export type SignupMode = "in_person" | "livestream";
+
+export interface SwsEvent {
+  slug: string;
+  /** "Niagara AI Advancement Programme, Session 1" */
+  series: string;
+  title: string;
+  /** ISO with offset (America/Toronto wall time). */
+  start: string;
+  end: string;
+  venue: string;
+  address: string;
+  /** One-paragraph pitch for the card and meta description. */
+  summary: string;
+  /** Exactly three "you'll leave with" bullets. */
+  bullets: [string, string, string];
+  /** In-person registration (the venue owns it). */
+  eventbriteUrl: string;
+  /** Seat cap on the venue's Eventbrite, shown as social proof. */
+  seats?: number;
+  /** Livestream signup offered on our own form. */
+  livestream: boolean;
+  /** Optional image under /public. */
+  image?: string;
+  free: boolean;
+}
+
+export const EVENTS: SwsEvent[] = [
+  {
+    slug: "ai-tools-dec-2026",
+    series: "Niagara AI Advancement Programme, Session 1",
+    title: "The AI Tools I Actually Use Every Day",
+    start: "2026-12-04T11:30:00-05:00",
+    end: "2026-12-04T13:00:00-05:00",
+    venue: "Niagara Falls Rankin Innovation Hub",
+    address: "4551 Zimmerman Ave, Niagara Falls, ON",
+    summary:
+      "A free, practical session for Niagara business owners. No hype, no jargon: the AI tools Adam runs his business on, shown live.",
+    bullets: [
+      "The exact AI tools I open every day, and the job each one does.",
+      "How to pick your first tool and actually stick with it.",
+      "Real examples of the hours these tools give back each week.",
+    ],
+    eventbriteUrl:
+      "https://www.eventbrite.ca/e/niagara-ai-advancement-programme-the-ai-tools-i-actually-use-every-day-tickets-2004127548447?aff=sws-site",
+    seats: 40,
+    livestream: true,
+    image: "/adam-saltarelli.png",
+    free: true,
+  },
+];
+
+/**
+ * Checkbox wording. Must match CONSENT_TEXT in the Hub's
+ * supabase/functions/_shared/event_signup.ts (the server stores its own copy,
+ * so a forged request can't change what a person agreed to).
+ */
+export const CONSENT_TEXT: Record<SignupMode, string> = {
+  livestream:
+    "Yes, email me the livestream link plus tips from Saltarelli Web Studio. Unsubscribe anytime.",
+  in_person:
+    "Yes, email me the AI Operator Kit, event reminders plus tips from Saltarelli Web Studio. Unsubscribe anytime.",
+};
+
+const TZ = "America/Toronto";
+
+export const eventPath = (ev: SwsEvent) => `/events/${ev.slug}`;
+export const getEvent = (slug: string | undefined) => EVENTS.find((e) => e.slug === slug);
+
+const startMs = (ev: SwsEvent) => new Date(ev.start).getTime();
+const endMs = (ev: SwsEvent) => new Date(ev.end).getTime();
+
+/** Not yet ended, soonest first. */
+export function getUpcomingEvents(now: Date = new Date()): SwsEvent[] {
+  return EVENTS.filter((e) => endMs(e) > now.getTime()).sort((a, b) => startMs(a) - startMs(b));
+}
+
+/** Ended, most recent first. */
+export function getPastEvents(now: Date = new Date()): SwsEvent[] {
+  return EVENTS.filter((e) => endMs(e) <= now.getTime()).sort((a, b) => startMs(b) - startMs(a));
+}
+
+/** The next event that hasn't STARTED yet (banner + homepage card). */
+export function getNextEvent(now: Date = new Date()): SwsEvent | undefined {
+  return EVENTS.filter((e) => startMs(e) > now.getTime()).sort((a, b) => startMs(a) - startMs(b))[0];
+}
+
+export const isPast = (ev: SwsEvent, now: Date = new Date()) => endMs(ev) <= now.getTime();
+
+/** "Friday, December 4" */
+export function formatEventDay(ev: SwsEvent, style: "long" | "short" = "long"): string {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: TZ,
+    weekday: style,
+    month: style,
+    day: "numeric",
+  }).format(new Date(ev.start));
+}
+
+/** "11:30 AM to 1:00 PM ET" */
+export function formatEventTime(ev: SwsEvent): string {
+  const t = (iso: string) =>
+    new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit", hour12: true }).format(
+      new Date(iso),
+    );
+  return `${t(ev.start)} to ${t(ev.end)} ET`;
+}
+
+/** Month + day for the date tile: { month: "DEC", day: "4" } */
+export function dateTile(ev: SwsEvent): { month: string; day: string } {
+  const d = new Date(ev.start);
+  return {
+    month: new Intl.DateTimeFormat("en-US", { timeZone: TZ, month: "short" }).format(d).toUpperCase(),
+    day: new Intl.DateTimeFormat("en-US", { timeZone: TZ, day: "numeric" }).format(d),
+  };
+}
+
+/** schema.org Event (mixed attendance: in person + online). */
+export function eventSchema(ev: SwsEvent, siteUrl: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: `${ev.series}: ${ev.title}`,
+    description: ev.summary,
+    startDate: ev.start,
+    endDate: ev.end,
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: ev.livestream
+      ? "https://schema.org/MixedEventAttendanceMode"
+      : "https://schema.org/OfflineEventAttendanceMode",
+    location: [
+      {
+        "@type": "Place",
+        name: ev.venue,
+        address: ev.address,
+      },
+      ...(ev.livestream ? [{ "@type": "VirtualLocation", url: `${siteUrl}${eventPath(ev)}` }] : []),
+    ],
+    organizer: { "@id": `${siteUrl}/#business` },
+    performer: { "@id": `${siteUrl}/about#adam` },
+    isAccessibleForFree: ev.free,
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "CAD",
+      availability: "https://schema.org/InStock",
+      url: ev.eventbriteUrl,
+    },
+    url: `${siteUrl}${eventPath(ev)}`,
+  };
+}

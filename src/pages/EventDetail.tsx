@@ -1,0 +1,435 @@
+import React, { useMemo, useState } from "react";
+import { useParams } from "react-router-dom";
+import { ArrowRight, CalendarDays, CheckCircle2, Clock, ExternalLink, MapPin, Radio, Ticket } from "lucide-react";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { SEO } from "@/components/SEO";
+import { Starfield } from "@/components/Starfield";
+import { Button } from "@/components/ui/button";
+import { TrackedExternalLink } from "@/components/TrackedExternalLink";
+import { TrackedLink } from "@/components/TrackedLink";
+import { trackButtonClick, trackFormLead } from "@/lib/analytics";
+import { supabase } from "@/integrations/supabase/client";
+import { SITE_URL, businessSchema } from "@/lib/schema";
+import {
+  CONSENT_TEXT,
+  eventPath,
+  eventSchema,
+  formatEventDay,
+  formatEventTime,
+  getEvent,
+  isPast,
+  type SignupMode,
+  type SwsEvent,
+} from "@/lib/events";
+import NotFound from "./NotFound";
+
+const BRAND_GRADIENT = "linear-gradient(90deg, #FF8519, #AE3AEC)";
+const inputClass =
+  "w-full rounded-xl bg-white/5 border border-white/15 px-4 py-3 text-foreground placeholder:text-muted-foreground focus:border-primary/60 focus:outline-none transition-colors";
+
+/** utm_* / src on the landing URL, passed through for attribution. */
+function readUtm(): Record<string, string> {
+  if (typeof window === "undefined") return {};
+  const p = new URLSearchParams(window.location.search);
+  const out: Record<string, string> = {};
+  for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "src"]) {
+    const v = p.get(k);
+    if (v) out[k] = v.slice(0, 200);
+  }
+  return out;
+}
+
+/** Pull the server's friendly message out of a non-2xx functions.invoke error. */
+async function errorMessage(error: unknown, data: unknown): Promise<string> {
+  const fromData = (data as { message?: string } | null)?.message;
+  if (fromData) return fromData;
+  const ctx = (error as { context?: Response } | null)?.context;
+  if (ctx && typeof ctx.json === "function") {
+    try {
+      const body = (await ctx.json()) as { message?: string };
+      if (body?.message) return body.message;
+    } catch {
+      // not JSON
+    }
+  }
+  return "Something went wrong. Please try again.";
+}
+
+const SignupForm = ({ ev, mode, setMode }: { ev: SwsEvent; mode: SignupMode; setMode: (m: SignupMode) => void }) => {
+  const [form, setForm] = useState({ firstName: "", email: "", business: "", hp: "" });
+  const [consent, setConsent] = useState(false);
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [errorMsg, setErrorMsg] = useState("");
+
+  const update = (field: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setForm((f) => ({ ...f, [field]: e.target.value }));
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.firstName.trim() || !form.email.trim()) {
+      setErrorMsg("Please add your first name and email.");
+      setStatus("error");
+      return;
+    }
+    if (!consent) {
+      setErrorMsg("Please tick the box so we're allowed to email you.");
+      setStatus("error");
+      return;
+    }
+    setStatus("submitting");
+    setErrorMsg("");
+    try {
+      const { data, error } = await supabase.functions.invoke("event-signup", {
+        body: {
+          event_slug: ev.slug,
+          first_name: form.firstName.trim(),
+          email: form.email.trim(),
+          business: form.business.trim(),
+          mode,
+          consent: true,
+          company_website: form.hp,
+          source: "saltarelliwebstudio.ca",
+          utm: readUtm(),
+        },
+      });
+      const payload = data as { ok?: boolean } | null;
+      if (error || !payload?.ok) throw new Error(await errorMessage(error, data));
+      trackFormLead(mode === "livestream" ? "event_signup_livestream" : "event_signup_in_person");
+      setStatus("success");
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setStatus("error");
+    }
+  };
+
+  if (status === "success") {
+    return (
+      <div className="glass-strong rounded-2xl border border-primary/30 shadow-glow p-8 text-center" role="status">
+        <CheckCircle2 className="w-10 h-10 text-primary mx-auto mb-4" />
+        <h3 className="font-heading text-2xl font-bold mb-2">You're in. Check your inbox.</h3>
+        <p className="text-muted-foreground">
+          {mode === "livestream"
+            ? "Your confirmation is on its way. The livestream link arrives by email the morning of."
+            : "Your confirmation and the AI Operator Kit are on their way."}
+        </p>
+        {mode === "in_person" && (
+          <p className="text-sm text-muted-foreground mt-4">
+            Seats are booked on Eventbrite.{" "}
+            <TrackedExternalLink
+              href={ev.eventbriteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              trackingLabel={`event_${ev.slug}_success_eventbrite`}
+              className="text-primary font-semibold underline underline-offset-4"
+            >
+              Grab your seat if you haven't
+            </TrackedExternalLink>
+            .
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  const modes: { value: SignupMode; label: string }[] = [
+    { value: "livestream", label: "Livestream" },
+    { value: "in_person", label: "I'm coming in person" },
+  ];
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="glass-strong rounded-2xl border border-primary/30 shadow-glow p-6 md:p-8 space-y-5"
+      aria-labelledby="signup-heading"
+    >
+      <div>
+        <h3 id="signup-heading" className="font-heading text-2xl font-bold">
+          {mode === "livestream" ? "Get the livestream link" : "Get the AI Operator Kit + reminders"}
+        </h3>
+        <p className="text-sm text-muted-foreground mt-1">
+          {mode === "livestream"
+            ? "Free. We'll email you the link the morning of."
+            : "Free. Your seat itself is booked on Eventbrite."}
+        </p>
+      </div>
+
+      <div role="radiogroup" aria-label="How are you attending?" className="grid grid-cols-2 gap-2 p-1 rounded-full bg-white/5 border border-white/10">
+        {modes.map((m) => (
+          <button
+            key={m.value}
+            type="button"
+            role="radio"
+            aria-checked={mode === m.value}
+            onClick={() => setMode(m.value)}
+            className={`min-h-[44px] rounded-full px-3 text-sm font-heading font-semibold transition ${
+              mode === m.value ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid sm:grid-cols-2 gap-4">
+        <label className="block">
+          <span className="sr-only">First name</span>
+          <input
+            type="text"
+            placeholder="First name *"
+            value={form.firstName}
+            onChange={update("firstName")}
+            className={inputClass}
+            autoComplete="given-name"
+            required
+            maxLength={80}
+          />
+        </label>
+        <label className="block">
+          <span className="sr-only">Email</span>
+          <input
+            type="email"
+            placeholder="Email *"
+            value={form.email}
+            onChange={update("email")}
+            className={inputClass}
+            autoComplete="email"
+            inputMode="email"
+            required
+            maxLength={254}
+          />
+        </label>
+      </div>
+      <label className="block">
+        <span className="sr-only">Business name (optional)</span>
+        <input
+          type="text"
+          placeholder="Business name (optional)"
+          value={form.business}
+          onChange={update("business")}
+          className={inputClass}
+          autoComplete="organization"
+          maxLength={120}
+        />
+      </label>
+
+      {/* Honeypot: hidden from people, irresistible to bots. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
+        <label>
+          Company website
+          <input type="text" tabIndex={-1} autoComplete="off" value={form.hp} onChange={update("hp")} />
+        </label>
+      </div>
+
+      <label className="flex items-start gap-3 cursor-pointer select-none">
+        <input
+          type="checkbox"
+          checked={consent}
+          onChange={(e) => setConsent(e.target.checked)}
+          className="mt-1 h-5 w-5 shrink-0 rounded accent-[#FF8519] cursor-pointer"
+          required
+        />
+        <span className="text-sm text-foreground/85 leading-relaxed">{CONSENT_TEXT[mode]}</span>
+      </label>
+
+      {status === "error" && (
+        <p className="text-sm text-red-400" role="alert">
+          {errorMsg}
+        </p>
+      )}
+
+      <Button type="submit" size="lg" className="w-full min-h-[48px]" disabled={status === "submitting"}>
+        {status === "submitting" ? "Saving your spot…" : mode === "livestream" ? "Send me the link" : "Send me the kit"}
+      </Button>
+      <p className="text-xs text-muted-foreground text-center">
+        Saltarelli Web Studio, Niagara Region, Ontario. See our{" "}
+        <TrackedLink to="/privacy" trackingLabel="event_form_privacy" className="underline underline-offset-2">
+          privacy policy
+        </TrackedLink>
+        .
+      </p>
+    </form>
+  );
+};
+
+const EventDetail = () => {
+  const { slug } = useParams();
+  const ev = getEvent(slug);
+  const [mode, setMode] = useState<SignupMode>("livestream");
+  const past = useMemo(() => (ev ? isPast(ev) : false), [ev]);
+
+  if (!ev) return <NotFound />;
+
+  const goToForm = (m: SignupMode) => {
+    setMode(m);
+    trackButtonClick(`event_${ev.slug}_choose_${m}`, m === "livestream" ? "Watch the livestream" : "In person kit", "#signup");
+    document.getElementById("signup")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  return (
+    <>
+      <SEO
+        canonical={eventPath(ev)}
+        title={`${ev.title}: Free AI Workshop`}
+        description={`${ev.series}. ${formatEventDay(ev, "short")}, ${formatEventTime(ev)} at ${ev.venue}, or watch the free livestream. ${ev.summary}`}
+        type="article"
+        schema={[businessSchema, eventSchema(ev, SITE_URL)]}
+      />
+      <div className="min-h-screen bg-background text-foreground relative flex flex-col overflow-x-hidden">
+        <Starfield />
+        <div className="fixed inset-0 bg-mesh pointer-events-none z-0" />
+        <Header />
+
+        <main className="relative z-10 flex-1 px-4 md:px-6 pt-32 md:pt-40 pb-20">
+          <div className="container mx-auto max-w-3xl">
+            {/* ── Hero ── */}
+            <span className="inline-flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-4 py-1.5 text-[11px] font-bold tracking-widest uppercase text-primary mb-6">
+              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+              {past ? "Past session" : ev.free ? "Free workshop" : "Workshop"}
+            </span>
+            <p className="text-sm md:text-base text-muted-foreground mb-2">{ev.series}</p>
+            <h1 className="font-heading text-4xl md:text-6xl font-bold leading-[1.05] tracking-tight mb-6 text-balance">
+              {ev.title}
+            </h1>
+
+            <ul className="space-y-2.5 text-foreground/85 text-base md:text-lg mb-6">
+              <li className="flex items-start gap-3">
+                <CalendarDays size={20} className="text-primary mt-1 shrink-0" />
+                <span>{formatEventDay(ev)}</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <Clock size={20} className="text-primary mt-1 shrink-0" />
+                <span>{formatEventTime(ev)}</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <MapPin size={20} className="text-primary mt-1 shrink-0" />
+                <span>
+                  {ev.venue}
+                  <span className="block text-muted-foreground text-sm md:text-base">{ev.address}</span>
+                </span>
+              </li>
+            </ul>
+            <p className="text-lg text-foreground/75 leading-relaxed mb-10">{ev.summary}</p>
+
+            {/* ── You'll leave with ── */}
+            <section className="rounded-2xl border-2 border-primary/50 bg-primary/5 p-6 md:p-8 mb-12">
+              <h2 className="font-heading text-xl md:text-2xl font-bold text-primary mb-4">You'll leave with</h2>
+              <ul className="space-y-3">
+                {ev.bullets.map((b) => (
+                  <li key={b} className="flex items-start gap-3 text-foreground/90 leading-relaxed">
+                    <CheckCircle2 size={20} className="text-primary mt-0.5 shrink-0" />
+                    <span>{b}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            {past ? (
+              <div className="glass-strong rounded-2xl border border-white/10 p-8 text-center">
+                <h2 className="font-heading text-2xl font-bold mb-2">This session has wrapped.</h2>
+                <p className="text-muted-foreground mb-4">See what's coming up next.</p>
+                <TrackedLink to="/events" trackingLabel={`event_${ev.slug}_past_to_events`} className="text-primary font-semibold underline underline-offset-4">
+                  Upcoming events
+                </TrackedLink>
+              </div>
+            ) : (
+              <>
+                {/* ── Two choices ── */}
+                <h2 className="font-heading text-2xl md:text-3xl font-bold mb-5">How do you want to join?</h2>
+                <div className={`grid gap-4 mb-12 ${ev.livestream ? "md:grid-cols-2" : ""}`}>
+                  <div className="glass-strong rounded-2xl border border-white/10 p-6 flex flex-col">
+                    <div className="flex items-center gap-3 mb-3">
+                      <span className="w-10 h-10 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center">
+                        <Ticket className="w-5 h-5 text-primary" />
+                      </span>
+                      <h3 className="font-heading text-lg font-bold">Attend in person</h3>
+                    </div>
+                    <p className="text-sm text-muted-foreground leading-relaxed mb-5 flex-1">
+                      Free seat at {ev.venue}.{ev.seats ? ` Only ${ev.seats} seats.` : ""} Registration is on the
+                      venue's Eventbrite.
+                    </p>
+                    <TrackedExternalLink
+                      href={ev.eventbriteUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      trackingLabel={`event_${ev.slug}_eventbrite`}
+                      className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 rounded-full font-heading font-bold text-white shadow-[0_0_24px_rgba(255,133,25,0.35)] hover:brightness-110 transition"
+                      style={{ backgroundImage: BRAND_GRADIENT }}
+                    >
+                      Reserve my seat
+                      <ExternalLink size={16} />
+                    </TrackedExternalLink>
+                    <button
+                      type="button"
+                      onClick={() => goToForm("in_person")}
+                      className="mt-3 text-sm text-primary font-semibold underline underline-offset-4 min-h-[44px]"
+                    >
+                      Coming in person? Get the kit + reminders
+                    </button>
+                  </div>
+
+                  {ev.livestream && (
+                    <div className="glass-strong rounded-2xl border border-white/10 p-6 flex flex-col">
+                      <div className="flex items-center gap-3 mb-3">
+                        <span className="w-10 h-10 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center">
+                          <Radio className="w-5 h-5 text-primary" />
+                        </span>
+                        <h3 className="font-heading text-lg font-bold">Watch the livestream</h3>
+                      </div>
+                      <p className="text-sm text-muted-foreground leading-relaxed mb-5 flex-1">
+                        Can't make it to Niagara Falls? Watch live from anywhere. Free. We email you the link.
+                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="lg"
+                        className="min-h-[48px] rounded-full font-heading font-bold border-primary/60 hover:border-primary"
+                        onClick={() => goToForm("livestream")}
+                      >
+                        Watch the livestream
+                        <ArrowRight size={18} />
+                      </Button>
+                    </div>
+                  )}
+                </div>
+
+                {/* ── Signup form ── */}
+                <section id="signup" className="scroll-mt-32 mb-12">
+                  <SignupForm ev={ev} mode={mode} setMode={setMode} />
+                </section>
+              </>
+            )}
+
+            {/* ── Host ── */}
+            <section className="flex items-center gap-4 rounded-2xl border border-white/10 bg-card/60 p-5">
+              {ev.image && (
+                <img
+                  src={ev.image}
+                  alt="Adam Saltarelli"
+                  width={64}
+                  height={64}
+                  className="w-16 h-16 rounded-full object-cover border border-primary/30 shrink-0"
+                  loading="lazy"
+                />
+              )}
+              <div>
+                <p className="font-heading font-bold">Hosted by Adam Saltarelli</p>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Founder of Saltarelli Web Studio. Builds AI systems for Niagara businesses.{" "}
+                  <TrackedLink to="/about" trackingLabel={`event_${ev.slug}_about`} className="text-primary underline underline-offset-4">
+                    More about Adam
+                  </TrackedLink>
+                </p>
+              </div>
+            </section>
+          </div>
+        </main>
+
+        <Footer />
+      </div>
+    </>
+  );
+};
+
+export default EventDetail;

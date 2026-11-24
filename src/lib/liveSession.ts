@@ -189,23 +189,11 @@ export function getAddToCalendarUrl(session: NextSession): string {
 }
 
 // ---------------------------------------------------------------------------
-// One-off event: Niagara AI Advancement Programme, Fri Dec 4 2026, 11:30 AM ET,
-// at the Niagara Falls Rankin Innovation Hub. Ticketed on Eventbrite, so the
-// banner and the homepage card link out rather than to an internal route.
-// Both hide themselves at WORKSHOP_START (once it starts, registering is moot).
-// For the next event, change these constants; nothing else needs touching.
+// One-off events (the Dec 4 workshop and every monthly session after it) now
+// live in src/lib/events.ts. The banner and homepage card show the next event
+// that hasn't started and link to its /events/<slug> page, where people pick
+// in person (Eventbrite) or livestream (our signup form).
 // ---------------------------------------------------------------------------
-export const WORKSHOP_NAME =
-  "Niagara AI Advancement Programme: The AI Tools I Actually Use Every Day";
-
-export const WORKSHOP_URL =
-  "https://www.eventbrite.ca/e/niagara-ai-advancement-programme-the-ai-tools-i-actually-use-every-day-tickets-2004127548447?aff=sws-site";
-
-export const WORKSHOP_VENUE = "Niagara Falls Rankin Innovation Hub";
-export const WORKSHOP_ADDRESS = "4551 Zimmerman Ave, Niagara Falls";
-
-// 2026-12-04T11:30:00-05:00
-export const WORKSHOP_START = zonedWallToUtc(2026, 11, 4, 11, 30, TZ); // month is 0-indexed
 
 /**
  * "Now" for the event banner/card. In dev only, `?now=<ISO date>` fakes the
@@ -225,10 +213,6 @@ export function getEventNow(): Date {
     return new Date(Date.now() + fakeClockOffsetMs);
   }
   return new Date();
-}
-
-export function isWorkshopUpcoming(now: Date = getEventNow()): boolean {
-  return now.getTime() < WORKSHOP_START.getTime();
 }
 
 /** True while the static prerender pass (scripts/prerender.mjs) is running. */

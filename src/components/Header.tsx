@@ -45,6 +45,10 @@ export const Header = () => {
     return () => root.classList.remove("nav-open");
   }, [isMenuOpen]);
 
+  // /events/<slug> keeps "Events" highlighted.
+  const isActive = (href: string) =>
+    location.pathname === href || (href !== "/" && location.pathname.startsWith(`${href}/`));
+
   const navLinks: Array<{
     href: string;
     label: string;
@@ -53,6 +57,7 @@ export const Header = () => {
   }> = [
     { href: "/", label: "Home" },
     { href: "/about", label: "About" },
+    { href: "/events", label: "Events" },
     { href: "/refer", label: "Refer & Earn" },
     { href: "/ai-operator-kit", label: "AI Operator Kit", badge: "FREE" },
     { href: "https://saltarelli-hub.vercel.app/login", label: "Dashboard", external: true },
@@ -138,7 +143,7 @@ export const Header = () => {
                   key={link.href}
                   to={link.href}
                   className={`relative text-sm font-medium whitespace-nowrap transition-colors duration-300 inline-flex items-center gap-1.5 ${
-                    location.pathname === link.href
+                    isActive(link.href)
                       ? "text-primary"
                       : "text-foreground/70 hover:text-foreground"
                   }`}
@@ -149,7 +154,7 @@ export const Header = () => {
                       {link.badge}
                     </span>
                   )}
-                  {location.pathname === link.href && (
+                  {isActive(link.href) && (
                     <motion.div
                       layoutId="activeNav"
                       className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gradient-to-r from-primary to-accent rounded-full"
@@ -271,7 +276,7 @@ export const Header = () => {
                           <Link
                             to={link.href}
                             className={`text-2xl font-heading font-semibold transition-colors duration-300 inline-flex items-center gap-2 ${
-                              location.pathname === link.href
+                              isActive(link.href)
                                 ? "text-primary"
                                 : "text-foreground/80 hover:text-foreground"
                             }`}

@@ -25,6 +25,8 @@ const GoogleAdsNiagara = React.lazy(() => import("./pages/GoogleAdsNiagara"));
 const GetStarted = React.lazy(() => import("./pages/GetStarted"));
 const AiOperatorKit = React.lazy(() => import("./pages/AiOperatorKit"));
 const GetFoundScore = React.lazy(() => import("./pages/GetFoundScore"));
+const Events = React.lazy(() => import("./pages/Events"));
+const EventDetail = React.lazy(() => import("./pages/EventDetail"));
 const NotFound = React.lazy(() => import("./pages/NotFound"));
 const WebDesignPortColborne = React.lazy(() => import("./pages/WebDesignPortColborne"));
 const WebDesignWelland = React.lazy(() => import("./pages/WebDesignWelland"));
@@ -63,6 +65,9 @@ const App = () => (
           <Route path="/get-started" element={<GetStarted />} />
           <Route path="/ai-operator-kit" element={<AiOperatorKit />} />
           <Route path="/score" element={<GetFoundScore />} />
+          {/* Events (src/lib/events.ts). Slugs are picked up by scripts/routes.mjs. */}
+          <Route path="/events" element={<Events />} />
+          <Route path="/events/:slug" element={<EventDetail />} />
 
           {/* Niagara city landing pages. Also listed in scripts/routes.mjs,
               which drives both prerendering and sitemap.xml. */}

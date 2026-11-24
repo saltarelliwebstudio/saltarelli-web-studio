@@ -10,7 +10,20 @@
  * why /get-started was live but missing from it for months.
  */
 
+import { readFileSync } from "node:fs";
+
 export const SITE_URL = "https://saltarelliwebstudio.ca";
+
+/**
+ * Event pages come from src/lib/events.ts (one object per event). That file is
+ * TypeScript, so read the slugs out of it rather than keeping a second list
+ * here that would drift. Every event (past ones too) keeps its page.
+ */
+const EVENTS_SOURCE = "src/lib/events.ts";
+const EVENT_SLUGS = [
+  ...readFileSync(new URL(`../${EVENTS_SOURCE}`, import.meta.url), "utf8").matchAll(/^\s{4}slug:\s*"([a-z0-9-]+)"/gm),
+].map((m) => m[1]);
+if (EVENT_SLUGS.length === 0) throw new Error(`routes.mjs: no event slugs found in ${EVENTS_SOURCE}`);
 
 /**
  * `source` is the page component backing the route. generate-sitemap.mjs reads
@@ -36,6 +49,13 @@ export const ROUTES = [
   { path: "/get-started", source: "src/pages/GetStarted.tsx", changefreq: "monthly", priority: "0.7" },
   { path: "/score", source: "src/pages/GetFoundScore.tsx", changefreq: "monthly", priority: "0.6" },
   { path: "/ai-operator-kit", source: "src/pages/AiOperatorKit.tsx", changefreq: "monthly", priority: "0.7" },
+  { path: "/events", source: "src/pages/Events.tsx", changefreq: "weekly", priority: "0.7" },
+  ...EVENT_SLUGS.map((slug) => ({
+    path: `/events/${slug}`,
+    source: EVENTS_SOURCE,
+    changefreq: "weekly",
+    priority: "0.7",
+  })),
   { path: "/about", source: "src/pages/About.tsx", changefreq: "monthly", priority: "0.5" },
   { path: "/sms", source: "src/pages/SmsOptIn.tsx", changefreq: "yearly", priority: "0.3" },
   { path: "/privacy", source: "src/pages/Privacy.tsx", changefreq: "yearly", priority: "0.2" },

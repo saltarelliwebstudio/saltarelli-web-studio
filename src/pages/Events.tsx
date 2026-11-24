@@ -1,0 +1,88 @@
+import { CalendarDays } from "lucide-react";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { SEO } from "@/components/SEO";
+import { Starfield } from "@/components/Starfield";
+import { EventCardBody } from "@/components/EventCard";
+import { TrackedLink } from "@/components/TrackedLink";
+import { SITE_URL, businessSchema } from "@/lib/schema";
+import { eventSchema, getPastEvents, getUpcomingEvents } from "@/lib/events";
+
+// Upcoming/past is decided at render time. The prerendered snapshot is refreshed
+// on every deploy, and React re-renders on load, so a stale snapshot corrects
+// itself in the browser the moment an event ends.
+const Events = () => {
+  const now = new Date();
+  const upcoming = getUpcomingEvents(now);
+  const past = getPastEvents(now);
+
+  return (
+    <>
+      <SEO
+        canonical="/events"
+        title="Free AI Workshops in Niagara"
+        description="Free, practical AI workshops for Niagara business owners with Adam Saltarelli. Come in person or watch the livestream."
+        schema={[businessSchema, ...upcoming.map((ev) => eventSchema(ev, SITE_URL))]}
+      />
+      <div className="min-h-screen bg-background text-foreground relative flex flex-col overflow-x-hidden">
+        <Starfield />
+        <div className="fixed inset-0 bg-mesh pointer-events-none z-0" />
+        <Header />
+
+        <main className="relative z-10 flex-1 px-4 md:px-6 pt-32 md:pt-40 pb-20">
+          <div className="container mx-auto max-w-4xl">
+            <div className="flex items-center gap-3 mb-4">
+              <span className="w-11 h-11 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center">
+                <CalendarDays className="w-5 h-5 text-primary" />
+              </span>
+              <span className="text-sm font-semibold uppercase tracking-wide text-primary">Events</span>
+            </div>
+            <h1 className="font-heading text-4xl md:text-5xl font-bold leading-tight mb-4 text-balance">
+              Free AI workshops for <span className="text-primary glow-text">Niagara business owners.</span>
+            </h1>
+            <p className="text-lg text-foreground/75 leading-relaxed mb-10 max-w-2xl">
+              Practical, no-jargon sessions with Adam. Come in person or watch the livestream from anywhere.
+            </p>
+
+            {upcoming.length > 0 ? (
+              <div className="space-y-6">
+                {upcoming.map((ev) => (
+                  <EventCardBody key={ev.slug} ev={ev} trackingLabel={`events_list_${ev.slug}`} />
+                ))}
+              </div>
+            ) : (
+              <div className="glass-strong rounded-2xl border border-white/10 p-8 text-center">
+                <h2 className="font-heading text-2xl font-bold mb-2">The next session is being planned.</h2>
+                <p className="text-muted-foreground mb-4">
+                  Grab the free AI Operator Kit in the meantime. You'll hear about the next one first.
+                </p>
+                <TrackedLink
+                  to="/ai-operator-kit"
+                  trackingLabel="events_empty_kit"
+                  className="text-primary font-semibold underline underline-offset-4"
+                >
+                  Get the AI Operator Kit
+                </TrackedLink>
+              </div>
+            )}
+
+            {past.length > 0 && (
+              <section className="mt-16">
+                <h2 className="font-heading text-xl font-bold mb-4 text-foreground/80">Past sessions</h2>
+                <div className="space-y-4">
+                  {past.map((ev) => (
+                    <EventCardBody key={ev.slug} ev={ev} trackingLabel={`events_past_${ev.slug}`} past headingLevel="h3" />
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+        </main>
+
+        <Footer />
+      </div>
+    </>
+  );
+};
+
+export default Events;
