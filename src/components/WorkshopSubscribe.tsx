@@ -7,9 +7,10 @@ import { trackFormLead } from "@/lib/analytics";
 import { readUtm } from "@/lib/signup";
 
 /**
- * Checkbox wording for the workshop list. Must match the Hub's copy once the
- * subscribe path exists there (the server stores its own consent text, so a
- * forged request can't change what a person agreed to).
+ * Checkbox wording for the workshop list. Must stay word-for-word identical to
+ * SUBSCRIBE_CONSENT_TEXT in the Hub's supabase/functions/_shared/event_signup.ts
+ * (the server stores its own copy, so a forged request can't change what a
+ * person agreed to).
  */
 export const SUBSCRIBE_CONSENT_TEXT =
   "Yes, email me when a new Saltarelli Web Studio workshop is announced, plus tips. Unsubscribe anytime.";
@@ -60,13 +61,12 @@ export const WorkshopSubscribe = () => {
     setStatus("submitting");
     setErrorMsg("");
     try {
-      // TODO(hub): event-signup has no "subscribe" path yet. Today it requires a
-      // real event_slug and mode in_person|livestream, so this request is
-      // refused with unknown_event and NOTHING is saved. The Hub function needs
-      // a small branch: mode === "subscribe" -> skip the event lookup, upsert
-      // email_subscribers (source "events:subscribe", consent_text =
-      // SUBSCRIBE_CONSENT_TEXT), keep the honeypot + rate limits, no
-      // event_signups row. Until then the UI shows the fallback below.
+      // Hub event-signup mode "subscribe" (hub branch event-signups): upserts
+      // email_subscribers only (source "events:subscribe"), stores the Hub's
+      // own copy of SUBSCRIBE_CONSENT_TEXT, one confirmation email, honeypot +
+      // rate limits (429 carries a friendly message). If this page ships before
+      // that function version is deployed, the old function answers
+      // unknown_event and the UI shows the "not switched on yet" fallback below.
       const { data, error } = await supabase.functions.invoke("event-signup", {
         body: {
           mode: "subscribe",
