@@ -39,6 +39,26 @@ export interface SwsEvent {
 
 export const EVENTS: SwsEvent[] = [
   {
+    slug: "get-found-get-called-oct-2026",
+    series: "Free community workshop, Niagara Falls Rankin Innovation Hub",
+    title: "Get Found, Get Called: Google, Reviews and AI for Local Business Owners",
+    start: "2026-10-16T11:00:00-04:00",
+    end: "2026-10-16T12:30:00-04:00",
+    venue: "Niagara Falls Rankin Innovation Hub",
+    address: "4551 Zimmerman Ave, Niagara Falls, ON",
+    summary:
+      "25 Niagara business owners in the room. How Google decides who gets the call, why reviews matter more than your website, and the AI tools that save owners hours.",
+    bullets: [
+      "How Google picks the 3 businesses on the map.",
+      "A simple system for getting more 5-star reviews.",
+      "The AI tools that take admin off an owner's plate.",
+    ],
+    eventbriteUrl: "",
+    livestream: false,
+    image: "/adam-headshot.jpg",
+    free: true,
+  },
+  {
     slug: "ai-tools-dec-2026",
     series: "Niagara AI Advancement Programme, Session 1",
     title: "The AI Tools I Actually Use Every Day",
