@@ -53,6 +53,13 @@ export const captureFirstTouch = (): void => {
   }
 };
 
+/** The saved first-touch source + landing page (for signup forms). */
+export const getFirstTouch = (): FirstTouch | null => {
+  if (typeof window === "undefined") return null;
+  if (!cached) captureFirstTouch();
+  return cached;
+};
+
 /** Calendly URL tagged with where this visitor came from and which page they booked from. */
 export const withAttribution = (url: string): string => {
   if (typeof window === "undefined") return url;

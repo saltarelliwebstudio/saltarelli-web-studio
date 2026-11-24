@@ -1,3 +1,4 @@
+import { getFirstTouch } from "@/lib/attribution";
 // Shared by the event signup form (EventDetail) and the "stay in the loop"
 // subscribe block on /events. Both post to the Hub's event-signup function.
 
@@ -9,6 +10,15 @@ export function readUtm(): Record<string, string> {
   for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "src"]) {
     const v = p.get(k);
     if (v) out[k] = v.slice(0, 200);
+  }
+  // Visitor landed elsewhere first (e.g. / then clicked to /events): fall back to
+  // the saved first-touch source so the signup still says where they came from.
+  if (!out.utm_source && !out.src) {
+    const ft = getFirstTouch();
+    // Server keeps only utm_* / src keys, so encode it in those.
+    if (ft?.source) out.utm_source = ft.source.slice(0, 200);
+    out.utm_medium = "first_touch";
+    if (ft?.landing) out.utm_content = ft.landing.slice(0, 200);
   }
   return out;
 }
