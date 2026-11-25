@@ -285,7 +285,7 @@ const Index = () => {
                 src={sspBox}
                 alt="The Smart Stack Pack"
                 width={700}
-                height={869}
+                height={866}
                 loading="lazy"
                 decoding="async"
                 className="w-full max-w-[460px] mx-auto h-auto drop-shadow-[0_20px_60px_rgba(249,115,22,0.35)]"
