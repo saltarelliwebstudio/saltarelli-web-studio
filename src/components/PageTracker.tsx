@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { trackPhoneClick } from "@/lib/analytics";
+import { getEntrySource } from "@/lib/attribution";
 
 const SUPABASE_URL = "https://veyhxazlqekiweynjxhf.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZleWh4YXpscWVraXdleW5qeGhmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA2MDU2MDUsImV4cCI6MjA4NjE4MTYwNX0.h5EyoyPZzP2yBVtDir9Ko4A2I_C_v_7qYxkR2MFL9fc";
@@ -43,7 +44,7 @@ function send(payload: Record<string, unknown>) {
 
 // Track a page view
 function trackPageView(path: string) {
-  send({ path, referrer: document.referrer || null });
+  send({ path, referrer: document.referrer || null, source: getEntrySource() });
 }
 
 // Track a custom event — exported so other components can call it

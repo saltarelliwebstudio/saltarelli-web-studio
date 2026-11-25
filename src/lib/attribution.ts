@@ -28,10 +28,28 @@ const sourceFromReferrer = (ref: string): string => {
 };
 
 let cached: FirstTouch | null = null;
+let entry: string | null = null;
+
+// Where THIS visit came from (not the first-ever visit): utm_source, an event
+// QR's ?src=, or the referrer. Read on boot, before client-side navigation
+// drops the landing page's query string. Sent with every page view so the Hub
+// dashboard can show where traffic comes from.
+const readEntrySource = (): string => {
+  const params = new URLSearchParams(window.location.search);
+  return params.get("utm_source") || params.get("src") || sourceFromReferrer(document.referrer);
+};
+
+/** Source of the current visit's landing page (google, instagram, direct, an event QR tag...). */
+export const getEntrySource = (): string | null => {
+  if (typeof window === "undefined") return null;
+  if (!entry) entry = readEntrySource();
+  return entry;
+};
 
 /** Call once on boot. Keeps the FIRST source a visitor arrived from. */
 export const captureFirstTouch = (): void => {
   if (typeof window === "undefined") return;
+  if (!entry) entry = readEntrySource();
   try {
     const saved = localStorage.getItem(KEY);
     if (saved) {
@@ -41,9 +59,8 @@ export const captureFirstTouch = (): void => {
   } catch {
     // storage blocked: fall through and keep it for this page view only
   }
-  const params = new URLSearchParams(window.location.search);
   cached = {
-    source: params.get("utm_source") || params.get("src") || sourceFromReferrer(document.referrer),
+    source: entry || "direct",
     landing: window.location.pathname,
   };
   try {
