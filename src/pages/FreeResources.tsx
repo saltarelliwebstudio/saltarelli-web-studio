@@ -73,7 +73,7 @@ const GIFTS: Gift[] = [
     key: "kit",
     step: "Gift 3 of 3",
     title: "AI Operator Kit",
-    blurb: "The 9 AI tools I run my business on, what each one replaces, and the hours it saves every week.",
+    blurb: "The 8 AI tools I run my business on, what each one replaces, and the hours it saves every week.",
     cta: "Get the kit",
     to: "/ai-operator-kit",
     image: {
