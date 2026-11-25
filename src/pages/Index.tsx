@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowRight, Sparkles, ShieldCheck, CheckCircle, Calendar, Map as MapIcon, Search, BellRing, LayoutDashboard } from "lucide-react";
+import { ArrowRight, Sparkles, ShieldCheck, CheckCircle, Calendar, Search, BellRing, Globe, Target } from "lucide-react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Starfield } from "@/components/Starfield";
@@ -27,7 +27,7 @@ import { businessSchema, personSchema, SERVICE_TYPES, faqSchema, CITY_PAGES, GOO
 import { VslSlot } from "@/components/VslSlot";
 import { EventCard } from "@/components/EventCard";
 import { VSL, VSL_POSTER } from "@/config/vsl";
-import sspInside from "@/assets/smart-stack-pack-inside.webp";
+import sspBox from "@/assets/smart-stack-pack-box.webp";
 
 // Booking is the primary conversion. Warm inbound should never have to fill out a
 // form to reach Adam -- every prominent CTA points here, and the #apply section
@@ -36,31 +36,11 @@ const CALENDLY = CALENDLY_URL;
 
 // The offer's four steps. Same names, same order as the sales script and the
 // pitch slides, so the page, the call and the deck all say the same thing.
-const howItWorksSteps = [
-  {
-    icon: MapIcon,
-    title: "Game Plan",
-    points: ["We map who you want, where they are, and why they pick you"],
-  },
-  {
-    icon: Search,
-    title: "Getting Found",
-    points: [
-      "Website live in 14 days",
-      "Google Business Profile, with a review request after every job",
-      "Google Ads tracked to cost per lead",
-    ],
-  },
-  {
-    icon: BellRing,
-    title: "Never Miss a Lead",
-    points: ["Instant text back to every new lead", "A phone alert the second one comes in"],
-  },
-  {
-    icon: LayoutDashboard,
-    title: "Dashboard View",
-    points: ["Every lead in one place", "A monthly check-in on the numbers"],
-  },
+const whatsInside = [
+  { icon: Globe, title: "Website", line: "Live in 14 days, built to turn visitors into calls" },
+  { icon: Search, title: "Google Profile + Reviews", line: "A review request after every job" },
+  { icon: Target, title: "Google Ads", line: "Tracked down to cost per lead" },
+  { icon: BellRing, title: "Text-Back + Dashboard", line: "Every lead answered, every lead in one place" },
 ];
 
 const faqItems = [
@@ -259,59 +239,9 @@ const Index = () => {
         {/* ──────────── NEXT EVENT (client-only, hides itself at start time) ──────────── */}
         <EventCard />
 
-        {/* ──────────── HOW IT WORKS (the offer's 4 steps, same names as the sales script + pitch slides) ──────────── */}
-        <section id="how-it-works" className="py-16 md:py-24 px-4 md:px-6 relative z-10">
-          <div className="container mx-auto max-w-6xl">
-            <FadeIn className="text-center mb-10 md:mb-14">
-              <span className="text-primary font-bold text-sm tracking-widest uppercase mb-3 block">
-                How It Works
-              </span>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold text-balance">
-                Four Steps to More{" "}
-                <span className="text-primary">Booked Jobs</span>
-              </h2>
-            </FadeIn>
-
-            <FadeIn className="mb-10 md:mb-14">
-              <img
-                src={sspInside}
-                alt="The Smart Stack Pack: website, Google profile, Google Ads, missed-call text-back and a live dashboard in one package"
-                width={1600}
-                height={900}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-auto rounded-3xl border border-white/10 shadow-glow"
-              />
-            </FadeIn>
-
-            <StaggerContainer className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
-              {howItWorksSteps.map((step, idx) => (
-                <StaggerItem key={step.title}>
-                  <div className="glass rounded-2xl border border-white/10 p-5 md:p-6 h-full hover:border-primary/50 transition-colors">
-                    <div className="flex items-center gap-3 mb-4">
-                      <span className="w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground shadow-glow">
-                        <step.icon size={20} />
-                      </span>
-                      <span className="text-xs font-bold tracking-widest uppercase text-muted-foreground">
-                        Step {idx + 1}
-                      </span>
-                    </div>
-                    <h3 className="font-heading font-bold text-xl mb-3">{step.title}</h3>
-                    <ul className="space-y-2">
-                      {step.points.map((pt) => (
-                        <li key={pt} className="flex gap-2 text-sm text-foreground/80 leading-snug">
-                          <CheckCircle size={16} className="text-primary shrink-0 mt-0.5" />
-                          <span>{pt}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </StaggerItem>
-              ))}
-            </StaggerContainer>
-          </div>
-        </section>
-
+        {/* ──────────── PROOF FIRST (Adam 11/25: reviews + social proof before the offer) ──────────── */}
+        {/* Google review wall (data: src/data/googleReviews.ts) */}
+        <ReviewWall />
         {/* ──────────── PROOF (all existing, sourced claims; nothing new invented) ──────────── */}
         {/* Real results: Bluewater, All Yukon + quick wins */}
         <ProofResults />
@@ -344,11 +274,49 @@ const Index = () => {
           </div>
         </section>
 
-        {/* Google review wall (data: src/data/googleReviews.ts) */}
-        <ReviewWall />
 
         {/* Client logos */}
         <TrustedBy />
+        {/* ──────────── WHAT'S INSIDE (product image left, the 4 pieces right) ──────────── */}
+        <section id="how-it-works" className="py-16 md:py-24 px-4 md:px-6 relative z-10">
+          <div className="container mx-auto max-w-6xl grid md:grid-cols-2 gap-10 md:gap-14 items-center">
+            <FadeIn>
+              <img
+                src={sspBox}
+                alt="The Smart Stack Pack"
+                width={700}
+                height={782}
+                loading="lazy"
+                decoding="async"
+                className="w-full max-w-[460px] mx-auto h-auto drop-shadow-[0_20px_60px_rgba(249,115,22,0.35)]"
+              />
+            </FadeIn>
+            <div>
+              <FadeIn className="mb-6 md:mb-8 text-center md:text-left">
+                <span className="text-primary font-bold text-sm tracking-widest uppercase mb-3 block">
+                  What's Inside
+                </span>
+                <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold text-balance">
+                  The <span className="text-primary">Smart Stack Pack</span>
+                </h2>
+              </FadeIn>
+              <StaggerContainer className="grid sm:grid-cols-2 gap-4">
+                {whatsInside.map((item) => (
+                  <StaggerItem key={item.title}>
+                    <div className="glass rounded-2xl border border-white/10 p-5 h-full hover:border-primary/50 transition-colors">
+                      <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground shadow-glow mb-3">
+                        <item.icon size={18} />
+                      </span>
+                      <h3 className="font-heading font-bold text-lg mb-1">{item.title}</h3>
+                      <p className="text-sm text-foreground/75 leading-snug">{item.line}</p>
+                    </div>
+                  </StaggerItem>
+                ))}
+              </StaggerContainer>
+            </div>
+          </div>
+        </section>
+
 
         {/* ──────────── FAQ (handles objections, so it sits right after proof) ──────────── */}
         <section id="faq" className="py-16 md:py-24 px-4 md:px-6 relative z-10">
