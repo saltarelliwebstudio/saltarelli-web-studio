@@ -34,8 +34,14 @@ export interface SwsEvent {
   audience?: string[];
   /** Parking / arrival note for the "Where + parking" dropdown. */
   parking?: string;
+  /** Recording of the session once it's done (YouTube etc). Powers the
+   *  "Watch the last one" card on /events when nothing is upcoming. */
+  recordingUrl?: string;
   free: boolean;
 }
+
+/** Fallback for "Watch the last one" when the latest event has no recordingUrl. */
+export const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@SaltarelliWebStudio";
 
 export const EVENTS: SwsEvent[] = [
   {
@@ -122,6 +128,12 @@ export function getPastEvents(now: Date = new Date()): SwsEvent[] {
 export function getNextEvent(now: Date = new Date()): SwsEvent | undefined {
   return EVENTS.filter((e) => startMs(e) > now.getTime()).sort((a, b) => startMs(a) - startMs(b))[0];
 }
+
+/** Most recently ended event, if any. */
+export const getLatestPastEvent = (now: Date = new Date()): SwsEvent | undefined => getPastEvents(now)[0];
+
+/** Where "Watch the last one" points: the recording if we have one, else the channel. */
+export const replayUrl = (ev: SwsEvent | undefined): string => ev?.recordingUrl || YOUTUBE_CHANNEL_URL;
 
 export const isPast = (ev: SwsEvent, now: Date = new Date()) => endMs(ev) <= now.getTime();
 
