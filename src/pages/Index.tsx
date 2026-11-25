@@ -12,8 +12,8 @@ import { FadeIn, StaggerContainer, StaggerItem } from "@/components/motion";
 import { SEO } from "@/components/SEO";
 import { TrackedLink } from "@/components/TrackedLink";
 import { TrackedExternalLink } from "@/components/TrackedExternalLink";
-import { CalendlyEmbed, CALENDLY_URL } from "@/components/CalendlyEmbed";
-import { withAttribution, watchPageUrl } from "@/lib/attribution";
+import { WatchPageLink } from "@/components/WatchPageCta";
+import { watchPageUrl } from "@/lib/attribution";
 import {
   Accordion,
   AccordionContent,
@@ -29,10 +29,9 @@ import { EventCard } from "@/components/EventCard";
 import { VSL, VSL_POSTER } from "@/config/vsl";
 import sspBox from "@/assets/smart-stack-pack-box.webp";
 
-// Booking is the primary conversion. Warm inbound should never have to fill out a
-// form to reach Adam -- every prominent CTA points here, and the #apply section
-// embeds the calendar inline so booking never leaves the page.
-const CALENDLY = CALENDLY_URL;
+// Booking is the primary conversion. Every booking CTA goes to the watch page
+// first (video, then the calendar under it), never straight to Calendly
+// (Adam, 2026-11-25). The #apply section points there too.
 
 // The offer's four steps. Same names, same order as the sales script and the
 // pitch slides, so the page, the call and the deck all say the same thing.
@@ -195,7 +194,7 @@ const Index = () => {
                   {/* Cold visitors watch the 8-minute video first, then book
                       right under it (watch page, "not booked yet" variant). */}
                   <TrackedExternalLink
-                    href={watchPageUrl()}
+                    href={watchPageUrl("hero_book_call")}
                     trackingLabel="hero_book_call"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -389,10 +388,7 @@ const Index = () => {
           </div>
         </section>
 
-        {/* ──────────── FINAL CTA: book inline (primary), details form (fallback) ──────────── */}
-        {/* Calendly needs ~1000px to lay out details + calendar side by side.
-            Narrower than that and it collapses to one column with an inner
-            scrollbar, which buries the date picker. */}
+        {/* ──────────── FINAL CTA: watch page (primary), details form (fallback) ──────────── */}
         <section id="apply" className="py-16 md:py-24 px-4 md:px-6 relative z-10">
           <div className="container mx-auto max-w-5xl">
             <FadeIn className="text-center mb-10">
@@ -413,8 +409,16 @@ const Index = () => {
               </p>
             </FadeIn>
 
-            <FadeIn>
-              <CalendlyEmbed trackingLabel="apply_inline" />
+            <FadeIn className="flex justify-center">
+              <Button variant="hero" size="lg" asChild>
+                <WatchPageLink
+                  trackingLabel="apply_inline"
+                  className="gap-2 inline-flex items-center justify-center whitespace-normal text-center"
+                >
+                  <Calendar size={18} className="flex-shrink-0" />
+                  Watch the video, then pick a time
+                </WatchPageLink>
+              </Button>
             </FadeIn>
 
             <div className="max-w-2xl mx-auto">
@@ -556,7 +560,7 @@ function ApplyForm() {
         </p>
         <Button variant="hero" size="lg" asChild>
           <TrackedExternalLink
-            href={withAttribution(CALENDLY)}
+            href={watchPageUrl("apply_success_book_now")}
             trackingLabel="apply_success_book_now"
             target="_blank"
             rel="noopener noreferrer"
@@ -630,7 +634,7 @@ function ApplyForm() {
         <p className="text-sm text-muted-foreground text-center pt-1">
           Or{" "}
           <TrackedExternalLink
-            href={withAttribution(CALENDLY)}
+            href={watchPageUrl("apply_book_now")}
             trackingLabel="apply_book_now"
             target="_blank"
             rel="noopener noreferrer"

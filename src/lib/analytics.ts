@@ -1,4 +1,5 @@
 import { trackEvent } from "@/components/PageTracker";
+import { isBookingUrl } from "@/lib/attribution";
 
 // Google Analytics button click tracking utility
 
@@ -30,8 +31,9 @@ export const trackButtonClick = (
   }
 
   // Supabase (our custom analytics)
-  const isCalendly = destination.includes("calendly");
-  trackEvent(isCalendly ? "calendly_click" : "cta_click", {
+  // Booking CTAs now go to the watch page first, but keep the event name the
+  // Hub stats count: calendly_click = "clicked a book-a-call button".
+  trackEvent(isBookingUrl(destination) ? "calendly_click" : "cta_click", {
     label,
     buttonText,
     destination,

@@ -4,8 +4,7 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { TrackedExternalLink } from "@/components/TrackedExternalLink";
-import { CALENDLY_URL } from "@/components/CalendlyEmbed";
-import { withAttribution } from "@/lib/attribution";
+import { watchPageUrl } from "@/lib/attribution";
 
 interface PricingCardProps {
   title: string;
@@ -70,7 +69,7 @@ export const PricingCard: React.FC<PricingCardProps> = ({
               asChild
             >
               <TrackedExternalLink
-                href={withAttribution(CALENDLY_URL)}
+                href={watchPageUrl(trackingLabel)}
                 trackingLabel={trackingLabel}
                 target="_blank"
                 rel="noopener noreferrer"

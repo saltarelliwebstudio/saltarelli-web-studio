@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { Star, Calendar, X } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { CalendlyEmbed } from "@/components/CalendlyEmbed";
+import { WatchPageLink } from "@/components/WatchPageCta";
 import { trackEvent } from "@/components/PageTracker";
 import { useChatOpen } from "@/lib/chatOpenStore";
 import { GOOGLE_REVIEW_COUNT, GOOGLE_RATING } from "@/data/googleReviews";
@@ -11,9 +11,9 @@ import { GOOGLE_REVIEW_COUNT, GOOGLE_RATING } from "@/data/googleReviews";
 /**
  * Exit-intent booking popup for the Free Website Demo.
  *
- * The site already has plenty of places to click (sticky button, inline Calendly on
+ * The site already has plenty of places to click (sticky button, booking section on
  * every sales page, header, footer). This is not another CTA — it is the one place a
- * leaving visitor is given a *reason*: proof, a face, and the calendar in one frame.
+ * leaving visitor is given a *reason*: proof, then the watch page (video + calendar).
  *
  * Shown at most once per visitor, ever.
  */
@@ -41,11 +41,6 @@ const MIN_DWELL_MS = 20_000;
 // none, because a sweep out the top at two seconds is a misfire, not a exit.
 const EXIT_INTENT_MIN_MS = 8_000;
 
-// Calendly's mobile layout needs ~1080px of height. Inside a 92vh modal that is
-// roughly four screens of internal scrolling, which reads as a frozen page — so
-// phones get proof and a button instead, and book on /get-started where the same
-// calendar already lives full-width.
-const WIDE_QUERY = "(min-width: 640px) and (min-height: 600px)";
 
 export const DemoPopup = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -65,18 +60,7 @@ export const DemoPopup = () => {
   // restarting the clock on every navigation would mean they never see it.
   const startedAtRef = useRef<number | null>(null);
 
-  const [isWide, setIsWide] = useState(true);
-
   const suppressed = SUPPRESSED_PATHS.includes(pathname);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const mq = window.matchMedia(WIDE_QUERY);
-    const sync = () => setIsWide(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
 
   const markSeen = () => {
     try {
@@ -200,7 +184,7 @@ export const DemoPopup = () => {
         It always renders last, and it sits 4px off the bigger one below — two
         overlapping Xs that read as one smudged icon.
       */}
-      <DialogContent className="block w-[calc(100%-2rem)] max-w-5xl max-h-[92vh] overflow-y-auto rounded-2xl p-0 gap-0 sm:w-full sm:rounded-2xl [&>button:last-child]:hidden">
+      <DialogContent className="block w-[calc(100%-2rem)] max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl p-0 gap-0 sm:w-full sm:rounded-2xl [&>button:last-child]:hidden">
         {/* Sticky, not absolute. Absolute positions against the scrolling content
             box, so on a phone the X was gone after the first swipe and there was
             no way left to close the thing. h-11 is the 44px minimum tap target;
@@ -215,8 +199,7 @@ export const DemoPopup = () => {
           </button>
         </div>
 
-        {/* Kept deliberately short: every line here pushes the calendar down, and
-            the calendar is the thing this popup exists to show. */}
+        {/* Kept deliberately short: proof, then one button to the watch page. */}
         <div className="px-6 pb-4">
           <DialogTitle className="font-heading text-2xl font-bold leading-tight text-foreground">
             Before you go — grab a free demo
@@ -247,26 +230,21 @@ export const DemoPopup = () => {
         </div>
 
         <div className="px-6 pb-6">
-          {isWide ? (
-            // Booking happens here, in the modal. Sending them to a new tab at the
-            // moment they were already leaving loses most of them.
-            <CalendlyEmbed trackingLabel="demo_popup" />
-          ) : (
-            // /get-started is in SUPPRESSED_PATHS, so this popup won't chase them
-            // once they land, and CalendlySection is already the page.
-            <Button variant="hero" size="lg" className="w-full" asChild>
-              <Link
-                to="/get-started"
-                onClick={() => {
-                  trackEvent("demo_popup_cta", { path: pathname });
-                  closeAfterCta();
-                }}
-              >
-                <Calendar size={20} />
-                Pick a time
-              </Link>
-            </Button>
-          )}
+          {/* Booking CTAs go to the watch page first, never straight to Calendly
+              (Adam, 2026-11-25): the video warms them up, the calendar is under it. */}
+          <Button variant="hero" size="lg" className="w-full" asChild>
+            <WatchPageLink
+              trackingLabel="demo_popup"
+              className="gap-2 inline-flex items-center justify-center"
+              onClick={() => {
+                trackEvent("demo_popup_cta", { path: pathname });
+                closeAfterCta();
+              }}
+            >
+              <Calendar size={20} />
+              Watch the video, then pick a time
+            </WatchPageLink>
+          </Button>
 
           {/* A second way out that doesn't depend on hitting a 44px circle. */}
           <button

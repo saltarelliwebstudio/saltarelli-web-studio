@@ -17,7 +17,13 @@ function getSessionId(): string {
   return `s_${Math.abs(hash).toString(36)}`;
 }
 
+// Local dev (vite dev / preview) was writing into the production analytics table.
+const IS_LOCAL =
+  typeof window !== "undefined" &&
+  ["localhost", "127.0.0.1", "0.0.0.0", "[::1]", "::1"].includes(window.location.hostname);
+
 function send(payload: Record<string, unknown>) {
+  if (IS_LOCAL) return;
   try {
     const body = JSON.stringify({ ...payload, sessionId: getSessionId() });
     if (navigator.sendBeacon) {

@@ -10,8 +10,8 @@ import { Button } from "@/components/ui/button";
 import { TrackedExternalLink } from "@/components/TrackedExternalLink";
 import { YouTubeFacade } from "@/components/YouTubeFacade";
 import { TrackedLink } from "@/components/TrackedLink";
-import { CalendlySection, CALENDLY_URL } from "@/components/CalendlyEmbed";
-import { withAttribution } from "@/lib/attribution";
+import { BookingSection } from "@/components/WatchPageCta";
+import { watchPageUrl } from "@/lib/attribution";
 import kitBox from "@/assets/ai-operator-kit-box.webp";
 // Official marks: Claude Code, ElevenLabs and NotebookLM from simple-icons
 // (v16.38.1); Wispr Flow, Granola, Manus, Opus Clip and Gamma taken from the
@@ -324,7 +324,7 @@ const AiOperatorKit = () => {
                   </p>
                   <Button variant="hero" size="lg" asChild>
                     <TrackedExternalLink
-                      href={withAttribution(CALENDLY_URL)}
+                      href={watchPageUrl("ai_operator_kit_book_call")}
                       trackingLabel="ai_operator_kit_book_call"
                       target="_blank"
                       rel="noopener noreferrer"
@@ -340,10 +340,10 @@ const AiOperatorKit = () => {
           </div>
         </section>
 
-        <CalendlySection
+        <BookingSection
           trackingLabel="ai_operator_kit_inline"
           heading="Running a business? Let's find the leaks."
-          subheading="Grab a time below. Fifteen minutes, no pitch, and you'll leave knowing where the hours are going."
+          subheading="Watch the short video, then grab a time. Fifteen minutes, no pitch, and you'll leave knowing where the hours are going."
         />
 
       </div>

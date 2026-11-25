@@ -2,13 +2,15 @@ import React, { useEffect } from "react";
 import { trackEvent } from "@/components/PageTracker";
 import { trackButtonClick } from "@/lib/analytics";
 import { withAttribution } from "@/lib/attribution";
-import { TELEPHONE_HREF, TELEPHONE_DISPLAY } from "@/lib/schema";
 
 export const CALENDLY_URL =
   "https://calendly.com/saltarelliwebstudio/30min";
 
 /**
  * Inline Calendly booking widget.
+ *
+ * Only used on /get-started now. Every other booking CTA goes to the watch page
+ * first (WatchPageCta.tsx), per Adam 2026-11-25.
  *
  * Deliberately a plain iframe rather than Calendly's widget.js: no third-party
  * script in the bundle, nothing for an ad blocker to strip, and no dependency on
@@ -95,53 +97,3 @@ export const CalendlyEmbed = ({
     </div>
   );
 };
-
-/**
- * Full-width booking section: heading + inline calendar.
- *
- * Booking IS the conversion on this site — there is no lead form path to fall
- * back on — so every page that sells should end in a live calendar rather than
- * a button that punts the visitor to another tab.
- *
- * max-w-5xl because Calendly needs ~1000px to lay out in two columns.
- */
-export const CalendlySection = ({
-  trackingLabel,
-  eyebrow = "Free Website Demo",
-  heading,
-  subheading,
-}: {
-  trackingLabel: string;
-  eyebrow?: string;
-  heading: string;
-  subheading?: string;
-}) => (
-  // id="apply" so the sitewide header/footer CTAs scroll to THIS page's
-  // calendar instead of navigating the visitor away to the homepage.
-  <section id="apply" className="py-20 md:py-28 px-4 md:px-6 relative z-10">
-    <div className="container mx-auto max-w-5xl">
-      <div className="text-center mb-10">
-        <span className="text-primary font-bold text-sm tracking-widest uppercase mb-3 block">
-          {eyebrow}
-        </span>
-        <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold mb-4">
-          {heading}
-        </h2>
-        {subheading && (
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            {subheading}
-          </p>
-        )}
-        {/* Every CTA section carries a tappable phone number (tracked as a
-            phone tap by PageTracker). Not everyone books online. */}
-        <p className="text-base text-muted-foreground mt-3">
-          Prefer the phone? Call{" "}
-          <a href={TELEPHONE_HREF} className="text-primary font-semibold hover:underline whitespace-nowrap">
-            {TELEPHONE_DISPLAY}
-          </a>
-        </p>
-      </div>
-      <CalendlyEmbed trackingLabel={trackingLabel} />
-    </div>
-  </section>
-);

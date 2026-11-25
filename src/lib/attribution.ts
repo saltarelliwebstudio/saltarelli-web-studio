@@ -81,14 +81,28 @@ export const withAttribution = (url: string): string => {
  */
 export const WATCH_PAGE_URL = "https://watch.saltarelliwebstudio.ca/";
 
-export const watchPageUrl = (): string => {
+/**
+ * Every "Book a call" / "Talk to an Expert" CTA on the site goes HERE, never
+ * straight to Calendly (Adam, 2026-11-25): the video warms them up and the
+ * booking lives on that page.
+ *
+ *  utm_source   = first-touch source (google, instagram, direct...)
+ *  utm_medium   = website
+ *  utm_campaign = the button (its tracking label) or, without one, the page
+ *  utm_content  = the page the click came from
+ */
+export const watchPageUrl = (campaign?: string): string => {
   const u = new URL(WATCH_PAGE_URL);
   u.searchParams.set("src", "site");
   if (typeof window === "undefined") return u.toString();
   if (!cached) captureFirstTouch();
   u.searchParams.set("utm_source", cached?.source || "direct");
   u.searchParams.set("utm_medium", "website");
-  u.searchParams.set("utm_campaign", cached?.landing || "/");
+  u.searchParams.set("utm_campaign", campaign || window.location.pathname);
   u.searchParams.set("utm_content", window.location.pathname);
   return u.toString();
 };
+
+/** True for a link that leads to booking a call (the watch page, or Calendly itself). */
+export const isBookingUrl = (url: string): boolean =>
+  url.includes("calendly") || url.includes("watch.saltarelliwebstudio.ca");

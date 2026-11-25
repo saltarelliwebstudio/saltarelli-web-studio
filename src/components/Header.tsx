@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { trackButtonClick } from "@/lib/analytics";
 import logo from "@/assets/sws-logo.png";
-import { scrollToBooking } from "@/lib/scrollToBooking";
+import { watchPageUrl } from "@/lib/attribution";
 import { TELEPHONE_HREF, TELEPHONE_DISPLAY } from "@/lib/schema";
 
 export const Header = () => {
@@ -174,7 +174,7 @@ export const Header = () => {
               <span className="hidden 2xl:inline text-foreground/80">{TELEPHONE_DISPLAY}</span>
             </a>
             <Button variant="hero" size="sm" asChild className="ml-2">
-              <a href="/#apply" onClick={(e) => { trackButtonClick("header_qualify", "Talk to an Expert", "#apply"); scrollToBooking(e); }} className="gap-2 inline-flex items-center">
+              <a href={watchPageUrl("header_qualify")} target="_blank" rel="noopener noreferrer" onClick={(e) => trackButtonClick("header_qualify", "Talk to an Expert", e.currentTarget.href)} className="gap-2 inline-flex items-center">
                 <Sparkles size={16} />
                 Talk to an Expert
               </a>
@@ -303,7 +303,7 @@ export const Header = () => {
                     className="mt-auto"
                   >
                     <Button variant="hero" size="lg" asChild className="w-full">
-                      <a href="/#apply" onClick={(e) => { trackButtonClick("header_mobile_qualify", "Talk to an Expert", "#apply"); scrollToBooking(e); }} className="gap-2 inline-flex items-center justify-center">
+                      <a href={watchPageUrl("header_mobile_qualify")} target="_blank" rel="noopener noreferrer" onClick={(e) => trackButtonClick("header_mobile_qualify", "Talk to an Expert", e.currentTarget.href)} className="gap-2 inline-flex items-center justify-center">
                         <Sparkles size={18} />
                         Talk to an Expert
                       </a>

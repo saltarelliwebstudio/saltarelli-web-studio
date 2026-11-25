@@ -8,8 +8,8 @@ import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
 import { FadeIn } from "@/components/motion";
 import { TrackedExternalLink } from "@/components/TrackedExternalLink";
-import { CalendlySection, CALENDLY_URL } from "@/components/CalendlyEmbed";
-import { withAttribution } from "@/lib/attribution";
+import { BookingSection } from "@/components/WatchPageCta";
+import { watchPageUrl } from "@/lib/attribution";
 import { cityServiceSchema, breadcrumbSchema, personSchema, faqSchema, CITY_PAGES, GOOGLE_ADS_PAGE } from "@/lib/schema";
 
 interface CityPageLayoutProps {
@@ -93,7 +93,7 @@ export const CityPageLayout = ({
               <div className="mt-8 flex justify-center">
                 <Button variant="hero" size="lg" asChild>
                   <TrackedExternalLink
-                    href={withAttribution(CALENDLY_URL)}
+                    href={watchPageUrl(`${slug}_hero_book_call`)}
                     target="_blank"
                     rel="noopener noreferrer"
                     trackingLabel={`${slug}_hero_book_call`}
@@ -164,14 +164,11 @@ export const CityPageLayout = ({
           </div>
         </section>
 
-        {/* ── CLOSING CTA — inline booking ──
-            Shared CalendlySection so this carries id="apply", which is what
-            lets the header/footer CTAs scroll to THIS page's calendar instead
-            of navigating the visitor back to the homepage. */}
-        <CalendlySection
+        {/* ── CLOSING CTA → watch page (video first, booking under it) ── */}
+        <BookingSection
           trackingLabel={`${slug}_inline`}
           heading={`Let's talk about your ${city} business`}
-          subheading="Grab a time below. 30 minutes, no pressure. I'll look at your site, your Google profile and your reviews before we speak, and I'll build you a free demo page so you can see it, not just hear about it."
+          subheading="Watch the short video, then grab a time. 30 minutes, no pressure. I'll look at your site, your Google profile and your reviews before we speak, and I'll build you a free demo page so you can see it, not just hear about it."
         />
 
         <Footer />

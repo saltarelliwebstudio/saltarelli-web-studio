@@ -4,8 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useLocation } from "react-router-dom";
-import { CALENDLY_URL } from "@/components/CalendlyEmbed";
-import { withAttribution } from "@/lib/attribution";
+import { watchPageUrl, WATCH_PAGE_URL } from "@/lib/attribution";
 import { TrackedExternalLink } from "@/components/TrackedExternalLink";
 import { setChatOpen } from "@/lib/chatOpenStore";
 
@@ -49,7 +48,7 @@ const generateSessionId = () => {
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/website-chat`;
 
 export const Chatbot = () => {
-  // Outside <Routes>: re-render on navigation so the Calendly link's utm_content
+  // Outside <Routes>: re-render on navigation so the booking link's utm_content
   // names the page the visitor is actually on.
   useLocation();
   const [isOpen, setIsOpenState] = useState(false);
@@ -165,7 +164,7 @@ export const Chatbot = () => {
         {
           role: "assistant",
           content:
-            `Sorry, I'm having trouble connecting right now. You can book a free strategy call directly: ${CALENDLY_URL}` +
+            `Sorry, I'm having trouble connecting right now. Watch the short video and book a free strategy call here: ${WATCH_PAGE_URL}` +
             ` — or talk to Sam, our AI assistant, at ${VOICE_AGENT_DISPLAY}.`,
         },
       ]);
@@ -271,7 +270,7 @@ export const Chatbot = () => {
             {messages.length === 1 && (
               <div className="flex gap-2 px-3 pb-1 bg-background/95 backdrop-blur-xl">
                 <TrackedExternalLink
-                  href={withAttribution(CALENDLY_URL)}
+                  href={watchPageUrl("chat_book_demo")}
                   trackingLabel="chat_book_demo"
                   target="_blank"
                   rel="noopener noreferrer"

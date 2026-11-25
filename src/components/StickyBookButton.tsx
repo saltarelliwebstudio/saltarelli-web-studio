@@ -3,12 +3,11 @@ import { useLocation } from "react-router-dom";
 import { Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TrackedExternalLink } from "@/components/TrackedExternalLink";
-import { CALENDLY_URL } from "@/components/CalendlyEmbed";
-import { withAttribution } from "@/lib/attribution";
+import { watchPageUrl } from "@/lib/attribution";
 import { useChatOpen } from "@/lib/chatOpenStore";
 
 export const StickyBookButton = () => {
-  // Lives outside <Routes>, so subscribe to the route or the Calendly link keeps
+  // Lives outside <Routes>, so subscribe to the route or the booking link keeps
   // the first page's utm_content after in-site navigation.
   useLocation();
   // The open chat panel covers this corner, so step out of its way.
@@ -25,7 +24,7 @@ export const StickyBookButton = () => {
         asChild
       >
         <TrackedExternalLink
-          href={withAttribution(CALENDLY_URL)}
+          href={watchPageUrl("sticky_book_call")}
           trackingLabel="sticky_book_call"
           target="_blank"
           rel="noopener noreferrer"

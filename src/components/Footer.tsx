@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { trackButtonClick } from "@/lib/analytics";
 import { CITY_PAGES, GOOGLE_ADS_PAGE, TELEPHONE_HREF, TELEPHONE_DISPLAY } from "@/lib/schema";
 import logo from "@/assets/sws-logo.png";
-import { scrollToBooking } from "@/lib/scrollToBooking";
+import { watchPageUrl } from "@/lib/attribution";
 
 export const Footer = () => {
   return (
@@ -49,7 +49,7 @@ export const Footer = () => {
           <div>
             <h3 className="font-heading font-semibold mb-4">Quick Links</h3>
             <ul className="space-y-3">
-              {[{ href: "/", label: "Home" }, { href: "/portfolio", label: "Portfolio" }, { href: "/about", label: "About Adam" }, { href: "/events", label: "Free AI Workshops" }, { href: "/free-resources", label: "Free Resources" }, { href: "/get-started", label: "Free Website Demo" }, { href: "/sms", label: "Text Updates" }, { href: "/privacy", label: "Privacy" }, { href: "/terms", label: "Terms" }].map((link) => (
+              {[{ href: "/", label: "Home" }, { href: "/portfolio", label: "Portfolio" }, { href: "/about", label: "About Adam" }, { href: "/events", label: "Free AI Workshops" }, { href: "/free-resources", label: "Free Resources" }, { href: "/sms", label: "Text Updates" }, { href: "/privacy", label: "Privacy" }, { href: "/terms", label: "Terms" }].map((link) => (
                 <li key={link.href}>
                   <Link to={link.href} className="text-muted-foreground hover:text-primary transition-colors">{link.label}</Link>
                 </li>
@@ -96,7 +96,7 @@ export const Footer = () => {
               </a>
               <p className="text-sm text-muted-foreground italic pt-2">Response time: 24-48 hours</p>
               <Button variant="hero" size="sm" className="mt-4 w-full sm:w-auto" asChild>
-                <a href="/#apply" onClick={(e) => { trackButtonClick("footer_qualify", "Talk to an Expert", "#apply"); scrollToBooking(e); }}>Talk to an Expert</a>
+                <a href={watchPageUrl("footer_qualify")} target="_blank" rel="noopener noreferrer" onClick={(e) => trackButtonClick("footer_qualify", "Talk to an Expert", e.currentTarget.href)}>Talk to an Expert</a>
               </Button>
             </div>
           </div>

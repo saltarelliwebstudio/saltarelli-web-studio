@@ -6,8 +6,7 @@ import { Starfield } from "@/components/Starfield";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
-import { CALENDLY_URL } from "@/components/CalendlyEmbed";
-import { withAttribution } from "@/lib/attribution";
+import { watchPageUrl } from "@/lib/attribution";
 import { trackFormLead } from "@/lib/analytics";
 import { trackEvent } from "@/components/PageTracker";
 import { businessSchema } from "@/lib/schema";
@@ -265,7 +264,7 @@ const GetFoundScore = () => {
                   </p>
                   <Button asChild size="lg" className="w-full sm:w-auto">
                     <a
-                      href={withAttribution(CALENDLY_URL)}
+                      href={watchPageUrl("score_result")}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => trackEvent("calendly_click", { from: "score_result", score: result.total })}

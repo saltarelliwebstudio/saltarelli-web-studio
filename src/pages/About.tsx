@@ -10,7 +10,8 @@ import { TrackedLink } from "@/components/TrackedLink";
 import { trackButtonClick } from "@/lib/analytics";
 import adamHeadshot from "@/assets/adam-headshot.jpg";
 import adamHeadshotWebp from "@/assets/adam-headshot.webp";
-import { CalendlySection } from "@/components/CalendlyEmbed";
+import { BookingSection } from "@/components/WatchPageCta";
+import { watchPageUrl } from "@/lib/attribution";
 
 /** Short, scannable reasons. Same facts as before, fewer words. */
 const REASONS = [
@@ -94,11 +95,13 @@ const About = () => {
                       phone rings and nothing slips through the cracks.
                     </p>
                     <a
-                      href="#apply"
+                      href={watchPageUrl("about_book_call")}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="inline-flex items-center justify-center gap-2 min-h-[48px] px-7 rounded-full font-heading font-bold text-white shadow-[0_0_24px_rgba(255,133,25,0.35)] hover:brightness-110 transition"
                       style={{ backgroundImage: "linear-gradient(90deg, #FF8519, #AE3AEC)" }}
                       // Same label as before so the About booking funnel stays comparable.
-                      onClick={() => trackButtonClick("about_book_call", "Book a 30-min call", "#apply")}
+                      onClick={(e) => trackButtonClick("about_book_call", "Book a 30-min call", e.currentTarget.href)}
                     >
                       Book a 30-min call
                       <ArrowRight size={18} />
@@ -163,7 +166,7 @@ const About = () => {
           </section>
 
           {/* ── The one CTA ── */}
-          <CalendlySection
+          <BookingSection
             trackingLabel="about_inline"
             heading="Grab a time with me"
             subheading="Fifteen minutes, no pitch. I'll look at your site and your Google profile before we speak."

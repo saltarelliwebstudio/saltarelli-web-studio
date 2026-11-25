@@ -9,8 +9,8 @@ import { PortfolioCard } from "@/components/PortfolioCard";
 import { FadeIn, StaggerContainer, StaggerItem } from "@/components/motion";
 import { SEO } from "@/components/SEO";
 import { TrackedExternalLink } from "@/components/TrackedExternalLink";
-import { CalendlySection, CALENDLY_URL } from "@/components/CalendlyEmbed";
-import { withAttribution } from "@/lib/attribution";
+import { BookingSection } from "@/components/WatchPageCta";
+import { watchPageUrl } from "@/lib/attribution";
 
 type FeaturedStudy = {
   title: string;
@@ -470,7 +470,7 @@ const Portfolio = () => {
               </p>
               <Button variant="hero" asChild>
                 <TrackedExternalLink
-                  href={withAttribution(CALENDLY_URL)}
+                  href={watchPageUrl("portfolio_book_call")}
                   trackingLabel="portfolio_book_call"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -482,10 +482,10 @@ const Portfolio = () => {
           </div>
         </section>
 
-        <CalendlySection
+        <BookingSection
           trackingLabel="portfolio_inline"
           heading="Want results like these?"
-          subheading="Grab a time below. Fifteen minutes, and I'll map out exactly what a website, automation, or AI agent could do for your business."
+          subheading="Watch the short video, then grab a time. Fifteen minutes, and I'll map out exactly what a website, automation, or AI agent could do for your business."
         />
 
         <Footer />

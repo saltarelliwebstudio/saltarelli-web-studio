@@ -8,9 +8,8 @@ import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
 import { TrackedLink } from "@/components/TrackedLink";
 import { TrackedExternalLink } from "@/components/TrackedExternalLink";
-import { CALENDLY_URL } from "@/components/CalendlyEmbed";
 import { ReviewQrWallpaper, QR_GIFT_NAME } from "@/components/ReviewQrWallpaper";
-import { withAttribution } from "@/lib/attribution";
+import { watchPageUrl } from "@/lib/attribution";
 import { trackButtonClick } from "@/lib/analytics";
 import { businessSchema } from "@/lib/schema";
 import scoreGlass from "@/assets/get-found-score-glass.webp";
@@ -260,7 +259,7 @@ const FreeResources = () => {
                 </p>
                 <Button variant="hero" size="lg" asChild>
                   <TrackedExternalLink
-                    href={withAttribution(CALENDLY_URL)}
+                    href={watchPageUrl("free_resources_book_call")}
                     trackingLabel="free_resources_book_call"
                     target="_blank"
                     rel="noopener noreferrer"
