@@ -12,6 +12,7 @@ import { YouTubeFacade } from "@/components/YouTubeFacade";
 import { TrackedLink } from "@/components/TrackedLink";
 import { CalendlySection, CALENDLY_URL } from "@/components/CalendlyEmbed";
 import { withAttribution } from "@/lib/attribution";
+import kitBox from "@/assets/ai-operator-kit-box.webp";
 
 /* ── Tool data ── */
 const tools = [
@@ -142,6 +143,17 @@ const AiOperatorKit = () => {
                 use to run a full agency solo and save{" "}
                 <strong className="text-foreground font-medium">10+ hours every week</strong>.
               </p>
+            </FadeIn>
+
+            <FadeIn delay={0.12}>
+              <img
+                src={kitBox}
+                alt="The AI Operator Kit: a free box of the tools I use every day"
+                width={900}
+                height={900}
+                decoding="async"
+                className="w-full max-w-[420px] h-auto mx-auto mt-10 rounded-3xl border border-white/10 shadow-glow"
+              />
             </FadeIn>
 
             <FadeIn delay={0.15}>

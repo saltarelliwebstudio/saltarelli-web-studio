@@ -27,6 +27,7 @@ import { businessSchema, personSchema, SERVICE_TYPES, faqSchema, CITY_PAGES, GOO
 import { VslSlot } from "@/components/VslSlot";
 import { EventCard } from "@/components/EventCard";
 import { VSL, VSL_POSTER } from "@/config/vsl";
+import sspInside from "@/assets/smart-stack-pack-inside.webp";
 
 // Booking is the primary conversion. Warm inbound should never have to fill out a
 // form to reach Adam -- every prominent CTA points here, and the #apply section
@@ -269,6 +270,18 @@ const Index = () => {
                 Four Steps to More{" "}
                 <span className="text-primary">Booked Jobs</span>
               </h2>
+            </FadeIn>
+
+            <FadeIn className="mb-10 md:mb-14">
+              <img
+                src={sspInside}
+                alt="The Smart Stack Pack: website, Google profile, Google Ads, missed-call text-back and a live dashboard in one package"
+                width={1600}
+                height={900}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-auto rounded-3xl border border-white/10 shadow-glow"
+              />
             </FadeIn>
 
             <StaggerContainer className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
