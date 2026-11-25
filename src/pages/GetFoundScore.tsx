@@ -106,7 +106,7 @@ const GetFoundScore = () => {
                   src={glassImage}
                   alt="A magnifying glass with an eye, checking how easy your business is to find"
                   width={700}
-                  height={777}
+                  height={700}
                   decoding="async"
                   className="w-full max-w-[220px] md:max-w-[440px] h-auto object-contain drop-shadow-[0_20px_60px_rgba(168,85,247,0.35)]"
                 />

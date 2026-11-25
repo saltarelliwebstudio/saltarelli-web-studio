@@ -143,7 +143,7 @@ const AiOperatorKit = () => {
                 src={kitBox}
                 alt="The AI Operator Kit: a free box of the tools I use every day"
                 width={700}
-                height={869}
+                height={731}
                 decoding="async"
                 className="w-full max-w-[240px] md:max-w-[500px] h-auto object-contain drop-shadow-[0_20px_60px_rgba(168,85,247,0.4)]"
               />
