@@ -18,7 +18,12 @@ import {
 /** Working name, TBD (Adam's funnel doc). Change it here and nowhere else. */
 export const QR_GIFT_NAME = "The Five-Star Lock Screen";
 
-/** email_subscribers source / lead tag for this gift. */
+/** email_subscribers source / lead tag for this gift.
+ *  TODO(casl): open, not solved here. (1) The consent line reuses the workshop
+ *  SUBSCRIBE_CONSENT_TEXT; Adam to confirm Hub-approved wording for this gift.
+ *  (2) Confirm the Hub event-signup "subscribe" path actually STORES
+ *  source="qr-wallpaper" on the subscriber row (CASL proof of where consent came
+ *  from). Until both are confirmed, do not ship this to prod. */
 export const QR_SUBSCRIBE_SOURCE = "qr-wallpaper";
 
 const inputClass =

@@ -1,6 +1,6 @@
-import React from "react";
-import { useSearchParams } from "react-router-dom";
-import { ArrowRight, CalendarCheck, Gauge, Gift, QrCode } from "lucide-react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useLocation, useSearchParams } from "react-router-dom";
+import { ArrowRight, CalendarCheck, ChevronDown, Gift, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Starfield } from "@/components/Starfield";
 import { Header } from "@/components/Header";
@@ -13,102 +13,155 @@ import { ReviewQrWallpaper, QR_GIFT_NAME } from "@/components/ReviewQrWallpaper"
 import { withAttribution } from "@/lib/attribution";
 import { trackButtonClick } from "@/lib/analytics";
 import { businessSchema } from "@/lib/schema";
+import scoreGlass from "@/assets/get-found-score-glass.webp";
+import lockScreenPhone from "@/assets/five-star-lock-screen-phone.webp";
 import kitBox from "@/assets/ai-operator-kit-box.webp";
-import sspInside from "@/assets/smart-stack-pack-inside.webp";
+import sspBox from "@/assets/smart-stack-pack-box.webp";
 
-// Free Resources hub (Adam's lead-magnet funnel doc, 11/25): three gifts, each a
-// way into a Smart Stack Pack call. The Review QR wallpaper tool lives on this
-// page at #review-qr so it is prerendered with everything else.
+// Free Resources hub (Adam, 11/25): three gift "packages", each a way into a
+// Smart Stack Pack call. Score and Kit open their own pages; the Lock Screen
+// gift expands the in-page wallpaper builder (deep link: #review-qr).
+//
+// Open items, deliberately NOT solved here (see ReviewQrWallpaper.tsx):
+//   TODO(casl): Hub consent wording + storing source "qr-wallpaper" on the subscriber.
+//   TODO(hub):  the "here's your wallpaper" delivery email.
+
+const QR_PANEL_ID = "review-qr";
 
 type Gift = {
-  key: string;
+  key: "score" | "qr" | "kit";
+  step: string;
   title: string;
   blurb: string;
   cta: string;
-  to: string;
-  image?: { src: string; alt: string };
-  icon: React.ComponentType<{ className?: string }>;
+  image: { src: string; alt: string; width: number; height: number; className: string };
+  /** Route for gifts that live on their own page. Omitted = expands in place. */
+  to?: string;
 };
 
 const GIFTS: Gift[] = [
   {
     key: "score",
+    step: "Gift 1 of 3",
     title: "Get Found Score",
     blurb: "Ten quick questions. A score out of 100 and the three gaps costing you the most calls.",
     cta: "Take the 2-minute check",
     to: "/score",
-    icon: Gauge,
+    image: {
+      src: scoreGlass,
+      alt: "The Get Found Score magnifying glass",
+      width: 700,
+      height: 700,
+      className: "h-full w-auto max-w-full object-contain",
+    },
   },
   {
     key: "qr",
+    step: "Gift 2 of 3",
     title: QR_GIFT_NAME,
-    blurb: "Your Google review QR as your phone's lock screen. Flip the phone at the end of a job and get the review on the spot.",
+    blurb: "Your Google review QR as your lock screen. Flip the phone at the end of a job and get the review on the spot.",
     cta: "Make mine free",
-    to: "#review-qr",
-    icon: QrCode,
-    // TODO(adam): drop the QR gift image into src/assets and set it here, e.g.
-    // image: { src: qrGift, alt: "A phone lock screen showing a Google review QR code" },
+    image: {
+      src: lockScreenPhone,
+      alt: "A phone lock screen showing a Google review QR code",
+      width: 351,
+      height: 720,
+      className: "h-full w-auto object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.55)]",
+    },
   },
   {
     key: "kit",
+    step: "Gift 3 of 3",
     title: "AI Operator Kit",
     blurb: "The 9 AI tools I run my business on, what each one replaces, and the hours it saves every week.",
     cta: "Get the kit",
     to: "/ai-operator-kit",
-    image: { src: kitBox, alt: "The AI Operator Kit" },
-    icon: Gift,
+    image: {
+      src: kitBox,
+      alt: "The AI Operator Kit box",
+      width: 700,
+      height: 731,
+      className: "h-full w-auto max-w-full object-contain",
+    },
   },
 ];
 
-const GiftCard = ({ gift }: { gift: Gift }) => {
-  const Icon = gift.icon;
-  const label = `free_resources_${gift.key}`;
-  const inner = (
+const cardBase =
+  "group relative flex flex-col h-full text-left rounded-3xl glass-strong p-5 md:p-6 overflow-hidden " +
+  "transition-all duration-300 ease-out hover:-translate-y-2 hover:border-primary/60 hover:shadow-glow " +
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
+const GiftCardBody = ({ gift, open }: { gift: Gift; open?: boolean }) => {
+  const expands = !gift.to;
+  return (
     <>
-      <div className="aspect-[4/3] rounded-xl overflow-hidden mb-5 bg-white/5 border border-white/10 flex items-center justify-center">
-        {gift.image ? (
-          <img src={gift.image.src} alt={gift.image.alt} className="w-full h-full object-contain" loading="lazy" />
-        ) : gift.key === "qr" ? (
-          // Placeholder slot for the QR gift image (see TODO in GIFTS).
-          <div
-            data-placeholder="qr-gift-image"
-            className="w-full h-full flex flex-col items-center justify-center gap-2 border-2 border-dashed border-primary/40 rounded-xl text-primary/80"
-          >
-            <QrCode className="w-14 h-14" />
-            <span className="text-xs uppercase tracking-wide">Image coming soon</span>
-          </div>
-        ) : (
-          <span className="w-20 h-20 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center">
-            <Icon className="w-10 h-10 text-primary" />
-          </span>
-        )}
+      {/* Image stage: soft orange glow behind the package, which lifts on hover. */}
+      <div className="relative h-56 md:h-64 mb-5 flex items-center justify-center">
+        <div
+          aria-hidden
+          className="absolute inset-x-6 inset-y-4 rounded-full bg-primary/20 blur-3xl opacity-60 transition-opacity duration-300 group-hover:opacity-100"
+        />
+        <img
+          src={gift.image.src}
+          alt={gift.image.alt}
+          width={gift.image.width}
+          height={gift.image.height}
+          loading="lazy"
+          decoding="async"
+          className={`relative transition-transform duration-500 ease-out group-hover:scale-105 group-hover:-rotate-2 ${gift.image.className}`}
+        />
       </div>
-      <span className="text-[11px] font-bold uppercase tracking-wide text-primary bg-primary/15 border border-primary/30 rounded-full px-2 py-0.5 self-start mb-3">
-        Free
-      </span>
-      <h2 className="font-heading text-xl font-bold mb-2">{gift.title}</h2>
+
+      <div className="flex items-center gap-2 mb-3">
+        <span className="text-[11px] font-bold uppercase tracking-wide text-primary bg-primary/15 border border-primary/30 rounded-full px-2 py-0.5">
+          Free
+        </span>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">{gift.step}</span>
+      </div>
+      <h2 className="font-heading text-2xl font-bold mb-2">{gift.title}</h2>
       <p className="text-sm text-muted-foreground leading-relaxed mb-5 flex-1">{gift.blurb}</p>
-      <span className="inline-flex items-center gap-2 text-primary font-semibold text-sm">
-        {gift.cta} <ArrowRight className="w-4 h-4" />
+      <span className="inline-flex items-center gap-2 text-primary font-semibold">
+        {expands && open ? "Close" : gift.cta}
+        {expands ? (
+          open ? (
+            <X className="w-4 h-4" />
+          ) : (
+            <ChevronDown className="w-4 h-4 transition-transform group-hover:translate-y-0.5" />
+          )
+        ) : (
+          <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+        )}
       </span>
     </>
-  );
-  const cls =
-    "glass-strong rounded-2xl border border-white/10 hover:border-primary/50 transition-colors p-5 flex flex-col h-full";
-  return gift.to.startsWith("#") ? (
-    <a href={gift.to} className={cls} onClick={() => trackButtonClick(label, gift.cta, gift.to)}>
-      {inner}
-    </a>
-  ) : (
-    <TrackedLink to={gift.to} trackingLabel={label} className={cls}>
-      {inner}
-    </TrackedLink>
   );
 };
 
 const FreeResources = () => {
   const [params] = useSearchParams();
+  const location = useLocation();
   const source = params.get("src");
+  const panelRef = useRef<HTMLElement>(null);
+  const [qrOpen, setQrOpen] = useState(false);
+
+  const scrollToPanel = useCallback(() => {
+    // Wait a frame so the panel exists before scrolling to it.
+    requestAnimationFrame(() => panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }, []);
+
+  // Deep links (#review-qr, ?gift=lock-screen) land with the tool already open.
+  useEffect(() => {
+    if (location.hash === `#${QR_PANEL_ID}` || params.get("gift") === "lock-screen") {
+      setQrOpen(true);
+      scrollToPanel();
+    }
+  }, [location.hash, params, scrollToPanel]);
+
+  const toggleQr = () => {
+    const next = !qrOpen;
+    setQrOpen(next);
+    trackButtonClick("free_resources_qr", next ? "open" : "close", `#${QR_PANEL_ID}`);
+    if (next) scrollToPanel();
+  };
 
   return (
     <>
@@ -124,49 +177,81 @@ const FreeResources = () => {
         <Header />
 
         <main className="relative z-10 flex-1 px-4 md:px-6 pt-32 md:pt-40 pb-20">
-          <div className="container mx-auto max-w-5xl">
-            <div className="flex items-center gap-3 mb-4">
-              <span className="w-11 h-11 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center">
-                <Gift className="w-5 h-5 text-primary" />
+          <div className="container mx-auto max-w-6xl">
+            <div className="text-center max-w-3xl mx-auto mb-12">
+              <span className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-primary mb-4">
+                <Gift className="w-4 h-4" /> Free Resources
               </span>
-              <span className="text-sm font-semibold uppercase tracking-wide text-primary">Free Resources</span>
-            </div>
-            <h1 className="font-heading text-4xl md:text-5xl font-bold leading-tight mb-4 text-balance">
-              Three free gifts to get you <span className="text-primary glow-text">found, reviewed and hired.</span>
-            </h1>
-            <p className="text-lg text-foreground/75 leading-relaxed mb-10 max-w-2xl">
-              No catch. Pick one, use it today.
-            </p>
-
-            <div className="grid md:grid-cols-3 gap-6 mb-20">
-              {GIFTS.map((g) => (
-                <GiftCard key={g.key} gift={g} />
-              ))}
+              <h1 className="font-heading text-4xl md:text-6xl font-bold leading-tight mb-4 text-balance">
+                Three free gifts to get you <span className="text-primary glow-text">found, reviewed and hired.</span>
+              </h1>
+              <p className="text-lg text-foreground/75 leading-relaxed">No catch. Pick a gift, open it, use it today.</p>
             </div>
 
-            {/* ── Review QR wallpaper tool ── */}
-            <section id="review-qr" className="scroll-mt-32 mb-20" aria-labelledby="review-qr-heading">
-              <div className="glass-strong rounded-2xl border border-primary/30 shadow-glow p-6 md:p-10">
-                <span className="text-sm font-semibold uppercase tracking-wide text-primary">Free tool</span>
-                <h2 id="review-qr-heading" className="font-heading text-3xl md:text-4xl font-bold mt-2 mb-3">
-                  {QR_GIFT_NAME}
-                </h2>
-                <p className="text-muted-foreground leading-relaxed mb-8 max-w-2xl">
-                  Your customers are happiest standing in front of the finished job. Make this your lock screen, flip
-                  your phone around, and they leave a 5-star review in ten seconds. Fill it in and watch it build.
-                </p>
-                <ReviewQrWallpaper source={source} />
-              </div>
+            <div className="grid md:grid-cols-3 gap-6 md:gap-8">
+              {GIFTS.map((gift) =>
+                gift.to ? (
+                  <TrackedLink key={gift.key} to={gift.to} trackingLabel={`free_resources_${gift.key}`} className={cardBase}>
+                    <GiftCardBody gift={gift} />
+                  </TrackedLink>
+                ) : (
+                  <button
+                    key={gift.key}
+                    type="button"
+                    onClick={toggleQr}
+                    aria-expanded={qrOpen}
+                    aria-controls={QR_PANEL_ID}
+                    className={`${cardBase} ${qrOpen ? "border-primary/70 shadow-glow -translate-y-2" : ""}`}
+                  >
+                    <GiftCardBody gift={gift} open={qrOpen} />
+                  </button>
+                ),
+              )}
+            </div>
+
+            {/* ── The Five-Star Lock Screen: expands when its gift is opened ── */}
+            <section
+              id={QR_PANEL_ID}
+              ref={panelRef}
+              hidden={!qrOpen}
+              className="scroll-mt-28 mt-8"
+              aria-labelledby="review-qr-heading"
+            >
+              {qrOpen && (
+                <div className="glass-strong rounded-3xl border border-primary/40 shadow-glow p-5 md:p-10 animate-scale-in">
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <span className="text-sm font-semibold uppercase tracking-wide text-primary">Gift 2 of 3, opened</span>
+                      <h2 id="review-qr-heading" className="font-heading text-3xl md:text-4xl font-bold mt-2 mb-3">
+                        {QR_GIFT_NAME}
+                      </h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={toggleQr}
+                      className="shrink-0 rounded-full border border-white/15 p-2 text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors"
+                      aria-label={`Close ${QR_GIFT_NAME}`}
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+                  <p className="text-muted-foreground leading-relaxed mb-8 max-w-2xl">
+                    Your customers are happiest standing in front of the finished job. Make this your lock screen, flip
+                    your phone around, and they leave a 5-star review in ten seconds. Fill it in and watch it build.
+                  </p>
+                  <ReviewQrWallpaper source={source} />
+                </div>
+              )}
             </section>
 
             {/* ── Looking for more? ── */}
             <section
-              className="glass-strong rounded-2xl border border-white/10 p-6 md:p-10 grid md:grid-cols-2 gap-8 items-center"
+              className="mt-20 glass-strong rounded-3xl p-6 md:p-12 grid md:grid-cols-[1.2fr_1fr] gap-8 md:gap-12 items-center"
               aria-labelledby="more-heading"
             >
-              <div>
+              <div className="order-2 md:order-1">
                 <span className="text-sm font-semibold uppercase tracking-wide text-primary">Looking for more?</span>
-                <h2 id="more-heading" className="font-heading text-3xl font-bold mt-2 mb-3">
+                <h2 id="more-heading" className="font-heading text-3xl md:text-4xl font-bold mt-2 mb-3">
                   The Smart Stack Pack
                 </h2>
                 <p className="text-muted-foreground leading-relaxed mb-6">
@@ -186,12 +271,18 @@ const FreeResources = () => {
                   </TrackedExternalLink>
                 </Button>
               </div>
-              <img
-                src={sspInside}
-                alt="The Smart Stack Pack: website, Google profile, Google Ads, missed-call text-back and a live dashboard in one package"
-                className="w-full rounded-xl border border-white/10"
-                loading="lazy"
-              />
+              <div className="order-1 md:order-2 relative flex items-center justify-center">
+                <div aria-hidden className="absolute inset-8 rounded-full bg-primary/25 blur-3xl" />
+                <img
+                  src={sspBox}
+                  alt="The Smart Stack Pack box"
+                  width={700}
+                  height={707}
+                  loading="lazy"
+                  decoding="async"
+                  className="relative w-full max-w-[320px] md:max-w-[400px] h-auto animate-float"
+                />
+              </div>
             </section>
           </div>
         </main>

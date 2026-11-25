@@ -116,7 +116,7 @@ async function run(browser, { label, url, expect = url, business, logo, color, h
     };
   });
 
-  await page.goto(`${BASE}/free-resources?src=test`, { waitUntil: "networkidle0" });
+  await page.goto(`${BASE}/free-resources?src=test#review-qr`, { waitUntil: "networkidle0" });
   await page.waitForSelector('[data-testid="qr-wallpaper-canvas"]');
 
   // 1. A non-Google link is refused.
