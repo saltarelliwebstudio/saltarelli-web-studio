@@ -6,7 +6,8 @@ import { Footer } from "@/components/Footer";
 import { Card } from "@/components/ui/card";
 import { Calendar, Clock, CheckCircle } from "lucide-react";
 import { SEO } from "@/components/SEO";
-import { CalendlyEmbed } from "@/components/CalendlyEmbed";
+import { Button } from "@/components/ui/button";
+import { WatchPageLink } from "@/components/WatchPageCta";
 
 const GetStarted = () => {
 
@@ -26,8 +27,7 @@ const GetStarted = () => {
       <Header />
 
       <section className="relative min-h-[80svh] flex items-center justify-center px-4 md:px-6 pt-20 pb-10">
-        {/* max-w-5xl so the inline Calendly gets its two-column layout. */}
-        <div className="container mx-auto max-w-5xl relative z-10">
+                <div className="container mx-auto max-w-5xl relative z-10">
           <div className="text-center mb-12">
             {/* Glowing Calendar Icon */}
             <motion.div
@@ -89,8 +89,18 @@ const GetStarted = () => {
               </div>
             </div>
 
-            <div id="apply">
-              <CalendlyEmbed trackingLabel="get_started_inline" />
+            {/* Booking goes through the watch page first, never straight to
+                Calendly (Adam, 2026-11-25). */}
+            <div id="apply" className="flex justify-center">
+              <Button variant="hero" size="lg" asChild>
+                <WatchPageLink
+                  trackingLabel="get-started"
+                  className="gap-2 inline-flex items-center justify-center whitespace-normal text-center"
+                >
+                  <Calendar size={20} className="flex-shrink-0" />
+                  Watch the video, then pick a time
+                </WatchPageLink>
+              </Button>
             </div>
           </Card>
         </div>
