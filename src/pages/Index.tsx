@@ -285,7 +285,7 @@ const Index = () => {
                 src={sspBox}
                 alt="The Smart Stack Pack"
                 width={700}
-                height={782}
+                height={869}
                 loading="lazy"
                 decoding="async"
                 className="w-full max-w-[460px] mx-auto h-auto drop-shadow-[0_20px_60px_rgba(249,115,22,0.35)]"
@@ -359,9 +359,16 @@ const Index = () => {
                 <div className="absolute top-0 left-0 right-0 h-1 bg-primary" />
                 <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/5 to-accent/5 pointer-events-none" />
                 <div className="relative z-10">
-                  <div className="flex justify-center mb-6">
-                    <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center">
-                      <ShieldCheck className="text-primary" size={32} />
+                  {/* One clean shield in an orange→purple orb with a soft glow. */}
+                  <div className="flex justify-center mb-7">
+                    <div className="relative">
+                      <div
+                        aria-hidden="true"
+                        className="absolute -inset-4 rounded-full bg-gradient-to-br from-primary to-accent opacity-40 blur-2xl"
+                      />
+                      <div className="relative w-20 h-20 md:w-24 md:h-24 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center ring-1 ring-white/20 shadow-[0_10px_40px_-8px_hsl(var(--accent)/0.6)]">
+                        <ShieldCheck className="text-white w-10 h-10 md:w-12 md:h-12" strokeWidth={1.75} aria-hidden="true" />
+                      </div>
                     </div>
                   </div>
                   <h2 className="text-3xl md:text-4xl font-heading font-bold mb-4">

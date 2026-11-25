@@ -12,6 +12,7 @@ import { trackFormLead } from "@/lib/analytics";
 import { trackEvent } from "@/components/PageTracker";
 import { businessSchema } from "@/lib/schema";
 import { supabase } from "@/integrations/supabase/client";
+import glassImage from "@/assets/get-found-score-glass.webp";
 import { QUESTIONS, MAX_SCORE, scoreAnswers, summarizeForLead, type Answers } from "@/lib/getFoundScore";
 
 // Self-check quiz for local trades owners. Built for the Oct 16 NFIH workshop
@@ -95,8 +96,21 @@ const GetFoundScore = () => {
         <Header />
 
         <main className="relative z-10 flex-1 px-4 md:px-6 pt-32 pb-20">
-          <div className="container mx-auto max-w-2xl">
+          {/* The intro is two columns on md+ (glass render left, start card right);
+              every quiz step after it stays in the narrow single column. */}
+          <div className={`container mx-auto ${step === "intro" ? "max-w-5xl" : "max-w-2xl"}`}>
             {step === "intro" && (
+              <div className="grid md:grid-cols-2 gap-6 md:gap-10 items-center">
+              <div className="flex justify-center">
+                <img
+                  src={glassImage}
+                  alt="A magnifying glass with an eye, checking how easy your business is to find"
+                  width={700}
+                  height={777}
+                  decoding="async"
+                  className="w-full max-w-[220px] md:max-w-[440px] h-auto object-contain drop-shadow-[0_20px_60px_rgba(168,85,247,0.35)]"
+                />
+              </div>
               <div className="glass-strong rounded-2xl border border-primary/30 shadow-glow p-6 md:p-10">
                 <span className="w-12 h-12 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center mb-5">
                   <Gauge className="w-6 h-6 text-primary" />
@@ -110,6 +124,7 @@ const GetFoundScore = () => {
                 <Button size="lg" className="w-full sm:w-auto" onClick={start}>
                   Start the check <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
+              </div>
               </div>
             )}
 

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
@@ -13,6 +13,28 @@ import { TrackedLink } from "@/components/TrackedLink";
 import { CalendlySection, CALENDLY_URL } from "@/components/CalendlyEmbed";
 import { withAttribution } from "@/lib/attribution";
 import kitBox from "@/assets/ai-operator-kit-box.webp";
+// Official marks: Claude Code, ElevenLabs and NotebookLM from simple-icons
+// (v16.38.1); Wispr Flow, Granola, Manus, Opus Clip and Gamma taken from the
+// SVG logos each brand serves on its own site (Nov 2026).
+import wisprLogo from "@/assets/tool-logos/wispr.svg";
+import granolaLogo from "@/assets/tool-logos/granola.svg";
+import claudeCodeLogo from "@/assets/tool-logos/claudecode.svg";
+import manusLogo from "@/assets/tool-logos/manus.svg";
+import opusClipLogo from "@/assets/tool-logos/opusclip.svg";
+import elevenLabsLogo from "@/assets/tool-logos/elevenlabs.svg";
+import gammaLogo from "@/assets/tool-logos/gamma.svg";
+import notebookLmLogo from "@/assets/tool-logos/notebooklm.svg";
+
+const toolLogos: Record<string, string> = {
+  wispr: wisprLogo,
+  granola: granolaLogo,
+  claudecode: claudeCodeLogo,
+  manus: manusLogo,
+  opusclip: opusClipLogo,
+  elevenlabs: elevenLabsLogo,
+  gamma: gammaLogo,
+  notebooklm: notebookLmLogo,
+};
 
 /* ── Tool data ── */
 const tools = [
@@ -82,23 +104,20 @@ const tools = [
   },
 ];
 
-/* ── Logo with fallback ── */
-function ToolLogo({ slug }: { slug: string }) {
-  const [err, setErr] = useState(false);
-  if (err) {
-    return (
-      <div className="w-11 h-11 rounded-lg bg-muted/60 border border-white/10 flex items-center justify-center text-[9px] text-muted-foreground uppercase tracking-wider">
-        {slug.slice(0, 2)}
-      </div>
-    );
-  }
+/* ── Official brand marks, one neutral chip size for all ── */
+function ToolLogo({ slug, name }: { slug: string; name: string }) {
   return (
-    <img
-      src={`/logos/${slug}.png`}
-      alt=""
-      className="w-11 h-11 rounded-lg object-contain bg-muted/40 p-1"
-      onError={() => setErr(true)}
-    />
+    <div className="w-11 h-11 rounded-xl bg-white flex items-center justify-center ring-1 ring-white/10 shadow-sm">
+      <img
+        src={toolLogos[slug]}
+        alt={`${name} logo`}
+        width={24}
+        height={24}
+        loading="lazy"
+        decoding="async"
+        className="w-6 h-6 object-contain"
+      />
+    </div>
   );
 }
 
@@ -115,65 +134,78 @@ const AiOperatorKit = () => {
         <Header />
 
         {/* ──────────── HERO ──────────── */}
-        <section className="pt-32 pb-16 md:pt-40 md:pb-20 px-4 md:px-6 relative z-10">
-          <div className="mx-auto max-w-[780px] text-center">
-            <FadeIn>
-              <span className="inline-flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-4 py-1.5 text-[11px] font-bold tracking-widest uppercase text-primary mb-7">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                Free Resource &middot; Adam Saltarelli
-              </span>
-            </FadeIn>
-
-            <FadeIn delay={0.05}>
-              {/* Whitespace between the lines is load-bearing: without it the
-                  h1's textContent reads "AIOperatorKit" to crawlers and screen
-                  readers, which is what Google actually indexes. */}
-              <h1 className="font-heading font-bold text-6xl sm:text-7xl md:text-8xl lg:text-9xl leading-[0.92] tracking-tight mb-2">
-                AI{" "}
-                <br />
-                <span className="text-primary">Operator</span>{" "}
-                <br />
-                Kit
-              </h1>
-            </FadeIn>
-
-            <FadeIn delay={0.1}>
-              <p className="text-lg text-muted-foreground font-light mt-5 max-w-md mx-auto">
-                The <strong className="text-foreground font-medium">exact 8 tools</strong> I
-                use to run a full agency solo and save{" "}
-                <strong className="text-foreground font-medium">10+ hours every week</strong>.
-              </p>
-            </FadeIn>
-
-            <FadeIn delay={0.12}>
+        {/* Box left, copy right on md+; stacks box-first on mobile. The image
+            is a transparent cutout, so no card, border or rounding around it. */}
+        <section className="pt-28 pb-16 md:pt-36 md:pb-20 px-4 md:px-6 relative z-10">
+          <div className="mx-auto max-w-6xl grid md:grid-cols-2 gap-8 md:gap-12 items-center">
+            <FadeIn delay={0.05} className="flex justify-center">
               <img
                 src={kitBox}
                 alt="The AI Operator Kit: a free box of the tools I use every day"
-                width={900}
-                height={900}
+                width={700}
+                height={869}
                 decoding="async"
-                className="w-full max-w-[420px] h-auto mx-auto mt-10 rounded-3xl border border-white/10 shadow-glow"
+                className="w-full max-w-[240px] md:max-w-[500px] h-auto object-contain drop-shadow-[0_20px_60px_rgba(168,85,247,0.4)]"
               />
             </FadeIn>
 
-            <FadeIn delay={0.15}>
-              <div className="flex justify-center gap-8 mt-10 flex-wrap">
-                {[
-                  { num: "8", label: "Tools" },
-                  { num: "10+", label: "Hrs Saved / Week" },
-                  { num: "$0", label: "Cost to Start" },
-                ].map((t) => (
-                  <div key={t.label} className="text-center">
-                    <div className="font-heading font-bold text-5xl text-primary leading-none">
-                      {t.num}
+            <div className="text-center md:text-left">
+              <FadeIn>
+                <span className="inline-flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-4 py-1.5 text-[11px] font-bold tracking-widest uppercase text-primary mb-7">
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                  Free Resource &middot; Adam Saltarelli
+                </span>
+              </FadeIn>
+
+              <FadeIn delay={0.05}>
+                {/* Whitespace between the lines is load-bearing: without it the
+                    h1's textContent reads "AIOperatorKit" to crawlers and screen
+                    readers, which is what Google actually indexes. */}
+                <h1 className="font-heading font-bold text-6xl sm:text-7xl lg:text-8xl leading-[0.92] tracking-tight mb-2">
+                  AI{" "}
+                  <br />
+                  <span className="text-primary">Operator</span>{" "}
+                  <br />
+                  Kit
+                </h1>
+              </FadeIn>
+
+              <FadeIn delay={0.1}>
+                <p className="text-lg text-muted-foreground font-light mt-5 max-w-md mx-auto md:mx-0">
+                  The <strong className="text-foreground font-medium">exact 8 tools</strong> I
+                  use to run a full agency solo and save{" "}
+                  <strong className="text-foreground font-medium">10+ hours every week</strong>.
+                </p>
+              </FadeIn>
+
+              <FadeIn delay={0.15}>
+                <div className="flex justify-center md:justify-start gap-8 mt-8 flex-wrap">
+                  {[
+                    { num: "8", label: "Tools" },
+                    { num: "10+", label: "Hrs Saved / Week" },
+                    { num: "$0", label: "Cost to Start" },
+                  ].map((t) => (
+                    <div key={t.label} className="text-center md:text-left">
+                      <div className="font-heading font-bold text-5xl text-primary leading-none">
+                        {t.num}
+                      </div>
+                      <div className="text-[10px] tracking-widest uppercase text-muted-foreground mt-1">
+                        {t.label}
+                      </div>
                     </div>
-                    <div className="text-[10px] tracking-widest uppercase text-muted-foreground mt-1">
-                      {t.label}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </FadeIn>
+                  ))}
+                </div>
+              </FadeIn>
+
+              <FadeIn delay={0.2}>
+                <Button variant="hero" size="lg" className="mt-8" asChild>
+                  <a href="#walkthrough" className="gap-2 inline-flex items-center">
+                    Watch the walkthrough
+                    <ArrowRight size={16} className="flex-shrink-0" />
+                  </a>
+                </Button>
+              </FadeIn>
+            </div>
           </div>
         </section>
 
@@ -243,7 +275,7 @@ const AiOperatorKit = () => {
                   <div className="relative overflow-hidden rounded-xl border border-border/50 bg-card/60 backdrop-blur-sm p-5 h-full hover:border-primary/30 transition-colors group">
                     <div className="flex items-start gap-4">
                       <div className="flex-shrink-0 mt-1">
-                        <ToolLogo slug={tool.slug} />
+                        <ToolLogo slug={tool.slug} name={tool.name} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-[9px] tracking-widest uppercase text-primary font-bold mb-0.5">
