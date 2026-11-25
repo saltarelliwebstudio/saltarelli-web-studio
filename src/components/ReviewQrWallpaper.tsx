@@ -19,11 +19,10 @@ import {
 export const QR_GIFT_NAME = "The Five-Star Lock Screen";
 
 /** email_subscribers source / lead tag for this gift.
- *  TODO(casl): open, not solved here. (1) The consent line reuses the workshop
- *  SUBSCRIBE_CONSENT_TEXT; Adam to confirm Hub-approved wording for this gift.
- *  (2) Confirm the Hub event-signup "subscribe" path actually STORES
- *  source="qr-wallpaper" on the subscriber row (CASL proof of where consent came
- *  from). Until both are confirmed, do not ship this to prod. */
+ *  CASL: the download never needs an email. Only an explicit, unticked-by-default
+ *  opt-in (the workshop SUBSCRIBE_CONSENT_TEXT, word for word, since that is the
+ *  list they join) calls the Hub subscribe path.
+ *  TODO(hub): confirm event-signup stores source="qr-wallpaper" on the row. */
 export const QR_SUBSCRIBE_SOURCE = "qr-wallpaper";
 
 const inputClass =
@@ -47,8 +46,9 @@ function triggerDownload(url: string, filename: string) {
 
 /**
  * Free gift: a lock-screen wallpaper with the owner's Google review QR. Live
- * canvas preview; download sits behind name + email + consent, which goes to the
- * same Hub event-signup "subscribe" path as WorkshopSubscribe.
+ * canvas preview; free download, no email needed. Name + email are optional and
+ * only go to the Hub event-signup "subscribe" path (same as WorkshopSubscribe)
+ * when the owner ticks the opt-in box.
  *
  * TODO(hub): the emailed copy of the wallpaper is not built. The Hub's subscribe
  * mode sends its normal list confirmation; a "here's your wallpaper" email needs
@@ -143,12 +143,9 @@ export const ReviewQrWallpaper = ({ source }: { source: string | null }) => {
       setFormError(!business.trim() ? "Add your business name first." : "Add a valid Google review link first.");
       return;
     }
-    if (!form.firstName.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      setFormError("Please add your first name and an email address.");
-      return;
-    }
-    if (!consent) {
-      setFormError("Please tick the box so we're allowed to email you.");
+    // Opt-in is optional. Only when ticked do we need (and send) name + email.
+    if (consent && (!form.firstName.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))) {
+      setFormError("To get the emails, add your first name and email. Or untick the box to just download.");
       return;
     }
     const canvas = canvasRef.current;
@@ -169,6 +166,17 @@ export const ReviewQrWallpaper = ({ source }: { source: string | null }) => {
       return;
     }
 
+    if (consent) await subscribe();
+
+    const url = URL.createObjectURL(png);
+    setResult({ url, file: png });
+    triggerDownload(url, png.name);
+    trackEvent("qr_download", { source, has_logo: Boolean(logo), opted_in: consent });
+    setStatus("done");
+  };
+
+  // Hub subscribe, only ever called after the opt-in box was ticked.
+  const subscribe = async () => {
     const invoke = supabase.functions.invoke("event-signup", {
       body: {
         mode: "subscribe",
@@ -196,15 +204,9 @@ export const ReviewQrWallpaper = ({ source }: { source: string | null }) => {
       }),
     ]);
     clearTimeout(timer);
-
-    const url = URL.createObjectURL(png);
-    setResult({ url, file: png });
-    triggerDownload(url, png.name);
-    trackEvent("qr_download", { source, has_logo: Boolean(logo) });
-    setStatus("done");
   };
 
-  // Already through the gate: edits after the first download don't re-subscribe.
+  // After the first download: edits never re-subscribe.
   const downloadAgain = async () => {
     const canvas = canvasRef.current;
     if (!canvas || !ready) return;
@@ -375,7 +377,7 @@ export const ReviewQrWallpaper = ({ source }: { source: string | null }) => {
           </label>
         </div>
 
-        {/* ── Email gate ── */}
+        {/* ── Download + optional opt-in ── */}
         <div className="rounded-2xl border border-primary/30 bg-primary/5 p-5 space-y-4">
           {status === "done" ? (
             <div role="status" className="text-center py-2">
@@ -406,13 +408,15 @@ export const ReviewQrWallpaper = ({ source }: { source: string | null }) => {
             </div>
           ) : (
             <>
-              <p className="font-semibold">Where should we send tips on getting more reviews?</p>
+              <p className="font-semibold">
+                Want tips on getting more reviews? <span className="font-normal text-muted-foreground">(optional)</span>
+              </p>
               <div className="grid sm:grid-cols-2 gap-4">
                 <label className="block">
                   <span className="sr-only">First name</span>
                   <input
                     type="text"
-                    placeholder="First name *"
+                    placeholder="First name"
                     value={form.firstName}
                     onChange={(e) => setForm((f) => ({ ...f, firstName: e.target.value }))}
                     className={inputClass}
@@ -425,7 +429,7 @@ export const ReviewQrWallpaper = ({ source }: { source: string | null }) => {
                   <span className="sr-only">Email</span>
                   <input
                     type="email"
-                    placeholder="Email *"
+                    placeholder="Email"
                     value={form.email}
                     onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
                     className={inputClass}

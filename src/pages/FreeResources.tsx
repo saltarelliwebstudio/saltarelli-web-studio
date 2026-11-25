@@ -21,9 +21,8 @@ import sspBox from "@/assets/smart-stack-pack-box.webp";
 // Smart Stack Pack call. Score and Kit open their own pages; the Lock Screen
 // gift expands the in-page wallpaper builder (deep link: #review-qr).
 //
-// Open items, deliberately NOT solved here (see ReviewQrWallpaper.tsx):
-//   TODO(casl): Hub consent wording + storing source "qr-wallpaper" on the subscriber.
-//   TODO(hub):  the "here's your wallpaper" delivery email.
+// The wallpaper downloads with no email; the list opt-in is optional (see
+// ReviewQrWallpaper.tsx). TODO(hub): optional "here's your wallpaper" email.
 
 const QR_PANEL_ID = "review-qr";
 
