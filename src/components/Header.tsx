@@ -59,7 +59,7 @@ export const Header = () => {
     { href: "/about", label: "About" },
     { href: "/events", label: "Events" },
     { href: "/refer", label: "Refer & Earn" },
-    { href: "/ai-operator-kit", label: "AI Operator Kit", badge: "FREE" },
+    { href: "/free-resources", label: "Free Resources", badge: "FREE" },
     { href: "https://saltarelli-hub.vercel.app/login", label: "Dashboard", external: true },
   ];
 

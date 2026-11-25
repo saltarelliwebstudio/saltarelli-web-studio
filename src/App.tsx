@@ -25,6 +25,7 @@ const GoogleAdsNiagara = React.lazy(() => import("./pages/GoogleAdsNiagara"));
 const GetStarted = React.lazy(() => import("./pages/GetStarted"));
 const AiOperatorKit = React.lazy(() => import("./pages/AiOperatorKit"));
 const GetFoundScore = React.lazy(() => import("./pages/GetFoundScore"));
+const FreeResources = React.lazy(() => import("./pages/FreeResources"));
 const Events = React.lazy(() => import("./pages/Events"));
 const EventDetail = React.lazy(() => import("./pages/EventDetail"));
 const Unsubscribe = React.lazy(() => import("./pages/Unsubscribe"));
@@ -66,6 +67,7 @@ const App = () => (
           <Route path="/get-started" element={<GetStarted />} />
           <Route path="/ai-operator-kit" element={<AiOperatorKit />} />
           <Route path="/score" element={<GetFoundScore />} />
+          <Route path="/free-resources" element={<FreeResources />} />
           {/* Events (src/lib/events.ts). Slugs are picked up by scripts/routes.mjs. */}
           <Route path="/events" element={<Events />} />
           <Route path="/events/:slug" element={<EventDetail />} />

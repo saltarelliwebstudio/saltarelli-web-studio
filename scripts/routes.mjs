@@ -48,6 +48,7 @@ export const ROUTES = [
   { path: "/refer", source: "src/pages/Refer.tsx", changefreq: "monthly", priority: "0.6" },
   { path: "/get-started", source: "src/pages/GetStarted.tsx", changefreq: "monthly", priority: "0.7" },
   { path: "/score", source: "src/pages/GetFoundScore.tsx", changefreq: "monthly", priority: "0.6" },
+  { path: "/free-resources", source: "src/pages/FreeResources.tsx", changefreq: "monthly", priority: "0.7" },
   { path: "/ai-operator-kit", source: "src/pages/AiOperatorKit.tsx", changefreq: "monthly", priority: "0.7" },
   { path: "/events", source: "src/pages/Events.tsx", changefreq: "weekly", priority: "0.7" },
   ...EVENT_SLUGS.map((slug) => ({
