@@ -26,7 +26,9 @@ Deno.serve(async (req) => {
     const name = src.name;
     const email = src.email;
     // Over the phone the caller's number is captured automatically; fall back to it.
-    const phone = src.phone ?? (isPhone ? body?.call?.from_number : undefined);
+    // Gift forms send the cell as `cell` (see src/lib/giftLead.ts) so the
+    // pre-gift deploy of this function never auto-texted them.
+    const phone = src.phone ?? (isPhone ? body?.call?.from_number : undefined) ?? (giftFrom(src.source) ? src.cell : undefined);
     const website = src.website;
     const message = src.message;
     // The website-chat function passes source:"chat" explicitly; the website form
@@ -97,7 +99,8 @@ Deno.serve(async (req) => {
 
     // --- Notify Adam (best-effort; never blocks the saved lead) ---
     const header =
-      source === "phone" ? "📞 New PHONE lead"
+      gift ? `🎁 New GIFT lead: ${GIFTS[gift].label}`
+      : source === "phone" ? "📞 New PHONE lead"
       : source === "chat" ? "💬 New CHAT lead"
       : "🌐 New WEBSITE lead";
     const summary =
@@ -134,8 +137,14 @@ Deno.serve(async (req) => {
     // Telegram (fires only if both secrets are set)
     // NOTE: SWS_-prefixed to avoid clobbering the Hub's existing TELEGRAM_* secrets.
     // Gift alerts prefer @swsnotifybot (SWS_NOTIFY_*), falling back to the lead bot.
-    const tgToken = (gift && Deno.env.get("SWS_NOTIFY_BOT_TOKEN")) || Deno.env.get("SWS_TELEGRAM_BOT_TOKEN");
-    const tgChat = (gift && Deno.env.get("SWS_NOTIFY_CHAT_ID")) || Deno.env.get("SWS_TELEGRAM_CHAT_ID");
+    // Only switch bots when BOTH notify values are set (never a bot + a chat it isn't in).
+    const notifyToken = Deno.env.get("SWS_NOTIFY_BOT_TOKEN");
+    const notifyChat = Deno.env.get("SWS_NOTIFY_CHAT_ID");
+    const leadToken = Deno.env.get("SWS_TELEGRAM_BOT_TOKEN");
+    const leadChat = Deno.env.get("SWS_TELEGRAM_CHAT_ID");
+    const useNotify = Boolean(gift && notifyToken && notifyChat);
+    const tgToken = useNotify ? notifyToken : leadToken;
+    const tgChat = useNotify ? notifyChat : leadChat;
     if (tgToken && tgChat) {
       try {
         const tgBody = gift
@@ -152,11 +161,21 @@ Deno.serve(async (req) => {
               }),
             }
           : { chat_id: tgChat, text: summary };
-        await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
+        const res = await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(tgBody),
         });
+        // A rich gift alert that bounces (403, HTML parse error) falls back to
+        // the plain summary on the lead bot, so a gift lead is never silent.
+        if (!res.ok && gift && leadToken && leadChat) {
+          console.warn("Gift alert failed, falling back:", res.status, await res.text());
+          await fetch(`https://api.telegram.org/bot${leadToken}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: leadChat, text: summary }),
+          });
+        }
       } catch (e) {
         console.warn("Telegram notify failed (non-fatal):", e);
       }

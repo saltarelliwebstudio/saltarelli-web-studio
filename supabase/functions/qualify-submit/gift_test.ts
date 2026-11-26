@@ -20,6 +20,7 @@ Deno.test("toE164", () => {
   assertEquals(toE164("+44 20 7946 0958"), "+442079460958");
   assertEquals(toE164("12345"), null);
   assertEquals(toE164(null), null);
+  assertEquals(toE164("+0123456789012"), null);
 });
 
 Deno.test("follow-up text uses first name + gift", () => {
@@ -39,6 +40,7 @@ Deno.test("alert with cell: has one-tap text button, HTML-escaped", () => {
   assertEquals(u.origin + u.pathname, "https://saltarelliwebstudio.ca/text");
   assertEquals(u.searchParams.get("to"), "+12895550100");
   assertStringIncludes(u.searchParams.get("body")!, "AI Operator Kit");
+  assertStringIncludes(u.searchParams.get("body")!, "Reply STOP");
 });
 
 Deno.test("alert without cell or after auto-text: no button", () => {

@@ -34,7 +34,7 @@ export function toE164(phone: string | null | undefined): string | null {
   if (!phone) return null;
   const trimmed = phone.trim();
   const digits = trimmed.replace(/\D/g, "");
-  if (trimmed.startsWith("+")) return digits.length >= 10 && digits.length <= 15 ? `+${digits}` : null;
+  if (trimmed.startsWith("+")) return /^[1-9]\d{9,14}$/.test(digits) ? `+${digits}` : null;
   if (digits.length === 10) return `+1${digits}`;
   if (digits.length === 11 && digits.startsWith("1")) return `+${digits}`;
   return null;
@@ -99,7 +99,8 @@ export function giftAlert(i: GiftAlertInput): { text: string; parse_mode: "HTML"
   ].filter((l) => l !== null);
   const out: ReturnType<typeof giftAlert> = { text: lines.join("\n"), parse_mode: "HTML", disable_web_page_preview: true };
   if (e164 && !i.autoTexted) {
-    out.reply_markup = { inline_keyboard: [[{ text: `📲 Text ${firstNameOf(i.name)}`, url: textBounceLink(e164, text) }]] };
+    // CASL: hand-sent commercial texts still carry an opt-out. Adam honours STOP replies by hand.
+    out.reply_markup = { inline_keyboard: [[{ text: `📲 Text ${firstNameOf(i.name)}`, url: textBounceLink(e164, withStop(text)) }]] };
   }
   return out;
 }

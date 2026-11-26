@@ -50,7 +50,7 @@ export function buildGiftMessage(input: GiftLeadInput, utm: Record<string, strin
   const lines = [
     `GIFT: ${GIFT_LABEL[input.gift]} (${input.gift})`,
     utmLine ? `UTM: ${utmLine}` : null,
-    input.phone?.trim() ? `Text OK: yes (gave cell next to "${PHONE_CONSENT_LINE}")` : "Text OK: no cell given",
+    input.phone?.trim() ? `Cell: ${input.phone.trim()} (gave it next to "${PHONE_CONSENT_LINE}")` : "Cell: none given",
     input.details ? "" : null,
     input.details || null,
   ];
@@ -69,7 +69,10 @@ export async function submitGiftLead(input: GiftLeadInput): Promise<boolean> {
       body: {
         name: input.firstName.trim(),
         email: input.email.trim(),
-        phone: phone || undefined,
+        // Cell goes as `cell`, NOT `phone`: the deployed (pre-gift) function
+        // auto-texts anyone with a `phone`. The gift-aware function reads `cell`.
+        // It is also in `message`, so Adam sees it either way.
+        cell: phone || undefined,
         website: input.business?.trim() || undefined,
         message: buildGiftMessage(input, utm),
         source: input.gift,
