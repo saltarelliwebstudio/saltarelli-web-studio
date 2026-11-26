@@ -81,21 +81,20 @@ export type GiftAlertInput = {
 /** Telegram sendMessage body (HTML) for Adam. chat_id is added by the caller. */
 export function giftAlert(i: GiftAlertInput): { text: string; parse_mode: "HTML"; reply_markup?: unknown; disable_web_page_preview: true } {
   const e164 = toE164(i.phone);
-  const source = Object.entries(i.utm).map(([k, v]) => `${k}=${v}`).join(" ") || "direct / unknown";
   const text = followUpText(i.gift, i.name);
   const lines = [
-    `🎁 <b>New gift signup: ${esc(GIFTS[i.gift].label)}</b>`,
+    `🎁 <b>New lead: ${esc(GIFTS[i.gift].label)}</b>`,
+    "",
     `👤 ${esc(i.name)}`,
     `📧 ${esc(i.email)}`,
-    i.phone ? `📱 ${esc(i.phone)} (gave cell to be texted once)` : "📱 no cell given",
+    i.phone ? `📱 ${esc(i.phone)}` : null,
     i.business ? `🏢 ${esc(i.business)}` : null,
-    `🧭 ${esc(source)}`,
     "",
     e164
       ? i.autoTexted
         ? "✅ Follow-up text sent automatically."
-        : `✍️ Text to send:\n<code>${esc(text)}</code>`
-      : `✍️ No cell. Email them instead (draft in ~/claude-life/handoffs/gift-capture.md).`,
+        : "👇 Tap to text them (message is already written)"
+      : "✍️ No cell. Tap their email above to send a quick note.",
   ].filter((l) => l !== null);
   const out: ReturnType<typeof giftAlert> = { text: lines.join("\n"), parse_mode: "HTML", disable_web_page_preview: true };
   if (e164 && !i.autoTexted) {

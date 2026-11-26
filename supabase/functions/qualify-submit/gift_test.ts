@@ -34,7 +34,7 @@ Deno.test("alert with cell: has one-tap text button, HTML-escaped", () => {
   const a = giftAlert({ gift: "ai-operator-kit", name: "Sam <b>", email: "sam@example.com", phone: "2895550100", business: null, utm: { utm_source: "instagram" }, autoTexted: false });
   assertStringIncludes(a.text, "AI Operator Kit");
   assertStringIncludes(a.text, "Sam &lt;b&gt;");
-  assertStringIncludes(a.text, "utm_source=instagram");
+  assertEquals(a.text.includes("utm_"), false); // Adam 11/26: no UTM in the alert
   const url = (a.reply_markup as { inline_keyboard: { url: string }[][] }).inline_keyboard[0][0].url;
   const u = new URL(url);
   assertEquals(u.origin + u.pathname, "https://saltarelliwebstudio.ca/text");
