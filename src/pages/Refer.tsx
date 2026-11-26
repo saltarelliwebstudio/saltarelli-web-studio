@@ -9,7 +9,8 @@ import { businessSchema } from "@/lib/schema";
 import { trackFormLead } from "@/lib/analytics";
 import { supabase } from "@/integrations/supabase/client";
 
-// Referral page (Adam 2026-11-03). Submissions go through the same qualify-submit
+// Referral page (Adam 2026-11-03; reward changed 2026-11-25 to $250 cash for
+// everyone, 1 free month per signed referral for monthly clients). Submissions go through the same qualify-submit
 // pipeline as the homepage form: stored + Telegram/email to Adam ONLY. Nothing is
 // ever sent to the person being referred, so no consent issue for the third party.
 // The submitter is the REFERRER (name/email/phone); the referred business rides in
@@ -20,7 +21,7 @@ const inputClass =
 const steps = [
   { icon: UserPlus, title: "Introduce us", body: "Fill in the form below, or text Adam their name and number." },
   { icon: PhoneCall, title: "We take it from there", body: "Adam reaches out, books the call and does the work." },
-  { icon: BadgeDollarSign, title: "They sign, you get paid", body: "Paid once they're past their first 60 days with us." },
+  { icon: BadgeDollarSign, title: "They sign, you get $250", body: "We pay you once they've been with us for 60 days." },
 ];
 
 const Refer = () => {
@@ -86,7 +87,7 @@ const Refer = () => {
       <SEO
         canonical="/refer"
         title="Refer a Business | Saltarelli Web Studio"
-        description="Know a business owner who needs more booked jobs from Google? Introduce them to Saltarelli Web Studio. If they sign, you get paid."
+        description="Know a business owner who needs more booked jobs from Google? Introduce them to Saltarelli Web Studio. If they sign up, you get $250 cash."
         schema={[businessSchema]}
       />
       <div className="min-h-screen bg-background text-foreground relative flex flex-col overflow-x-hidden">
@@ -103,10 +104,10 @@ const Refer = () => {
               <span className="text-sm font-semibold uppercase tracking-wide text-primary">Referral program</span>
             </div>
             <h1 className="font-heading text-4xl md:text-5xl font-bold leading-tight mb-4 text-balance">
-              Know a business owner? <span className="text-primary glow-text">Get paid for the intro.</span>
+              Know a business owner? <span className="text-primary glow-text">Get $250 for the intro.</span>
             </h1>
             <p className="text-lg text-foreground/75 leading-relaxed mb-10">
-              Send them our way. If they sign, you get paid. Simple as that.
+              Send them our way. If they sign up, you get $250 cash. Simple as that.
             </p>
 
             <div className="grid gap-4 md:grid-cols-3 mb-10">
@@ -128,13 +129,13 @@ const Refer = () => {
               <h2 className="font-heading text-xl font-bold text-primary mb-3">What you get</h2>
               <ul className="space-y-2 text-foreground/90 leading-relaxed">
                 <li>
-                  <strong>Our monthly clients:</strong> your next month free, or 25% of their first month plus setup.
+                  <strong>Everyone:</strong> $250 cash when someone you refer signs up.
                 </li>
                 <li>
-                  <strong>Everyone else:</strong> 25% of their first month plus setup, paid in cash.
+                  <strong>Our monthly clients:</strong> 1 month free for every client you refer.
                 </li>
                 <li className="text-muted-foreground text-sm pt-1">
-                  No cap. Every business that signs counts. Paid once they're past their first 60 days.
+                  No limit. We pay once they've been with us for 60 days.
                 </li>
               </ul>
             </div>
