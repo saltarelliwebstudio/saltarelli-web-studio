@@ -7,6 +7,7 @@ import { SUBSCRIBE_CONSENT_TEXT } from "@/components/WorkshopSubscribe";
 import { supabase } from "@/integrations/supabase/client";
 import { trackFormLead } from "@/lib/analytics";
 import { readUtm } from "@/lib/signup";
+import { EMAIL_RE, PHONE_CONSENT_LINE, giftConsentLine, submitGiftLead } from "@/lib/giftLead";
 import {
   DEFAULT_BRAND_COLOR,
   canvasToPng,
@@ -18,10 +19,12 @@ import {
 /** Working name, TBD (Adam's funnel doc). Change it here and nowhere else. */
 export const QR_GIFT_NAME = "The Five-Star Lock Screen";
 
-/** email_subscribers source / lead tag for this gift.
- *  CASL: the download never needs an email. Only an explicit, unticked-by-default
- *  opt-in (the workshop SUBSCRIBE_CONSENT_TEXT, word for word, since that is the
- *  list they join) calls the Hub subscribe path.
+/** email_subscribers source for the OPTIONAL list opt-in on this gift.
+ *  Contact capture (Adam, 11/26): first name + email are required for the
+ *  download and go to qualify-submit as source "lock-screen" (src/lib/giftLead.ts).
+ *  CASL: that is a one-to-one follow-up about the gift, said plainly on the form.
+ *  The workshop list is separate: only the unticked-by-default checkbox (the
+ *  workshop SUBSCRIBE_CONSENT_TEXT, word for word) calls the Hub subscribe path.
  *  TODO(hub): confirm event-signup stores source="qr-wallpaper" on the row. */
 export const QR_SUBSCRIBE_SOURCE = "qr-wallpaper";
 
@@ -46,9 +49,9 @@ function triggerDownload(url: string, filename: string) {
 
 /**
  * Free gift: a lock-screen wallpaper with the owner's Google review QR. Live
- * canvas preview; free download, no email needed. Name + email are optional and
- * only go to the Hub event-signup "subscribe" path (same as WorkshopSubscribe)
- * when the owner ticks the opt-in box.
+ * canvas preview; free download for a first name + email (phone optional), saved
+ * as a "lock-screen" lead. Separately, the Hub event-signup "subscribe" path
+ * (same as WorkshopSubscribe) only runs when the owner ticks the list opt-in box.
  *
  * TODO(hub): the emailed copy of the wallpaper is not built. The Hub's subscribe
  * mode sends its normal list confirmation; a "here's your wallpaper" email needs
@@ -66,7 +69,7 @@ export const ReviewQrWallpaper = ({ source }: { source: string | null }) => {
   const [logoError, setLogoError] = useState("");
   const [showHelp, setShowHelp] = useState(false);
 
-  const [form, setForm] = useState({ firstName: "", email: "", hp: "" });
+  const [form, setForm] = useState({ firstName: "", email: "", phone: "", hp: "" });
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<"idle" | "submitting" | "done">("idle");
   const [formError, setFormError] = useState("");
@@ -143,9 +146,8 @@ export const ReviewQrWallpaper = ({ source }: { source: string | null }) => {
       setFormError(!business.trim() ? "Add your business name first." : "Add a valid Google review link first.");
       return;
     }
-    // Opt-in is optional. Only when ticked do we need (and send) name + email.
-    if (consent && (!form.firstName.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))) {
-      setFormError("To get the emails, add your first name and email. Or untick the box to just download.");
+    if (!form.firstName.trim() || !EMAIL_RE.test(form.email.trim())) {
+      setFormError("Add your first name and email to get your wallpaper.");
       return;
     }
     const canvas = canvasRef.current;
@@ -166,7 +168,21 @@ export const ReviewQrWallpaper = ({ source }: { source: string | null }) => {
       return;
     }
 
-    if (consent) await subscribe();
+    // Lead (always) and list opt-in (only when ticked) run side by side; each
+    // waits a few seconds at most. A honeypot hit still downloads, saves nothing.
+    if (!form.hp) {
+      await Promise.all([
+        submitGiftLead({
+          gift: "lock-screen",
+          firstName: form.firstName,
+          email: form.email,
+          phone: form.phone,
+          business,
+          details: `Review link: ${reviewUrl}`,
+        }),
+        consent ? subscribe() : Promise.resolve(),
+      ]);
+    }
 
     const url = URL.createObjectURL(png);
     setResult({ url, file: png });
@@ -408,17 +424,18 @@ export const ReviewQrWallpaper = ({ source }: { source: string | null }) => {
             </div>
           ) : (
             <>
-              <p className="font-semibold">
-                Want tips on getting more reviews? <span className="font-normal text-muted-foreground">(optional)</span>
-              </p>
+              <p className="font-semibold">Last step: who's it for?</p>
               <div className="grid sm:grid-cols-2 gap-4">
                 <label className="block">
                   <span className="sr-only">First name</span>
                   <input
                     type="text"
-                    placeholder="First name"
+                    placeholder="First name *"
                     value={form.firstName}
-                    onChange={(e) => setForm((f) => ({ ...f, firstName: e.target.value }))}
+                    onChange={(e) => {
+                      setFormError("");
+                      setForm((f) => ({ ...f, firstName: e.target.value }));
+                    }}
                     className={inputClass}
                     autoComplete="given-name"
                     maxLength={40}
@@ -429,9 +446,12 @@ export const ReviewQrWallpaper = ({ source }: { source: string | null }) => {
                   <span className="sr-only">Email</span>
                   <input
                     type="email"
-                    placeholder="Email"
+                    placeholder="Email *"
                     value={form.email}
-                    onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                    onChange={(e) => {
+                      setFormError("");
+                      setForm((f) => ({ ...f, email: e.target.value }));
+                    }}
                     className={inputClass}
                     autoComplete="email"
                     inputMode="email"
@@ -440,6 +460,20 @@ export const ReviewQrWallpaper = ({ source }: { source: string | null }) => {
                   />
                 </label>
               </div>
+              <label className="block">
+                <span className="sr-only">Cell phone</span>
+                <input
+                  type="tel"
+                  placeholder="Cell (optional)"
+                  value={form.phone}
+                  onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+                  className={inputClass}
+                  autoComplete="tel"
+                  maxLength={30}
+                  name="qr_phone"
+                />
+                <span className="block mt-1.5 text-xs text-muted-foreground">{PHONE_CONSENT_LINE}</span>
+              </label>
 
               {/* Honeypot, same pattern as WorkshopSubscribe. Sent as company_website. */}
               <div aria-hidden="true" className="absolute -left-[9999px] top-auto w-px h-px overflow-hidden">
@@ -480,7 +514,7 @@ export const ReviewQrWallpaper = ({ source }: { source: string | null }) => {
                 {status === "submitting" ? "Getting it ready…" : "Download my wallpaper"}
               </Button>
               <p className="text-xs text-muted-foreground text-center">
-                Free. See our{" "}
+                {giftConsentLine("Your wallpaper downloads right away.")} See our{" "}
                 <TrackedLink to="/privacy" trackingLabel="qr_wallpaper_privacy" className="underline underline-offset-2">
                   privacy policy
                 </TrackedLink>

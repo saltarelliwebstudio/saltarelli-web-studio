@@ -21,8 +21,8 @@ import sspBox from "@/assets/smart-stack-pack-box.webp";
 // Smart Stack Pack call. Score and Kit open their own pages; the Lock Screen
 // gift expands the in-page wallpaper builder (deep link: #review-qr).
 //
-// The wallpaper downloads with no email; the list opt-in is optional (see
-// ReviewQrWallpaper.tsx). TODO(hub): optional "here's your wallpaper" email.
+// Every gift trades for a first name + email (Adam, 11/26) and lands as a lead
+// via src/lib/giftLead.ts. The workshop-list opt-in stays separate and unticked.
 
 const QR_PANEL_ID = "review-qr";
 
@@ -71,7 +71,7 @@ const GIFTS: Gift[] = [
     key: "kit",
     step: "Gift 3 of 3",
     title: "AI Operator Kit",
-    blurb: "The 8 AI tools I run my business on, what each one replaces, and the hours it saves every week.",
+    blurb: "The 8 AI tools I run my business on, what each one replaces, and the hours it saves every week. Free PDF.",
     cta: "Get the kit",
     to: "/ai-operator-kit",
     image: {

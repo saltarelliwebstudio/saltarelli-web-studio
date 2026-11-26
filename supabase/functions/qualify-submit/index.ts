@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { cleanUtm, followUpText, giftAlert, giftFrom, giftReplyEmail, GIFTS, toE164, withStop } from "./gift.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -31,6 +32,12 @@ Deno.serve(async (req) => {
     // The website-chat function passes source:"chat" explicitly; the website form
     // sends nothing and stays "website". Retell is detected by its wrapped shape.
     const source = isPhone ? "phone" : src.source === "chat" ? "chat" : "website";
+    // Free gifts (src/lib/giftLead.ts on the site) send source = the gift key.
+    // Still a "website" lead for everything else; only the alert, the reply
+    // email and the follow-up text change.
+    const gift = isPhone ? null : giftFrom(src.source);
+    const utm = gift ? cleanUtm(src.utm) : {};
+    const smsConsent = gift ? src.sms_consent === true : false;
 
     // --- Validation (name + email required; rest optional) ---
     if (!name || typeof name !== "string" || name.trim().length < 1 || name.length > 100) {
@@ -101,16 +108,54 @@ Deno.serve(async (req) => {
       (clean.website ? `Website: ${clean.website}\n` : "") +
       (clean.message ? `Message: ${clean.message}\n` : "");
 
+    // --- Gift follow-up text (OFF unless GIFT_AUTO_TEXT=on) ---
+    // Quo's registered 10DLC campaign covers support / reminders / service
+    // notifications, not marketing follow-ups, so this stays off until Adam
+    // adds a campaign that covers it. Meanwhile the Telegram alert below carries
+    // a one-tap "Text <name>" button so he sends it from his own phone.
+    const quoKeyGift = Deno.env.get("QUO_BUSINESS_API_KEY");
+    const quoFromGift = Deno.env.get("QUO_BUSINESS_FROM");
+    let autoTexted = false;
+    const giftE164 = gift ? toE164(clean.phone) : null;
+    if (gift && giftE164 && smsConsent && Deno.env.get("GIFT_AUTO_TEXT") === "on" && quoKeyGift && quoFromGift) {
+      try {
+        const res = await fetch("https://api.openphone.com/v1/messages", {
+          method: "POST",
+          headers: { Authorization: quoKeyGift, "Content-Type": "application/json" },
+          body: JSON.stringify({ content: withStop(followUpText(gift, clean.name)), from: quoFromGift, to: [giftE164] }),
+        });
+        autoTexted = res.ok;
+        if (!res.ok) console.warn("Gift auto-text failed:", res.status, await res.text());
+      } catch (e) {
+        console.warn("Gift auto-text failed (non-fatal):", e);
+      }
+    }
+
     // Telegram (fires only if both secrets are set)
     // NOTE: SWS_-prefixed to avoid clobbering the Hub's existing TELEGRAM_* secrets.
-    const tgToken = Deno.env.get("SWS_TELEGRAM_BOT_TOKEN");
-    const tgChat = Deno.env.get("SWS_TELEGRAM_CHAT_ID");
+    // Gift alerts prefer @swsnotifybot (SWS_NOTIFY_*), falling back to the lead bot.
+    const tgToken = (gift && Deno.env.get("SWS_NOTIFY_BOT_TOKEN")) || Deno.env.get("SWS_TELEGRAM_BOT_TOKEN");
+    const tgChat = (gift && Deno.env.get("SWS_NOTIFY_CHAT_ID")) || Deno.env.get("SWS_TELEGRAM_CHAT_ID");
     if (tgToken && tgChat) {
       try {
+        const tgBody = gift
+          ? {
+              chat_id: tgChat,
+              ...giftAlert({
+                gift,
+                name: clean.name,
+                email: clean.email,
+                phone: clean.phone,
+                business: clean.website,
+                utm,
+                autoTexted,
+              }),
+            }
+          : { chat_id: tgChat, text: summary };
         await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ chat_id: tgChat, text: summary }),
+          body: JSON.stringify(tgBody),
         });
       } catch (e) {
         console.warn("Telegram notify failed (non-fatal):", e);
@@ -131,7 +176,7 @@ Deno.serve(async (req) => {
           body: JSON.stringify({
             from: Deno.env.get("RESEND_FROM_EMAIL") ?? "leads@saltarelliwebstudio.ca",
             to: notifyEmail,
-            subject: `${source === "phone" ? "📞 Phone" : source === "chat" ? "💬 Chat" : "🌐 Website"} lead: ${clean.name}${clean.website ? " — " + clean.website : ""}`,
+            subject: `${gift ? `🎁 ${GIFTS[gift].label}` : source === "phone" ? "📞 Phone" : source === "chat" ? "💬 Chat" : "🌐 Website"} lead: ${clean.name}${clean.website ? " — " + clean.website : ""}`,
             text: summary,
           }),
         });
@@ -146,6 +191,8 @@ Deno.serve(async (req) => {
       `Hey ${clean.name}, Adam here from Saltarelli Web Studio. ` +
       `Got your message and I'll personally get back to you shortly. ` +
       `Feel free to reply right here if it's easier.`;
+    // Gifts get the gift (kit PDF link etc.) instead of "got your message".
+    const giftReply = gift ? giftReplyEmail(gift, clean.name) : null;
 
     // Auto-reply EMAIL (reuses the Resend key already used for Adam's notify)
     if (resendKey && clean.email) {
@@ -160,8 +207,8 @@ Deno.serve(async (req) => {
             from: Deno.env.get("RESEND_FROM_EMAIL") ?? "leads@saltarelliwebstudio.ca",
             to: clean.email,
             reply_to: "saltarelliwebstudio@gmail.com",
-            subject: "Got your message - Saltarelli Web Studio",
-            text: autoReplyText,
+            subject: giftReply?.subject ?? "Got your message - Saltarelli Web Studio",
+            text: giftReply?.text ?? autoReplyText,
           }),
         });
       } catch (e) {
@@ -175,7 +222,8 @@ Deno.serve(async (req) => {
     // fail soft here (submitter still got the email above).
     const quoKey = Deno.env.get("QUO_BUSINESS_API_KEY");
     const quoFrom = Deno.env.get("QUO_BUSINESS_FROM");
-    if (quoKey && quoFrom && clean.phone) {
+    // Gifts never get this generic text; their follow-up is the flagged one above.
+    if (!gift && quoKey && quoFrom && clean.phone) {
       const digits = clean.phone.replace(/\D/g, "");
       const e164 =
         clean.phone.trim().startsWith("+") ? clean.phone.trim()

@@ -7,10 +7,9 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
 import { watchPageUrl } from "@/lib/attribution";
-import { trackFormLead } from "@/lib/analytics";
 import { trackEvent } from "@/components/PageTracker";
 import { businessSchema } from "@/lib/schema";
-import { supabase } from "@/integrations/supabase/client";
+import { submitGiftLead, giftConsentLine, PHONE_CONSENT_LINE } from "@/lib/giftLead";
 import glassImage from "@/assets/get-found-score-glass.webp";
 import { QUESTIONS, MAX_SCORE, scoreAnswers, summarizeForLead, type Answers } from "@/lib/getFoundScore";
 
@@ -59,23 +58,16 @@ const GetFoundScore = () => {
     }
     setSubmitting(true);
     setErrorMsg("");
-    try {
-      const { data, error } = await supabase.functions.invoke("qualify-submit", {
-        body: {
-          name: form.name,
-          email: form.email,
-          phone: form.phone,
-          website: form.business,
-          message: summarizeForLead(answers, result, source),
-        },
-      });
-      const payload = data as { error?: string } | null;
-      if (error || payload?.error) throw new Error(payload?.error || error?.message);
-      trackFormLead("get_found_score");
-    } catch (err) {
-      // The score is theirs either way. A failed lead write should never hide it.
-      console.error("Get Found Score submit failed:", err);
-    }
+    // Same gift pipeline as the Kit and the Lock Screen (src/lib/giftLead.ts).
+    // The score is theirs either way: a failed lead write never hides it.
+    await submitGiftLead({
+      gift: "get-found-score",
+      firstName: form.name,
+      email: form.email,
+      phone: form.phone,
+      business: form.business,
+      details: summarizeForLead(answers, result, source),
+    });
     trackEvent("score_complete", { source, score: result.total });
     setSubmitting(false);
     setStep("result");
@@ -177,8 +169,7 @@ const GetFoundScore = () => {
               >
                 <h2 className="font-heading text-2xl font-bold">Your score is ready</h2>
                 <p className="text-muted-foreground leading-relaxed">
-                  Where should it go? Adam at Saltarelli Web Studio may reach out about your results. No
-                  spam, no mailing list.
+                  {giftConsentLine("Your score shows on the next screen.")} No mailing list.
                 </p>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <label className="block">
@@ -195,9 +186,10 @@ const GetFoundScore = () => {
                   </label>
                   <label className="block">
                     <span className="sr-only">Phone</span>
-                    <input type="tel" placeholder="Phone" value={form.phone} onChange={update("phone")} className={inputClass} autoComplete="tel" />
+                    <input type="tel" placeholder="Cell (optional)" value={form.phone} onChange={update("phone")} className={inputClass} autoComplete="tel" />
                   </label>
                 </div>
+                <p className="text-xs text-muted-foreground">{PHONE_CONSENT_LINE}</p>
                 {errorMsg && <p className="text-sm text-red-400">{errorMsg}</p>}
                 <Button type="submit" size="lg" className="w-full" disabled={submitting}>
                   {submitting ? "Scoring…" : "Show my score"}

@@ -29,6 +29,7 @@ const FreeResources = React.lazy(() => import("./pages/FreeResources"));
 const Events = React.lazy(() => import("./pages/Events"));
 const EventDetail = React.lazy(() => import("./pages/EventDetail"));
 const Unsubscribe = React.lazy(() => import("./pages/Unsubscribe"));
+const TextLead = React.lazy(() => import("./pages/TextLead"));
 const NotFound = React.lazy(() => import("./pages/NotFound"));
 const WebDesignPortColborne = React.lazy(() => import("./pages/WebDesignPortColborne"));
 const WebDesignWelland = React.lazy(() => import("./pages/WebDesignWelland"));
@@ -72,6 +73,7 @@ const App = () => (
           <Route path="/events" element={<Events />} />
           <Route path="/events/:slug" element={<EventDetail />} />
           <Route path="/unsubscribe" element={<Unsubscribe />} />
+          <Route path="/text" element={<TextLead />} />
 
           {/* Niagara city landing pages. Also listed in scripts/routes.mjs,
               which drives both prerendering and sitemap.xml. */}

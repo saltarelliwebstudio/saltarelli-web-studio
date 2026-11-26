@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Download, Lock } from "lucide-react";
 import { motion } from "framer-motion";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -12,6 +12,8 @@ import { YouTubeFacade } from "@/components/YouTubeFacade";
 import { TrackedLink } from "@/components/TrackedLink";
 import { BookingSection } from "@/components/WatchPageCta";
 import { watchPageUrl } from "@/lib/attribution";
+import { trackEvent } from "@/components/PageTracker";
+import { EMAIL_RE, PHONE_CONSENT_LINE, giftConsentLine, submitGiftLead } from "@/lib/giftLead";
 import kitBox from "@/assets/ai-operator-kit-box.webp";
 // Official marks: Claude Code, ElevenLabs and NotebookLM from simple-icons
 // (v16.38.1); Wispr Flow, Granola, Manus, Opus Clip and Gamma taken from the
@@ -121,7 +123,103 @@ function ToolLogo({ slug, name }: { slug: string; name: string }) {
   );
 }
 
+/* ── Gate (Adam, 11/26): the kit is the trade for a contact point ── */
+export const KIT_PDF_PATH = "/ai-operator-kit.pdf";
+const UNLOCK_KEY = "sws_kit_unlocked";
+const inputClass =
+  "w-full rounded-xl bg-white/5 border border-white/15 px-4 py-3 text-foreground placeholder:text-muted-foreground focus:border-primary/60 focus:outline-none transition-colors";
+
+function KitGate({ onUnlock }: { onUnlock: () => void }) {
+  const [form, setForm] = useState({ firstName: "", email: "", business: "", phone: "" });
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const update = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.firstName.trim() || !EMAIL_RE.test(form.email.trim())) {
+      setError("Add your first name and an email address.");
+      return;
+    }
+    setError("");
+    setSubmitting(true);
+    // The kit is theirs either way: a failed lead write never blocks it.
+    await submitGiftLead({ gift: "ai-operator-kit", ...form });
+    trackEvent("kit_unlock", { has_phone: Boolean(form.phone.trim()) });
+    setSubmitting(false);
+    onUnlock();
+  };
+
+  return (
+    <form
+      onSubmit={submit}
+      noValidate
+      aria-label="Get the AI Operator Kit"
+      className="mt-8 rounded-2xl border border-primary/30 bg-card/70 backdrop-blur-sm p-5 sm:p-6 text-left space-y-3 max-w-md mx-auto md:mx-0"
+      data-testid="kit-gate"
+    >
+      <p className="font-heading font-bold text-xl">Get the free kit + PDF</p>
+      <div className="grid sm:grid-cols-2 gap-3">
+        <label className="block">
+          <span className="sr-only">First name</span>
+          <input type="text" placeholder="First name *" value={form.firstName} onChange={update("firstName")} className={inputClass} autoComplete="given-name" maxLength={60} name="kit_first_name" />
+        </label>
+        <label className="block">
+          <span className="sr-only">Email</span>
+          <input type="email" inputMode="email" placeholder="Email *" value={form.email} onChange={update("email")} className={inputClass} autoComplete="email" maxLength={254} name="kit_email" />
+        </label>
+        <label className="block">
+          <span className="sr-only">Business name</span>
+          <input type="text" placeholder="Business (optional)" value={form.business} onChange={update("business")} className={inputClass} autoComplete="organization" maxLength={120} name="kit_business" />
+        </label>
+        <label className="block">
+          <span className="sr-only">Cell phone</span>
+          <input type="tel" placeholder="Cell (optional)" value={form.phone} onChange={update("phone")} className={inputClass} autoComplete="tel" maxLength={30} name="kit_phone" />
+        </label>
+      </div>
+      <p className="text-xs text-muted-foreground">{PHONE_CONSENT_LINE}</p>
+      {error && (
+        <p className="text-sm text-red-400" role="alert">
+          {error}
+        </p>
+      )}
+      <Button type="submit" variant="hero" size="lg" className="w-full" disabled={submitting}>
+        {submitting ? "Unlocking…" : "Send me the kit"}
+      </Button>
+      <p className="text-xs text-muted-foreground leading-relaxed">
+        {giftConsentLine("We'll email you the kit, and it opens right here.")} See our{" "}
+        <TrackedLink to="/privacy" trackingLabel="kit_privacy" className="underline underline-offset-2">
+          privacy policy
+        </TrackedLink>
+        .
+      </p>
+    </form>
+  );
+}
+
 const AiOperatorKit = () => {
+  // Read after mount: prerendered HTML is always the gated version.
+  const [unlocked, setUnlocked] = useState(false);
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(UNLOCK_KEY) === "1") setUnlocked(true);
+    } catch {
+      // storage blocked: gate shows, that's fine
+    }
+  }, []);
+  const unlock = () => {
+    setUnlocked(true);
+    try {
+      localStorage.setItem(UNLOCK_KEY, "1");
+    } catch {
+      // ignore
+    }
+    requestAnimationFrame(() =>
+      document.getElementById("walkthrough")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+  };
+
   return (
     <>
       <SEO
@@ -198,17 +296,36 @@ const AiOperatorKit = () => {
               </FadeIn>
 
               <FadeIn delay={0.2}>
-                <Button variant="hero" size="lg" className="mt-8" asChild>
-                  <a href="#walkthrough" className="gap-2 inline-flex items-center">
-                    Watch the walkthrough
-                    <ArrowRight size={16} className="flex-shrink-0" />
-                  </a>
-                </Button>
+                {unlocked ? (
+                  <div className="flex flex-wrap justify-center md:justify-start gap-3 mt-8">
+                    <Button variant="hero" size="lg" asChild>
+                      <a
+                        href={KIT_PDF_PATH}
+                        download="AI-Operator-Kit-Saltarelli-Web-Studio.pdf"
+                        onClick={() => trackEvent("kit_pdf_download")}
+                        className="gap-2 inline-flex items-center"
+                        data-testid="kit-pdf"
+                      >
+                        <Download size={16} className="flex-shrink-0" />
+                        Download the PDF
+                      </a>
+                    </Button>
+                    <Button variant="outline" size="lg" asChild>
+                      <a href="#walkthrough" className="gap-2 inline-flex items-center">
+                        Watch the walkthrough
+                        <ArrowRight size={16} className="flex-shrink-0" />
+                      </a>
+                    </Button>
+                  </div>
+                ) : (
+                  <KitGate onUnlock={unlock} />
+                )}
               </FadeIn>
             </div>
           </div>
         </section>
 
+        {unlocked && (<>
         {/* ──────────── WALKTHROUGH VIDEO ──────────── */}
         <section
           id="walkthrough"
@@ -296,6 +413,32 @@ const AiOperatorKit = () => {
             </div>
           </div>
         </section>
+
+        </>)}
+
+        {!unlocked && (
+          <section className="py-12 md:py-16 px-4 md:px-6 relative z-10" aria-label="What's in the kit">
+            <div className="mx-auto max-w-[780px]">
+              <span className="text-primary font-bold text-sm tracking-widest uppercase mb-3 block">// The Stack</span>
+              <h2 className="font-heading font-bold text-3xl md:text-4xl mb-1">What's In The Kit</h2>
+              <p className="text-muted-foreground text-sm font-light mb-6">
+                8 tools, what each one does, and how I use it. Unlock above to see the walkthrough and get the PDF.
+              </p>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {tools.map((tool) => (
+                  <li key={tool.slug} className="flex items-center gap-3 rounded-xl border border-border/50 bg-card/60 p-4">
+                    <ToolLogo slug={tool.slug} name={tool.name} />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[9px] tracking-widest uppercase text-primary font-bold">{tool.category}</p>
+                      <p className="font-heading font-bold">{tool.name}</p>
+                    </div>
+                    <Lock size={14} className="text-muted-foreground flex-shrink-0" aria-label="Unlock to read" />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
 
         {/* divider */}
         <div className="mx-auto max-w-[780px] px-4">
