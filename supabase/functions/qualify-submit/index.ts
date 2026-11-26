@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isReferralMessage, ledgerLine, logReferralPayload, parseReferralMessage, sameNumber } from "./referral.ts";
 import { cleanUtm, followUpText, giftAlert, giftFrom, giftReplyEmail, GIFTS, toE164, withStop } from "./gift.ts";
 
 const corsHeaders = {
@@ -88,13 +89,37 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    const { error: dbError } = await supabase.from("qualify_leads").insert(clean);
+    const { data: saved, error: dbError } = await supabase.from("qualify_leads").insert(clean).select("id").single();
     if (dbError) {
       console.error("DB insert error:", dbError);
       return new Response(JSON.stringify({ error: "Failed to save. Please try again." }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+
+    // --- Website /refer form: referred person -> Hub CRM + Referrals ledger ---
+    // (best-effort; never blocks the saved lead). log_referral dedupes by phone,
+    // creates the CRM row with cadence PAUSED and never sends anything. The
+    // referred person is NOT the submitter, so none of the auto-replies below
+    // can reach them: those go to clean.email / clean.phone (the referrer).
+    let referralNote = "";
+    const referral = source === "website" ? parseReferralMessage(clean.message, clean.website) : null;
+    if (source === "website" && !referral && isReferralMessage(clean.message)) {
+      referralNote = ledgerLine(null, "could not read the referred name/phone");
+    }
+    if (referral) {
+      try {
+        const { data: logged, error: logErr } = await supabase.rpc(
+          "log_referral",
+          { p: logReferralPayload(referral, { name: clean.name, email: clean.email, phone: clean.phone }, saved?.id ?? null) },
+        );
+        if (logErr) console.error("log_referral failed:", logErr.message);
+        referralNote = ledgerLine(logged ?? null, logErr ? logErr.message : null);
+      } catch (e) {
+        console.error("log_referral threw:", e);
+        referralNote = ledgerLine(null, e instanceof Error ? e.message : "error");
+      }
     }
 
     // --- Notify Adam (best-effort; never blocks the saved lead) ---
@@ -109,7 +134,8 @@ Deno.serve(async (req) => {
       `Email: ${clean.email}\n` +
       (clean.phone ? `Phone: ${clean.phone}\n` : "") +
       (clean.website ? `Website: ${clean.website}\n` : "") +
-      (clean.message ? `Message: ${clean.message}\n` : "");
+      (clean.message ? `Message: ${clean.message}\n` : "") +
+      (referralNote ? `${referralNote}\n` : "");
 
     // --- Gift follow-up text (OFF unless GIFT_AUTO_TEXT=on) ---
     // Quo's registered 10DLC campaign covers support / reminders / service
@@ -241,8 +267,12 @@ Deno.serve(async (req) => {
     // fail soft here (submitter still got the email above).
     const quoKey = Deno.env.get("QUO_BUSINESS_API_KEY");
     const quoFrom = Deno.env.get("QUO_BUSINESS_FROM");
+    // A referrer who typed the owner's number as their own would make this text
+    // land on the REFERRED person. Never: skip the SMS when the numbers match.
+    const smsHitsReferred = !!referral && sameNumber(clean.phone, referral.referredPhone);
+    if (smsHitsReferred) console.warn("qualify-submit: referrer phone = referred phone, auto-reply SMS skipped");
     // Gifts never get this generic text; their follow-up is the flagged one above.
-    if (!gift && quoKey && quoFrom && clean.phone) {
+    if (!gift && quoKey && quoFrom && clean.phone && !smsHitsReferred) {
       const digits = clean.phone.replace(/\D/g, "");
       const e164 =
         clean.phone.trim().startsWith("+") ? clean.phone.trim()
