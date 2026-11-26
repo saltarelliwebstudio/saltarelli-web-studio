@@ -8,6 +8,7 @@ import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
 import { businessSchema } from "@/lib/schema";
 import { supabase } from "@/integrations/supabase/client";
+import { readUtm } from "@/lib/signup";
 
 // The digital-consent page US carriers check during 10DLC campaign review
 // (Quo Trust Center, step 5). All eight required elements are on this page,
@@ -48,6 +49,7 @@ const SmsOptIn = () => {
           phone: form.phone,
           website: form.business,
           message: "SMS OPT-IN: agreed to receive text updates from Saltarelli Web Studio (consent form at /sms).",
+          utm: readUtm(),
         },
       });
       const payload = data as { error?: string } | null;

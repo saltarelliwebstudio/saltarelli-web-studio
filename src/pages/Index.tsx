@@ -23,6 +23,7 @@ import {
 import logo from "@/assets/sws-logo.png";
 import { supabase } from "@/integrations/supabase/client";
 import { trackFormLead } from "@/lib/analytics";
+import { readUtm } from "@/lib/signup";
 import { businessSchema, personSchema, SERVICE_TYPES, faqSchema, CITY_PAGES, GOOGLE_ADS_PAGE, TELEPHONE_HREF, TELEPHONE_DISPLAY } from "@/lib/schema";
 import { VslSlot } from "@/components/VslSlot";
 import { EventCard } from "@/components/EventCard";
@@ -521,7 +522,8 @@ function ApplyForm() {
     setErrorMsg("");
     try {
       const { data, error } = await supabase.functions.invoke("qualify-submit", {
-        body: form,
+        // utm = where they first came from, for Adam's "Found us" line (11/26).
+        body: { ...form, utm: readUtm() },
       });
       const payload = data as { error?: string } | null;
       if (error || payload?.error) {

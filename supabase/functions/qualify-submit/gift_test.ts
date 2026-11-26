@@ -60,3 +60,12 @@ Deno.test("bounce link round-trips text", () => {
   const u = new URL(textBounceLink("+12895550100", "Hey & hi?"));
   assertEquals(u.searchParams.get("body"), "Hey & hi?");
 });
+
+Deno.test("gift alert shows the plain found-us line", () => {
+  const out = giftAlert({
+    gift: "ai-operator-kit", name: "Sam Lee", email: "s@x.co", phone: null, business: null,
+    utm: { utm_source: "instagram" }, foundUs: "📍 Found us: Instagram", autoTexted: false,
+  });
+  assertStringIncludes(out.text, "📍 Found us: Instagram");
+  assertEquals(out.text.includes("utm_"), false);
+});

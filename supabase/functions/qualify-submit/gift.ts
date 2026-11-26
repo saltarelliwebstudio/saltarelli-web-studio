@@ -75,6 +75,8 @@ export type GiftAlertInput = {
   phone: string | null;
   business: string | null;
   utm: Record<string, string>;
+  /** Plain "📍 Found us: Instagram" line (found_us.ts). */
+  foundUs?: string;
   autoTexted: boolean;
 };
 
@@ -89,6 +91,7 @@ export function giftAlert(i: GiftAlertInput): { text: string; parse_mode: "HTML"
     `📧 ${esc(i.email)}`,
     i.phone ? `📱 ${esc(i.phone)}` : null,
     i.business ? `🏢 ${esc(i.business)}` : null,
+    i.foundUs ? esc(i.foundUs) : null,
     "",
     e164
       ? i.autoTexted

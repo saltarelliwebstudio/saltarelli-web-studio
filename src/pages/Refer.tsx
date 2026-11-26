@@ -8,6 +8,7 @@ import { SEO } from "@/components/SEO";
 import { businessSchema } from "@/lib/schema";
 import { trackFormLead } from "@/lib/analytics";
 import { supabase } from "@/integrations/supabase/client";
+import { readUtm } from "@/lib/signup";
 
 // Referral page (Adam 2026-11-03; reward changed 2026-11-25 to $250 cash for
 // everyone, 1 free month per signed referral for monthly clients). Submissions go through the same qualify-submit
@@ -70,6 +71,7 @@ const Refer = () => {
           phone: form.phone,
           website: form.ownerBusiness,
           message,
+          utm: readUtm(),
         },
       });
       const payload = data as { error?: string } | null;

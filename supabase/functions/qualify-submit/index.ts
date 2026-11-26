@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { isReferralMessage, ledgerLine, logReferralPayload, parseReferralMessage, sameNumber } from "./referral.ts";
 import { cleanUtm, followUpText, giftAlert, giftFrom, giftReplyEmail, GIFTS, toE164, withStop } from "./gift.ts";
+import { foundUsLine, sourceSlug } from "./found_us.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -39,7 +40,9 @@ Deno.serve(async (req) => {
     // Still a "website" lead for everything else; only the alert, the reply
     // email and the follow-up text change.
     const gift = isPhone ? null : giftFrom(src.source);
-    const utm = gift ? cleanUtm(src.utm) : {};
+    // Every site form may send utm (first-touch source); the phone agent never does.
+    const utm = isPhone ? {} : cleanUtm(src.utm);
+    const foundUs = foundUsLine(utm, source);
     const smsConsent = gift ? src.sms_consent === true : false;
 
     // --- Validation (name + email required; rest optional) ---
@@ -89,7 +92,10 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    const { data: saved, error: dbError } = await supabase.from("qualify_leads").insert(clean).select("id").single();
+    // source = first-touch slug (instagram, google, direct...), utm = the cleaned block (Adam 11/26).
+    const { data: saved, error: dbError } = await supabase.from("qualify_leads")
+      .insert({ ...clean, source: sourceSlug(utm), utm: Object.keys(utm).length ? utm : null })
+      .select("id").single();
     if (dbError) {
       console.error("DB insert error:", dbError);
       return new Response(JSON.stringify({ error: "Failed to save. Please try again." }), {
@@ -131,6 +137,7 @@ Deno.serve(async (req) => {
     const summary =
       `${header}\n` +
       `Name: ${clean.name}\n` +
+      `${foundUs}\n` +
       `Email: ${clean.email}\n` +
       (clean.phone ? `Phone: ${clean.phone}\n` : "") +
       (clean.website ? `Website: ${clean.website}\n` : "") +
@@ -183,6 +190,7 @@ Deno.serve(async (req) => {
                 phone: clean.phone,
                 business: clean.website,
                 utm,
+                foundUs,
                 autoTexted,
               }),
             }
