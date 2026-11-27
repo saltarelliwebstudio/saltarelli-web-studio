@@ -34,9 +34,38 @@ let entry: string | null = null;
 // QR's ?src=, or the referrer. Read on boot, before client-side navigation
 // drops the landing page's query string. Sent with every page view so the Hub
 // dashboard can show where traffic comes from.
+const SESSION_KEY = "sws_visit_src";
+
 const readEntrySource = (): string => {
   const params = new URLSearchParams(window.location.search);
-  return params.get("utm_source") || params.get("src") || sourceFromReferrer(document.referrer);
+  const tagged = (params.get("utm_source") || params.get("src") || "").trim().slice(0, 100);
+  // A tagged link (bio ?src=ig, QR ?src=...) wins for the whole tab session, so a
+  // form two pages later (/events -> /events/<slug>) still says where they came from.
+  if (tagged) {
+    try {
+      sessionStorage.setItem(SESSION_KEY, tagged);
+    } catch {
+      // storage blocked
+    }
+    return tagged;
+  }
+  try {
+    const saved = sessionStorage.getItem(SESSION_KEY);
+    if (saved) return saved;
+  } catch {
+    // storage blocked
+  }
+  return sourceFromReferrer(document.referrer);
+};
+
+/** This tab session's tagged source (?src= / utm_source on any page it landed on), or null. */
+export const getSessionTag = (): string | null => {
+  if (typeof window === "undefined") return null;
+  try {
+    return sessionStorage.getItem(SESSION_KEY);
+  } catch {
+    return null;
+  }
 };
 
 /** Source of the current visit's landing page (google, instagram, direct, an event QR tag...). */
