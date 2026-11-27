@@ -2,6 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { isReferralMessage, ledgerLine, logReferralPayload, parseReferralMessage, sameNumber } from "./referral.ts";
 import { cleanUtm, followUpText, giftAlert, giftFrom, giftReplyEmail, GIFTS, toE164, withStop } from "./gift.ts";
 import { foundUsLine, sourceSlug } from "./found_us.ts";
+import { isSmsOptIn, leadAlert, type LeadKind } from "./lead_alert.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -169,13 +170,20 @@ Deno.serve(async (req) => {
 
     // Telegram (fires only if both secrets are set)
     // NOTE: SWS_-prefixed to avoid clobbering the Hub's existing TELEGRAM_* secrets.
-    // Gift alerts prefer @swsnotifybot (SWS_NOTIFY_*), falling back to the lead bot.
+    // Every alert (gifts, homepage, /refer, /sms, chat, phone) goes to @swsnotifybot
+    // (SWS_NOTIFY_*), one bot for Adam (11/26). The old lead bot is only the fallback.
     // Only switch bots when BOTH notify values are set (never a bot + a chat it isn't in).
     const notifyToken = Deno.env.get("SWS_NOTIFY_BOT_TOKEN");
     const notifyChat = Deno.env.get("SWS_NOTIFY_CHAT_ID");
     const leadToken = Deno.env.get("SWS_TELEGRAM_BOT_TOKEN");
     const leadChat = Deno.env.get("SWS_TELEGRAM_CHAT_ID");
-    const useNotify = Boolean(gift && notifyToken && notifyChat);
+    const useNotify = Boolean(notifyToken && notifyChat);
+    const kind: LeadKind =
+      source === "phone" ? "phone"
+      : source === "chat" ? "chat"
+      : referral || isReferralMessage(clean.message) ? "referral"
+      : isSmsOptIn(clean.message) ? "sms"
+      : "website";
     const tgToken = useNotify ? notifyToken : leadToken;
     const tgChat = useNotify ? notifyChat : leadChat;
     if (tgToken && tgChat) {
@@ -194,16 +202,30 @@ Deno.serve(async (req) => {
                 autoTexted,
               }),
             }
-          : { chat_id: tgChat, text: summary };
+          : {
+              chat_id: tgChat,
+              ...leadAlert({
+                kind,
+                name: clean.name,
+                email: clean.email,
+                phone: clean.phone,
+                business: clean.website,
+                message: clean.message,
+                foundUs,
+                referral,
+                referralNote,
+              }),
+            };
         const res = await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(tgBody),
         });
-        // A rich gift alert that bounces (403, HTML parse error) falls back to
-        // the plain summary on the lead bot, so a gift lead is never silent.
-        if (!res.ok && gift && leadToken && leadChat) {
-          console.warn("Gift alert failed, falling back:", res.status, await res.text());
+        // An alert that bounces (403, HTML parse error) falls back to the plain
+        // summary on the lead bot, so a lead is never silent.
+        if (res.ok) console.log("lead alert sent:", useNotify ? "swsnotifybot" : "lead bot", kind);
+        if (!res.ok && useNotify && leadToken && leadChat) {
+          console.warn("Lead alert failed, falling back:", res.status, await res.text());
           await fetch(`https://api.telegram.org/bot${leadToken}/sendMessage`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
