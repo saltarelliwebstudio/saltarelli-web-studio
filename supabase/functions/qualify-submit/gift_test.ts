@@ -69,3 +69,10 @@ Deno.test("gift alert shows the plain found-us line", () => {
   assertStringIncludes(out.text, "📍 Found us: Instagram");
   assertEquals(out.text.includes("utm_"), false);
 });
+
+Deno.test("lock-screen gift email: one line confirms the workshop list only when they ticked it", () => {
+  const ticked = giftReplyEmail("lock-screen", "Sam", { onWorkshopList: true });
+  assert(ticked.text.includes("You're also on the list"));
+  const not = giftReplyEmail("lock-screen", "Sam");
+  assert(!not.text.includes("on the list"));
+});

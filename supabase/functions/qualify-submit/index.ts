@@ -271,7 +271,7 @@ Deno.serve(async (req) => {
       `Got your message and I'll personally get back to you shortly. ` +
       `Feel free to reply right here if it's easier.`;
     // Gifts get the gift (kit PDF link etc.) instead of "got your message".
-    const giftReply = gift ? giftReplyEmail(gift, clean.name) : null;
+    const giftReply = gift ? giftReplyEmail(gift, clean.name, { onWorkshopList: src.list_opt_in === true }) : null;
 
     // Auto-reply EMAIL (reuses the Resend key already used for Adam's notify)
     if (resendKey && clean.email) {

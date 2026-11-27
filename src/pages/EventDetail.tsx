@@ -88,7 +88,7 @@ const SignupForm = ({ ev, mode, setMode }: { ev: SwsEvent; mode: SignupMode; set
         <h3 className="font-heading text-2xl font-bold mb-2">You're in. Check your inbox.</h3>
         <p className="text-muted-foreground">
           {mode === "livestream"
-            ? "Your confirmation is on its way. The livestream link arrives by email the morning of."
+            ? "Check your email, your livestream link is on its way. (Check Promotions if you don't see it.)"
             : "Your confirmation and the AI Operator Kit are on their way."}
         </p>
         {mode === "in_person" && (
@@ -128,7 +128,7 @@ const SignupForm = ({ ev, mode, setMode }: { ev: SwsEvent; mode: SignupMode; set
         </h3>
         <p className="text-sm text-muted-foreground mt-1">
           {mode === "livestream"
-            ? "Free. We'll email you the link the morning of."
+            ? "Free. We'll email you the link right away."
             : "Free. Your seat itself is booked on Eventbrite."}
         </p>
       </div>
@@ -423,7 +423,7 @@ const EventDetail = () => {
                   <Panel className="text-base text-foreground/85 leading-relaxed">
                     <p className="mb-2">
                       Watch it live from anywhere, free. Put your name and email in the form below and we'll email you
-                      the link the morning of.
+                      the link right away.
                     </p>
                     {!past && (
                       <button

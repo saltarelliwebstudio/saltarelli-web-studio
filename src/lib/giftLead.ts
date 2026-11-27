@@ -41,6 +41,9 @@ export type GiftLeadInput = {
   business?: string;
   /** Extra lines for the lead message (e.g. the score summary). */
   details?: string;
+  /** Lock Screen: they also ticked the workshop-list box. The gift email then
+   *  says so in one line and the list sends no second email (Adam 11/26). */
+  listOptIn?: boolean;
 };
 
 export function buildGiftMessage(input: GiftLeadInput, utm: Record<string, string>): string {
@@ -78,6 +81,7 @@ export async function submitGiftLead(input: GiftLeadInput): Promise<boolean> {
         source: input.gift,
         utm,
         sms_consent: Boolean(phone),
+        list_opt_in: input.listOptIn === true,
       },
     })
     .then(({ data, error }) => {

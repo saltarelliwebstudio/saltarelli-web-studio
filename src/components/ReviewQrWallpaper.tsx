@@ -179,6 +179,7 @@ export const ReviewQrWallpaper = ({ source }: { source: string | null }) => {
           phone: form.phone,
           business,
           details: `Review link: ${reviewUrl}`,
+          listOptIn: consent,
         }),
         consent ? subscribe() : Promise.resolve(),
       ]);

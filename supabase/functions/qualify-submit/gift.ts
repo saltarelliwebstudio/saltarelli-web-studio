@@ -108,7 +108,11 @@ export function giftAlert(i: GiftAlertInput): { text: string; parse_mode: "HTML"
 }
 
 /** The auto-reply email to the person who asked for the gift. */
-export function giftReplyEmail(gift: GiftKey, name: string): { subject: string; text: string } {
+export function giftReplyEmail(
+  gift: GiftKey,
+  name: string,
+  opts: { onWorkshopList?: boolean } = {},
+): { subject: string; text: string } {
   const first = firstNameOf(name);
   const sign = `\n\nAdam Saltarelli\nSaltarelli Web Studio\n\nYou're getting this one email because you asked for ${GIFTS[gift].short} at saltarelliwebstudio.ca. Not for you? Reply "unsubscribe" and you won't hear from me again.`;
   switch (gift) {
@@ -120,7 +124,9 @@ export function giftReplyEmail(gift: GiftKey, name: string): { subject: string; 
     case "lock-screen":
       return {
         subject: "Your Five-Star Lock Screen",
-        text: `Hey ${first},\n\nYour review QR wallpaper downloaded on the page. Lost it or got a new phone? Make it again any time:\nhttps://saltarelliwebstudio.ca/free-resources#review-qr\n\nWant more reviews coming in without asking? Watch the short video and book a free Google check:\n${WATCH_URL}${sign}`,
+        // Ticked the workshop-list box too: this is their ONE email, the list
+        // sends no second confirmation (Hub event-signup skips source qr-wallpaper).
+        text: `Hey ${first},\n\nYour review QR wallpaper downloaded on the page. Lost it or got a new phone? Make it again any time:\nhttps://saltarelliwebstudio.ca/free-resources#review-qr\n\n${opts.onWorkshopList ? "You're also on the list, so I'll email you when the next free workshop is announced.\n\n" : ""}Want more reviews coming in without asking? Watch the short video and book a free Google check:\n${WATCH_URL}${sign}`,
       };
     case "get-found-score":
       return {
