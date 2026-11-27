@@ -62,7 +62,7 @@ export function leadAlert(i: LeadAlertInput): { text: string; parse_mode: "HTML"
     r?.notes ? `📝 ${esc(r.notes)}` : null,
     r ? "" : null,
     `👤 ${esc(i.name)}${r ? " (referred them)" : ""}`,
-    `📧 ${esc(i.email)}`,
+    i.email ? `📧 ${esc(i.email)}` : null,
     i.phone ? `📱 ${esc(i.phone)}` : null,
     i.business && !r ? `🏢 ${esc(i.business)}` : null,
     showMessage ? `💬 ${esc(showMessage.slice(0, 600))}` : null,

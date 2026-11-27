@@ -52,3 +52,8 @@ Deno.test("referral shows the referred owner, escapes HTML", () => {
   // The button texts the REFERRER (the submitter), never the referred person.
   assertStringIncludes(btn.url, "to=%2B12895550101");
 });
+
+Deno.test("sms sign-up with no email: no blank email line", () => {
+  const a = leadAlert({ ...base, kind: "sms", email: "", message: "SMS OPT-IN: x" });
+  assert(!a.text.includes("📧"));
+});

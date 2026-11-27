@@ -54,7 +54,11 @@ Deno.serve(async (req) => {
       });
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email || typeof email !== "string" || !emailRegex.test(email) || email.length > 255) {
+    // The /sms form marks email optional (consent is by phone): a blank email there
+    // is fine when the cell is real. Stored as "" (column is NOT NULL); no reply email.
+    const smsNoEmail = !isPhone && isSmsOptIn(src.message) && (email === undefined || email === null || email === "") &&
+      typeof phone === "string" && phone.replace(/\D/g, "").length >= 10;
+    if (!smsNoEmail && (!email || typeof email !== "string" || !emailRegex.test(email) || email.length > 255)) {
       return new Response(JSON.stringify({ error: "Please enter a valid email." }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -81,7 +85,7 @@ Deno.serve(async (req) => {
 
     const clean = {
       name: name.trim(),
-      email: email.trim().toLowerCase(),
+      email: smsNoEmail ? "" : email.trim().toLowerCase(),
       phone: phone ? phone.trim() : null,
       website: website ? website.trim() : null,
       message: message ? message.trim() : null,
