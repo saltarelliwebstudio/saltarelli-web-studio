@@ -10,6 +10,9 @@ import { WorkshopSubscribe } from "@/components/WorkshopSubscribe";
 import { SITE_URL, businessSchema } from "@/lib/schema";
 import { eventSchema, getPastEvents, getUpcomingEvents, replayUrl } from "@/lib/events";
 import { getEventNow } from "@/lib/liveSession";
+import { useEffect, useState } from "react";
+import { HubEventCards } from "@/components/HubEventCards";
+import { fetchHubEvents, type HubEvent } from "@/lib/hubEvents";
 
 // Upcoming/past is decided at render time. The prerendered snapshot is refreshed
 // on every deploy, and React re-renders on load, so a stale snapshot corrects
@@ -22,6 +25,16 @@ const Events = () => {
   const past = getPastEvents(now);
   const latestPast = past[0];
   const latestHasRecording = Boolean(latestPast?.recordingUrl);
+  // Events Adam adds in the Hub admin (NNG, speaking, community nights), live from the Hub.
+  const [hubEvents, setHubEvents] = useState<HubEvent[]>([]);
+  useEffect(() => {
+    let alive = true;
+    fetchHubEvents().then((list) => alive && setHubEvents(list));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const anyUpcoming = upcoming.length > 0 || hubEvents.length > 0;
 
   return (
     <>
@@ -51,11 +64,12 @@ const Events = () => {
               Practical, no-jargon sessions with Adam. Come in person or watch the livestream from anywhere.
             </p>
 
-            {upcoming.length > 0 ? (
+            {anyUpcoming ? (
               <div className="space-y-6">
                 {upcoming.map((ev) => (
                   <EventCardBody key={ev.slug} ev={ev} trackingLabel={`events_list_${ev.slug}`} />
                 ))}
+                {hubEvents.length > 0 && <HubEventCards events={hubEvents} />}
               </div>
             ) : (
               <div className="glass-strong rounded-2xl border border-white/10 p-8 text-center">
@@ -70,7 +84,7 @@ const Events = () => {
               <WorkshopSubscribe />
             </section>
 
-            {upcoming.length === 0 && (
+            {!anyUpcoming && (
               <div className="mt-6 grid gap-4 md:grid-cols-2">
                 <TrackedExternalLink
                   href={replayUrl(latestPast)}
