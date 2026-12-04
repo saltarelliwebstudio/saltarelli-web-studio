@@ -27,6 +27,7 @@ import {
 } from "@/lib/events";
 import { errorMessage, readUtm } from "@/lib/signup";
 import NotFound from "./NotFound";
+import OnlineEventPage from "./OnlineEventPage";
 
 const BRAND_GRADIENT = "linear-gradient(90deg, #FF8519, #AE3AEC)";
 /** Accordion row: big tap target, no underline-on-hover. */
@@ -265,6 +266,8 @@ const EventDetail = () => {
   const past = useMemo(() => (ev ? isPast(ev) : false), [ev]);
 
   if (!ev) return <NotFound />;
+  // Online-only events (Google Meet): the simple 3-field page, no venue / Eventbrite.
+  if (ev.online) return <OnlineEventPage ev={ev} />;
 
   const goToForm = (m: SignupMode) => {
     setMode(m);

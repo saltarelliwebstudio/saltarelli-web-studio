@@ -111,7 +111,7 @@ export const AnnouncementBanner = () => {
   const cp = getCountdownParts(new Date(ev.start).getTime() - now.getTime());
   // "Fri, Dec 4" -> "Fri Dec 4"; city = the part of the address before ", ON".
   const when = formatEventDay(ev, "short").replace(",", "");
-  const city = ev.address.split(",").slice(-2, -1)[0]?.trim() ?? "";
+  const city = ev.online ? "Google Meet" : ev.address.split(",").slice(-2, -1)[0]?.trim() ?? "";
 
   return (
     <div
@@ -131,8 +131,8 @@ export const AnnouncementBanner = () => {
       <div className="container mx-auto px-4 md:px-6 flex items-center gap-1 md:gap-3">
         <div className="flex-1 min-w-0 py-1.5 md:py-1 flex flex-col md:flex-row md:items-center md:justify-center gap-1 md:gap-4">
           <p className="text-xs min-[375px]:text-[13px] sm:text-sm font-heading font-semibold leading-tight truncate">
-            <span className="hidden sm:inline mr-1.5" aria-hidden="true">📍</span>
-            {ev.free ? "Free live workshop" : "Live workshop"} · {when}
+            <span className="hidden sm:inline mr-1.5" aria-hidden="true">{ev.online ? "💻" : "📍"}</span>
+            {ev.online ? "Free online webinar" : ev.free ? "Free live workshop" : "Live workshop"} · {when}
             {city ? ` · ${city}` : ""}
           </p>
 

@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Saltarelli Web Studio//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:get-found-google-dec-2026@saltarelliwebstudio.ca
+DTSTAMP:20261212T000000Z
+DTSTART:20261212T160000Z
+DTEND:20261212T164500Z
+SUMMARY:Get Found on Google Before 2027: 3 fixes local businesses can make 
+ this week
+DESCRIPTION:Join on Google Meet (opens in your browser\, nothing to downloa
+ d): https://meet.google.com/zok-fqth-bvu\n\nStay till the end and you get 
+ a free Google Profile checklist\, plus a live draw for a free 30-min Googl
+ e check.\n\nHosted by Adam Saltarelli\, Saltarelli Web Studio.\n\nEvent pa
+ ge: https://saltarelliwebstudio.ca/events/get-found-google-dec-2026
+LOCATION:https://meet.google.com/zok-fqth-bvu
+URL:https://saltarelliwebstudio.ca/events/get-found-google-dec-2026
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Starts in 15 minutes: Get Found on Google Before 2027: 3 fixes 
+ local businesses can make this week
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

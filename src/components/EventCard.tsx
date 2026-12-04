@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, CalendarDays, MapPin, PlayCircle, Radio } from "lucide-react";
+import { ArrowRight, CalendarDays, MapPin, PlayCircle, Radio, Video } from "lucide-react";
 import { TrackedLink } from "@/components/TrackedLink";
 import { TrackedExternalLink } from "@/components/TrackedExternalLink";
 import { getEventNow, isPrerendering } from "@/lib/liveSession";
@@ -40,7 +40,7 @@ export const EventCardBody = ({
       <div className="rounded-2xl bg-card p-6 md:p-10 text-left flex flex-col md:flex-row md:items-center gap-6 md:gap-10">
         <div className="flex-1 min-w-0">
           <span className="text-primary font-bold text-xs md:text-sm tracking-widest uppercase mb-2 block">
-            {past ? "Past session" : ev.free ? "Free live workshop" : "Live workshop"}
+            {past ? "Past session" : ev.online ? "Free online webinar" : ev.free ? "Free live workshop" : "Live workshop"}
           </span>
           <p className="text-sm text-muted-foreground mb-1">{ev.series}</p>
           <Heading className="text-2xl md:text-3xl font-heading font-bold mb-4 text-balance">{ev.title}</Heading>
@@ -51,13 +51,20 @@ export const EventCardBody = ({
                 {formatEventDay(ev)} · {formatEventTime(ev)}
               </span>
             </li>
-            <li className="flex items-start gap-2">
-              <MapPin size={18} className="text-primary mt-0.5 shrink-0" />
-              <span>
-                {ev.venue}, {ev.address}
-              </span>
-            </li>
-            {ev.livestream && (
+            {ev.online ? (
+              <li className="flex items-start gap-2">
+                <Video size={18} className="text-primary mt-0.5 shrink-0" />
+                <span>Online on Google Meet, opens in your browser</span>
+              </li>
+            ) : (
+              <li className="flex items-start gap-2">
+                <MapPin size={18} className="text-primary mt-0.5 shrink-0" />
+                <span>
+                  {ev.venue}, {ev.address}
+                </span>
+              </li>
+            )}
+            {ev.livestream && !ev.online && (
               <li className="flex items-start gap-2">
                 <Radio size={18} className="text-primary mt-0.5 shrink-0" />
                 <span>In person or watch the livestream</span>
