@@ -37,6 +37,12 @@ export interface SwsEvent {
   /** Recording of the session once it's done (YouTube etc). Powers the
    *  "Watch the last one" card on /events when nothing is upcoming. */
   recordingUrl?: string;
+  /** Livestream watch link (YouTube Live). With liveUntil, powers the
+   *  "LIVE TODAY" banner and the "Watch live" button on the event card. */
+  liveUrl?: string;
+  /** ISO with offset. Banner + button show from 00:00 ET on the event day
+   *  until this moment, then hide themselves (client-side check). */
+  liveUntil?: string;
   free: boolean;
 }
 
@@ -90,6 +96,9 @@ export const EVENTS: SwsEvent[] = [
     ],
     // TODO(Adam): swap in the real parking + entrance details from the Hub.
     parking: "Parking and entrance details are in your Eventbrite confirmation email.",
+    // Livestream failed on the day (no feed reached YouTube), so the live banner,
+    // "Watch live" button and replay link are removed. Set recordingUrl to the
+    // uploaded workshop video once it is public.
     free: true,
   },
 ];
@@ -127,6 +136,33 @@ export function getPastEvents(now: Date = new Date()): SwsEvent[] {
 /** The next event that hasn't STARTED yet (banner + homepage card). */
 export function getNextEvent(now: Date = new Date()): SwsEvent | undefined {
   return EVENTS.filter((e) => startMs(e) > now.getTime()).sort((a, b) => startMs(a) - startMs(b))[0];
+}
+
+/** Start of the event's day in Toronto (midnight ET), in ms. */
+function eventDayStartMs(ev: SwsEvent): number {
+  // ev.start carries its own offset ("2026-12-04T11:30:00-05:00"), so the date
+  // part and offset are the Toronto wall-clock day.
+  const m = ev.start.match(/^(\d{4}-\d{2}-\d{2})T.*([+-]\d{2}:\d{2})$/);
+  return m ? new Date(`${m[1]}T00:00:00${m[2]}`).getTime() : startMs(ev);
+}
+
+/** True from 00:00 ET on the event day until liveUntil (needs liveUrl). */
+export function isLiveWindow(ev: SwsEvent, now: Date = new Date()): boolean {
+  if (!ev.liveUrl || !ev.liveUntil) return false;
+  const t = now.getTime();
+  return t >= eventDayStartMs(ev) && t <= new Date(ev.liveUntil).getTime();
+}
+
+/** The event whose live window is open right now, if any (banner). */
+export function getLiveWindowEvent(now: Date = new Date()): SwsEvent | undefined {
+  return EVENTS.find((e) => isLiveWindow(e, now));
+}
+
+/** "11:30 AM" in Toronto time. */
+export function formatEventStartTime(ev: SwsEvent): string {
+  return new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit", hour12: true }).format(
+    new Date(ev.start),
+  );
 }
 
 /** Most recently ended event, if any. */

@@ -64,6 +64,20 @@ const Events = () => {
               Practical, no-jargon sessions with Adam. Come in person or watch the livestream from anywhere.
             </p>
 
+            <figure className="mb-10 glass-strong rounded-2xl border border-white/10 overflow-hidden">
+              <img
+                src="/events/dec4-workshop.jpg"
+                alt="Adam Saltarelli with business owners at the free AI workshop at the Niagara Falls Innovation Hub"
+                width={1600}
+                height={1200}
+                loading="eager"
+                className="w-full h-auto block"
+              />
+              <figcaption className="px-5 py-3 text-sm text-muted-foreground">
+                Our last workshop: "The AI Tools I Actually Use Every Day", Niagara Falls Innovation Hub, Dec 4, 2026.
+              </figcaption>
+            </figure>
+
             {anyUpcoming ? (
               <div className="space-y-6">
                 {upcoming.map((ev) => (

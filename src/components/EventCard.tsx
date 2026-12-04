@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, CalendarDays, MapPin, Radio } from "lucide-react";
+import { ArrowRight, CalendarDays, MapPin, PlayCircle, Radio } from "lucide-react";
 import { TrackedLink } from "@/components/TrackedLink";
+import { TrackedExternalLink } from "@/components/TrackedExternalLink";
 import { getEventNow, isPrerendering } from "@/lib/liveSession";
-import { eventPath, formatEventDay, formatEventTime, getNextEvent, type SwsEvent } from "@/lib/events";
+import { eventPath, formatEventDay, formatEventTime, getNextEvent, isLiveWindow, type SwsEvent } from "@/lib/events";
 
 const BRAND_GRADIENT = "linear-gradient(90deg, #FF8519, #AE3AEC)";
 
@@ -26,6 +27,11 @@ export const EventCardBody = ({
   headingLevel?: "h2" | "h3";
 }) => {
   const Heading = headingLevel;
+  // Event day only (liveUrl + liveUntil in src/lib/events.ts): a "Watch live"
+  // button to the YouTube stream. Gone after liveUntil.
+  const now = getEventNow();
+  const showLive = isLiveWindow(ev, now);
+  const liveEnded = now.getTime() >= new Date(ev.end).getTime();
   return (
     <div
       className={`relative rounded-2xl p-px ${past ? "opacity-70" : ""}`}
@@ -59,6 +65,20 @@ export const EventCardBody = ({
             )}
           </ul>
         </div>
+        {(showLive || !past) && (
+          <div className="shrink-0 self-stretch md:self-center flex flex-col gap-3">
+        {showLive && (
+          <TrackedExternalLink
+            href={ev.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            trackingLabel={`${trackingLabel}_watch_live`}
+            className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-full font-heading font-bold text-white bg-red-600 hover:bg-red-500 shadow-[0_0_24px_rgba(239,68,68,0.35)] transition"
+          >
+            <PlayCircle size={18} />
+            {liveEnded ? "Watch the replay" : "Watch live"}
+          </TrackedExternalLink>
+        )}
         {!past && (
           <TrackedLink
             to={to ?? eventPath(ev)}
@@ -69,6 +89,8 @@ export const EventCardBody = ({
             Save my spot
             <ArrowRight size={18} />
           </TrackedLink>
+        )}
+          </div>
         )}
       </div>
     </div>
