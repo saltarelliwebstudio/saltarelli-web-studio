@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getCountdownParts, getEventNow, isPrerendering } from "@/lib/liveSession";
-import { formatEventDay, getNextEvent } from "@/lib/events";
+import { formatEventDay, formatEventStartTime, getLiveWindowEvent, getNextEvent } from "@/lib/events";
 import { TrackedLink } from "@/components/TrackedLink";
+import { TrackedExternalLink } from "@/components/TrackedExternalLink";
 
 const BRAND_GRADIENT = "linear-gradient(90deg, #FF8519, #AE3AEC)";
 
@@ -36,7 +37,10 @@ export const AnnouncementBanner = () => {
 
   // The next event that hasn't started (src/lib/events.ts). Gone at start time.
   const ev = now ? getNextEvent(now) : undefined;
-  const visible = mounted && now !== null && ev !== undefined;
+  // Event-day "watch live" mode wins over the countdown (src/lib/events.ts
+  // liveUrl + liveUntil). Hides itself at liveUntil.
+  const liveEv = now ? getLiveWindowEvent(now) : undefined;
+  const visible = mounted && now !== null && (ev !== undefined || liveEv !== undefined);
 
   // The header and page offset by --banner-height. The bar is one line on
   // desktop and two on mobile, so measure it rather than hard-coding a height.
@@ -57,7 +61,52 @@ export const AnnouncementBanner = () => {
     };
   }, [visible]);
 
-  if (!visible || !now || !ev) return null;
+  if (!visible || !now) return null;
+
+  if (liveEv) {
+    const t = now.getTime();
+    const started = t >= new Date(liveEv.start).getTime();
+    const ended = t >= new Date(liveEv.end).getTime();
+    const lead = ended ? "REPLAY" : started ? "LIVE NOW" : `LIVE TODAY ${formatEventStartTime(liveEv)}`;
+    return (
+      <div
+        ref={barRef}
+        role="region"
+        aria-label="Livestream"
+        className="fixed top-0 left-0 right-0 z-[60] text-white border-b border-white/10"
+        style={{
+          backgroundColor: "hsl(var(--background))",
+          backgroundImage: "linear-gradient(90deg, rgba(255,133,25,0.22), rgba(174,58,236,0.22))",
+        }}
+      >
+        <div className="absolute inset-x-0 bottom-0 h-px" style={{ backgroundImage: BRAND_GRADIENT }} aria-hidden="true" />
+        <TrackedExternalLink
+          href={liveEv.liveUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          trackingLabel={`live_banner_${liveEv.slug}`}
+          className="group container mx-auto px-4 md:px-6 py-2 flex items-center justify-center gap-2 sm:gap-3 text-xs min-[375px]:text-[13px] sm:text-sm font-heading font-semibold leading-tight"
+        >
+          <span className="relative flex h-2.5 w-2.5 flex-shrink-0" aria-hidden="true">
+            {!ended && <span className="absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75 animate-ping" />}
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-500" />
+          </span>
+          <span className="min-w-0">
+            <span className="font-bold text-red-400 whitespace-nowrap">{lead}:</span>{" "}
+            <span className="text-white/90">{liveEv.title}</span>
+          </span>
+          <span
+            className="shrink-0 inline-flex items-center h-8 px-3.5 rounded-full font-bold text-white whitespace-nowrap shadow-[0_0_16px_rgba(255,133,25,0.35)] group-hover:brightness-110 transition"
+            style={{ backgroundImage: BRAND_GRADIENT }}
+          >
+            {ended ? "Watch replay →" : "Watch free →"}
+          </span>
+        </TrackedExternalLink>
+      </div>
+    );
+  }
+
+  if (!ev) return null;
 
   const cp = getCountdownParts(new Date(ev.start).getTime() - now.getTime());
   // "Fri, Dec 4" -> "Fri Dec 4"; city = the part of the address before ", ON".
