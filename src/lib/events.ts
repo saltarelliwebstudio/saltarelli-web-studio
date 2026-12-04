@@ -96,10 +96,9 @@ export const EVENTS: SwsEvent[] = [
     ],
     // TODO(Adam): swap in the real parking + entrance details from the Hub.
     parking: "Parking and entrance details are in your Eventbrite confirmation email.",
-    liveUrl: "https://youtube.com/live/T9FafVvy-6k",
-    liveUntil: "2026-12-04T23:59:59-05:00",
-    // Same YouTube Live URL becomes the replay once the stream ends.
-    recordingUrl: "https://youtube.com/live/T9FafVvy-6k",
+    // Livestream failed on the day (no feed reached YouTube), so the live banner,
+    // "Watch live" button and replay link are removed. Set recordingUrl to the
+    // uploaded workshop video once it is public.
     free: true,
   },
 ];
