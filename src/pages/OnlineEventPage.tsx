@@ -1,9 +1,8 @@
-import React, { useState } from "react";
-import { CalendarDays, CalendarPlus, CheckCircle2, Download, Gift, MessageSquareText, Video } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { CalendarDays, CalendarPlus, CheckCircle2, Download, Gift, MapPin, MessageSquareText, PhoneMissed, Star, Video } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
-import { Starfield } from "@/components/Starfield";
 import { Button } from "@/components/ui/button";
 import { TrackedExternalLink } from "@/components/TrackedExternalLink";
 import { TrackedLink } from "@/components/TrackedLink";
@@ -52,6 +51,105 @@ const downloadIcs = (ev: SwsEvent) => {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+
+/**
+ * Page background. Not the shared fixed <Starfield/>: that layer is one
+ * viewport tall, so on phones its blue/purple bottom edge sat as a hard line
+ * halfway behind the signup form (Adam 12/4). This one scrolls with the page,
+ * covers the whole hero + form and fades smoothly into the dark background.
+ */
+const HeroBackdrop = () => {
+  const [stars, setStars] = useState<{ x: number; y: number; s: number; d: number; delay: number }[]>([]);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setStars(
+      Array.from({ length: 70 }, () => ({
+        x: Math.random() * 100,
+        y: Math.random() * 100,
+        s: Math.random() * 2 + 0.5,
+        d: Math.random() * 3 + 2,
+        delay: Math.random() * 3,
+      })),
+    );
+  }, []);
+  return (
+    <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[1900px] lg:h-[1300px] overflow-hidden pointer-events-none z-0">
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 80% 45% at 50% 0%, hsl(var(--electric-violet) / 0.35), transparent 70%)," +
+            "linear-gradient(180deg, hsl(var(--deep-space)) 0%, hsl(var(--cosmic-purple)) 30%, hsl(var(--cosmic-purple) / 0.7) 55%, hsl(var(--background)) 100%)",
+        }}
+      />
+      <div className="absolute inset-0 bg-mesh" />
+      {stars.map((st, i) => (
+        <div
+          key={i}
+          className="star"
+          style={{
+            left: `${st.x}%`,
+            top: `${st.y * 0.7}%`,
+            width: `${st.s}px`,
+            height: `${st.s}px`,
+            "--duration": `${st.d}s`,
+            "--delay": `${st.delay}s`,
+          } as React.CSSProperties}
+        />
+      ))}
+    </div>
+  );
+};
+
+/**
+ * Hero graphic. If the event has a `poster` image it shows that; otherwise a
+ * branded block (space navy + #FF8519 -> #AE3AEC) with the date and the 3 fixes.
+ * To swap in Adam's poster: see `poster` on the event in src/lib/events.ts.
+ */
+const HeroGraphic = ({ ev }: { ev: SwsEvent }) => {
+  if (ev.poster) {
+    return (
+      <div className="rounded-2xl p-[2px] shadow-[0_0_40px_rgba(174,58,236,0.35)]" style={{ backgroundImage: BRAND_GRADIENT }}>
+        <img src={ev.poster} alt={ev.title} className="block w-full rounded-[14px] aspect-video object-cover" loading="eager" />
+      </div>
+    );
+  }
+  const icons = [
+    { Icon: MapPin, label: "Show up on the map" },
+    { Icon: Star, label: "5-star reviews" },
+    { Icon: PhoneMissed, label: "No missed jobs" },
+  ];
+  return (
+    <div className="rounded-2xl p-[2px] shadow-[0_0_40px_rgba(174,58,236,0.35)]" style={{ backgroundImage: BRAND_GRADIENT }}>
+      <div
+        className="relative overflow-hidden rounded-[14px] aspect-[16/9] p-5 md:p-7 flex flex-col justify-between"
+        style={{ background: "radial-gradient(ellipse at 85% 15%, rgba(174,58,236,0.45), transparent 55%), radial-gradient(ellipse at 10% 100%, rgba(255,133,25,0.35), transparent 55%), #0b0a1f" }}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <img src="/sws-logo.png" alt="" className="h-9 w-9 md:h-11 md:w-11 rounded-full" />
+          <span className="rounded-full px-3 py-1 text-[10px] md:text-xs font-bold tracking-widest uppercase text-white" style={{ backgroundImage: BRAND_GRADIENT }}>
+            Free webinar
+          </span>
+        </div>
+        <div>
+          <p className="font-heading font-extrabold leading-none text-3xl min-[400px]:text-4xl md:text-5xl bg-clip-text text-transparent" style={{ backgroundImage: BRAND_GRADIENT }}>
+            {formatEventDay(ev, "short")}
+          </p>
+          <p className="mt-1 text-xs md:text-sm text-white/80 font-semibold">{formatEventTime(ev)} · Google Meet</p>
+        </div>
+        <div className="grid grid-cols-3 gap-2 md:gap-3">
+          {icons.map(({ Icon, label }) => (
+            <div key={label} className="rounded-xl bg-white/[0.06] border border-white/10 px-2 py-2 md:py-3 text-center">
+              <Icon className="mx-auto mb-1 h-4 w-4 md:h-5 md:w-5 text-[#FF8519]" />
+              <span className="block text-[10px] md:text-xs leading-tight text-white/85">{label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 };
 
 const AddToCalendar = ({ ev }: { ev: SwsEvent }) => (
@@ -282,53 +380,60 @@ const OnlineEventPage = ({ ev }: { ev: SwsEvent }) => {
         schema={[businessSchema, eventSchema(ev, SITE_URL)]}
       />
       <div className="min-h-screen bg-background text-foreground relative flex flex-col overflow-x-hidden">
-        <Starfield />
-        <div className="fixed inset-0 bg-mesh pointer-events-none z-0" />
+        <HeroBackdrop />
         <Header />
 
         <main className="relative z-10 flex-1 px-4 md:px-6 pt-28 md:pt-36 pb-20">
-          <div className="container mx-auto max-w-xl">
-            <span className="inline-flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-3.5 py-1 text-[11px] font-bold tracking-widest uppercase text-primary mb-4">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-              {past ? "Past session" : "Free online webinar"}
-            </span>
-            <h1 className="font-heading text-[2rem] leading-[1.1] md:text-[2.75rem] font-bold tracking-tight mb-5 text-balance">
-              {ev.title}
-            </h1>
+          <div className="container mx-auto max-w-xl lg:max-w-6xl lg:grid lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:items-start">
+            <div>
+              <span className="inline-flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-3.5 py-1 text-[11px] font-bold tracking-widest uppercase text-primary mb-4">
+                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                {past ? "Past session" : "Free online webinar"}
+              </span>
+              <h1 className="font-heading text-[2rem] leading-[1.1] md:text-[2.75rem] font-bold tracking-tight mb-5 text-balance">
+                {ev.title}
+              </h1>
 
-            <ul className="space-y-2 text-foreground/90 text-base mb-6">
-              <li className="flex items-start gap-3">
-                <CalendarDays size={19} className="text-primary mt-0.5 shrink-0" />
-                <span className="min-w-0">
-                  {formatEventDay(ev)}
-                  <span className="block text-muted-foreground text-sm">{formatEventTime(ev)}</span>
-                </span>
-              </li>
-              <li className="flex items-start gap-3">
-                <Video size={19} className="text-primary mt-0.5 shrink-0" />
-                <span className="min-w-0">
-                  Free, on Google Meet
-                  <span className="block text-muted-foreground text-sm">Opens in your browser, nothing to download</span>
-                </span>
-              </li>
-            </ul>
-
-            {!past && (
-              <section id="signup" className="scroll-mt-40 mb-8">
-                {doneName !== null ? <ThankYou ev={ev} firstName={doneName} /> : <SignupForm ev={ev} onDone={setDoneName} />}
-              </section>
-            )}
-
-            {past && (
-              <div className="glass-strong rounded-2xl border border-white/10 p-8 text-center mb-8">
-                <h2 className="font-heading text-2xl font-bold mb-2">This session has wrapped.</h2>
-                <TrackedLink to="/events" trackingLabel={`event_${ev.slug}_past_to_events`} className="text-primary font-semibold underline underline-offset-4">
-                  See upcoming events
-                </TrackedLink>
+              <div className="mb-6">
+                <HeroGraphic ev={ev} />
               </div>
-            )}
 
-            <div className="rounded-2xl border border-white/10 bg-card/50 backdrop-blur-sm p-5 md:p-6">
+              <ul className="space-y-2 text-foreground/90 text-base mb-6">
+                <li className="flex items-start gap-3">
+                  <CalendarDays size={19} className="text-primary mt-0.5 shrink-0" />
+                  <span className="min-w-0">
+                    {formatEventDay(ev)}
+                    <span className="block text-muted-foreground text-sm">{formatEventTime(ev)}</span>
+                  </span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Video size={19} className="text-primary mt-0.5 shrink-0" />
+                  <span className="min-w-0">
+                    Free, on Google Meet
+                    <span className="block text-muted-foreground text-sm">Opens in your browser, nothing to download</span>
+                  </span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="lg:sticky lg:top-32">
+              {!past && (
+                <section id="signup" className="scroll-mt-40 mb-8">
+                  {doneName !== null ? <ThankYou ev={ev} firstName={doneName} /> : <SignupForm ev={ev} onDone={setDoneName} />}
+                </section>
+              )}
+
+              {past && (
+                <div className="glass-strong rounded-2xl border border-white/10 p-8 text-center mb-8">
+                  <h2 className="font-heading text-2xl font-bold mb-2">This session has wrapped.</h2>
+                  <TrackedLink to="/events" trackingLabel={`event_${ev.slug}_past_to_events`} className="text-primary font-semibold underline underline-offset-4">
+                    See upcoming events
+                  </TrackedLink>
+                </div>
+              )}
+            </div>
+
+            <div className="lg:col-span-2 lg:max-w-3xl lg:mx-auto lg:w-full rounded-2xl border border-white/10 bg-card/60 backdrop-blur-sm p-5 md:p-6">
               <h2 className="font-heading text-lg font-bold mb-3">The 3 fixes</h2>
               <ul className="space-y-2.5 mb-5">
                 {ev.bullets.map((b) => (

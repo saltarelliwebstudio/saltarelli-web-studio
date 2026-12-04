@@ -53,6 +53,9 @@ export interface SwsEvent {
   joinUrl?: string;
   /** One-line "stay till the end" hook shown on the page and thank-you state. */
   hook?: string;
+  /** Optional poster image (path under /public) for the online page's hero
+   *  graphic. Unset = the built-in branded graphic block. */
+  poster?: string;
 }
 
 /** Where the webinar CTA sends people (book a call). */
@@ -127,9 +130,9 @@ export const EVENTS: SwsEvent[] = [
     summary:
       "45 minutes on Google Meet for Niagara business owners in the trades, health and service. Three fixes you can make this week so customers find you on Google, plus a live demo.",
     bullets: [
-      "How to tune your Google Business Profile so you show up on the map.",
-      "How to get more 5-star reviews on autopilot.",
-      "How to stop losing jobs to missed calls.",
+      "Tune your Google Business Profile so you show up on the map.",
+      "Get more 5-star reviews on autopilot.",
+      "Stop losing jobs to missed calls (an instant text-back to every caller you miss).",
     ],
     eventbriteUrl: "",
     livestream: true,
@@ -141,6 +144,9 @@ export const EVENTS: SwsEvent[] = [
     online: "meet",
     joinUrl: "https://meet.google.com/zok-fqth-bvu",
     hook: "Stay till the end and you get a free Google Profile checklist, plus a live draw for a free 30-min Google check.",
+    // Swap in Adam's poster: drop it at public/events/get-found-google-dec-2026-poster.jpg
+    // (16:9 looks best) and uncomment the next line.
+    // poster: "/events/get-found-google-dec-2026-poster.jpg",
     free: true,
   },
 ];
