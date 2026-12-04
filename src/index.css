@@ -124,6 +124,14 @@
     /* Push the page below the fixed event bar while it is showing (0 otherwise). */
     padding-top: var(--banner-height, 0px);
   }
+
+  /* Phones: room under the last content so it can scroll clear of the two
+     stacked floating buttons (StickyBookButton + chat bubble, ~116px tall). */
+  @media (max-width: 767px) {
+    body {
+      padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px));
+    }
+  }
   
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Poppins', system-ui, -apple-system, sans-serif;

@@ -7,6 +7,7 @@ import { useLocation } from "react-router-dom";
 import { watchPageUrl, WATCH_PAGE_URL } from "@/lib/attribution";
 import { TrackedExternalLink } from "@/components/TrackedExternalLink";
 import { setChatOpen } from "@/lib/chatOpenStore";
+import { useHideFloatingButtons } from "@/lib/fabVisibility";
 
 // Retell voice agent "Sam". Answers questions and takes details; does NOT book.
 const VOICE_AGENT_DISPLAY = "(289) 513-5284";
@@ -52,6 +53,7 @@ export const Chatbot = () => {
   // names the page the visitor is actually on.
   useLocation();
   const [isOpen, setIsOpenState] = useState(false);
+  const hideForForm = useHideFloatingButtons();
 
   // Mirror open state out so StickyBookButton can get out of this corner.
   const setIsOpen = (open: boolean) => {
@@ -193,7 +195,14 @@ export const Chatbot = () => {
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-gradient-to-r from-primary to-accent shadow-glow flex items-center justify-center text-white"
+            // Phones: 48px, right-3, safe-area aware, and hidden while a form is on
+            // screen or focused (lib/fabVisibility.ts). Desktop unchanged.
+            className={cn(
+              "fixed right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] md:bottom-6 md:right-6 z-50 w-12 h-12 md:w-14 md:h-14 rounded-full bg-gradient-to-r from-primary to-accent shadow-glow flex items-center justify-center text-white",
+              hideForForm && "invisible pointer-events-none",
+            )}
+            aria-hidden={hideForForm || undefined}
+            tabIndex={hideForForm ? -1 : undefined}
             aria-label="Open chat"
           >
             <MessageCircle size={24} />
@@ -291,7 +300,7 @@ export const Chatbot = () => {
             )}
 
             {/* Input */}
-            <form onSubmit={handleSubmit} className="p-3 bg-card/80 backdrop-blur-xl border-t border-border/50">
+            <form onSubmit={handleSubmit} data-fab-ignore className="p-3 bg-card/80 backdrop-blur-xl border-t border-border/50">
               <div className="flex gap-2">
                 <input
                   ref={inputRef}
