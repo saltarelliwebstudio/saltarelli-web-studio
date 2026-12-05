@@ -3,18 +3,18 @@ import { Play, Pause, Volume2 } from "lucide-react";
 import { trackEvent } from "@/components/PageTracker";
 
 /**
- * Fast-start bar (Adam 2026-12-04): the visible bar races ahead early and slows near the end,
+ * Fast-start bar (Adam 2026-12-04; power 3 standard 2026-12-05): the visible bar races ahead early and slows near the end,
  * so the video feels short. DISPLAY ONLY: tracking (trackEvent / GA4 milestones) keeps using the
  * real maxWatched / duration. Same curve as the Hub's hosted sws-vsl-player.js.
  */
-export function fastStart(f: number, power = 2): number {
+export function fastStart(f: number, power = 3): number {
   if (!(f > 0)) return 0;
   if (f >= 1) return 1;
   return 1 - Math.pow(1 - f, power);
 }
 
 /** Inverse of fastStart: a point on the eased bar back to the real fraction watched. */
-export function fromBar(s: number, power = 2): number {
+export function fromBar(s: number, power = 3): number {
   if (!(s > 0)) return 0;
   if (s >= 1) return 1;
   return 1 - Math.pow(1 - s, 1 / power);
