@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
-import { ArrowRight, CalendarCheck, ChevronDown, Gift, X } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarCheck, ChevronDown, Gift, PlayCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Starfield } from "@/components/Starfield";
 import { Header } from "@/components/Header";
@@ -84,6 +84,12 @@ const GIFTS: Gift[] = [
   },
 ];
 
+// Dec 4 workshop playbooks (Adam, 12/4): two Google Docs, anyone-with-link view.
+// Business one leads (SWS audience = local owners); Starting Out is the smaller "new to AI" link.
+const PLAYBOOK_BUSINESS_URL = "https://docs.google.com/document/d/1ayBNZpjxlBTjdew4j9nXpEt2ragaPcB_Hml5Xu9sPc8/edit";
+const PLAYBOOK_STARTER_URL = "https://docs.google.com/document/d/1FbSiu5Rdp-cikgzMXOmcC74e9jOWrfPySoDG4xLqrFY/edit";
+const WORKSHOP_VIDEO_URL = "https://youtu.be/4Fg8sEJAT-Q";
+
 const cardBase =
   "group relative flex flex-col h-full text-left rounded-3xl glass-strong p-5 md:p-6 overflow-hidden " +
   "transition-all duration-300 ease-out hover:-translate-y-2 hover:border-primary/60 hover:shadow-glow " +
@@ -166,7 +172,7 @@ const FreeResources = () => {
       <SEO
         canonical="/free-resources"
         title="Free Resources for Local Business Owners"
-        description="Free tools for trades and local service businesses: your Get Found Score, a Google review QR lock screen, and the AI Operator Kit."
+        description="Free tools for trades and local service businesses: your Get Found Score, a Google review QR lock screen, the AI Operator Kit, and the free AI Blueprint playbook."
         schema={[businessSchema]}
       />
       <div className="min-h-screen bg-background text-foreground relative flex flex-col overflow-x-hidden">
@@ -240,6 +246,65 @@ const FreeResources = () => {
                   <ReviewQrWallpaper source={source} />
                 </div>
               )}
+            </section>
+
+            {/* ── Bonus: Dec 4 workshop AI Blueprint playbooks ── */}
+            <section
+              className="mt-12 glass-strong rounded-3xl p-6 md:p-10 border border-primary/30"
+              aria-labelledby="playbook-heading"
+            >
+              <div className="flex items-center gap-2 mb-3">
+                <span className="text-[11px] font-bold uppercase tracking-wide text-primary bg-primary/15 border border-primary/30 rounded-full px-2 py-0.5">
+                  Free
+                </span>
+                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                  Bonus from the Dec 4 workshop
+                </span>
+              </div>
+              <h2 id="playbook-heading" className="font-heading text-3xl md:text-4xl font-bold mb-3">
+                AI Blueprint: Scaling Your Business
+              </h2>
+              <p className="text-muted-foreground leading-relaxed mb-6 max-w-2xl">
+                The AI tools I actually use every day to run my business, and how to put them to work in yours. My free
+                playbook from the workshop "The AI Tools I Actually Use Every Day".
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
+                <Button variant="hero" size="lg" asChild>
+                  <TrackedExternalLink
+                    href={PLAYBOOK_BUSINESS_URL}
+                    trackingLabel="free_resources_playbook_business"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="gap-2 inline-flex items-center justify-center whitespace-normal text-center"
+                  >
+                    <BookOpen size={16} className="flex-shrink-0" />
+                    Open the playbook
+                  </TrackedExternalLink>
+                </Button>
+                <TrackedExternalLink
+                  href={WORKSHOP_VIDEO_URL}
+                  trackingLabel="free_resources_playbook_video"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 text-primary font-semibold hover:underline"
+                >
+                  <PlayCircle size={18} className="flex-shrink-0" />
+                  Watch the workshop
+                </TrackedExternalLink>
+              </div>
+              <div className="mt-6 pt-5 border-t border-white/10">
+                <TrackedExternalLink
+                  href={PLAYBOOK_STARTER_URL}
+                  trackingLabel="free_resources_playbook_starter"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-foreground/80 hover:text-foreground"
+                >
+                  <span className="font-semibold text-foreground">New to AI? Start here:</span>
+                  <span className="text-primary font-semibold">AI Blueprint: Starting Out</span>
+                  <ArrowRight className="w-4 h-4 text-primary transition-transform group-hover:translate-x-1" />
+                </TrackedExternalLink>
+              </div>
             </section>
 
             {/* ── Looking for more? ── */}

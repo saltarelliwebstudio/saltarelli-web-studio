@@ -124,11 +124,11 @@ export const EVENTS: SwsEvent[] = [
     series: "Free online webinar on Google Meet",
     title: "Get Found on Google Before 2027: 3 fixes local businesses can make this week",
     start: "2026-12-12T11:00:00-05:00",
-    end: "2026-12-12T11:45:00-05:00",
+    end: "2026-12-12T12:00:00-05:00",
     venue: "",
     address: "",
     summary:
-      "45 minutes on Google Meet for Niagara business owners in the trades, health and service. Three fixes you can make this week so customers find you on Google, plus a live demo.",
+      "A full hour (60 minutes) on Google Meet for Niagara business owners in the trades, health and service. Three fixes you can make this week so customers find you on Google, plus a live demo.",
     bullets: [
       "Tune your Google Business Profile so you show up on the map.",
       "Get more 5-star reviews on autopilot.",
