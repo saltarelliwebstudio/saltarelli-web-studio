@@ -12,12 +12,20 @@ import { trackFormLead } from "@/lib/analytics";
 // UTM are ALSO written into `message`: the lead row and the alert show them
 // whether or not the gift-aware function has shipped yet.
 
-export type GiftSource = "get-found-score" | "ai-operator-kit" | "lock-screen";
+export type GiftSource =
+  | "get-found-score"
+  | "ai-operator-kit"
+  | "lock-screen"
+  | "ai-blueprint-scaling"
+  | "ai-blueprint-starter";
 
 export const GIFT_LABEL: Record<GiftSource, string> = {
   "get-found-score": "Get Found Score",
   "ai-operator-kit": "AI Operator Kit",
   "lock-screen": "Five-Star Lock Screen",
+  // Dec 4 workshop playbooks (Adam, 12/4). Keys must match the Hub qualify-submit GIFTS.
+  "ai-blueprint-scaling": "AI Blueprint: Scaling Your Business",
+  "ai-blueprint-starter": "AI Blueprint: Starting Out",
 };
 
 /** CASL: say plainly what they get + that Adam may follow up once. Shown on every gift form.

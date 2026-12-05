@@ -15,6 +15,9 @@ import { businessSchema } from "@/lib/schema";
 import scoreGlass from "@/assets/get-found-score-glass.webp";
 import lockScreenPhone from "@/assets/five-star-lock-screen-phone.webp";
 import kitBox from "@/assets/ai-operator-kit-box.webp";
+import playbookCard from "@/assets/ai-blueprint-playbook.webp";
+import { EMAIL_RE, GIFT_LABEL, PHONE_CONSENT_LINE, giftConsentLine, submitGiftLead } from "@/lib/giftLead";
+import { trackEvent } from "@/components/PageTracker";
 import sspBox from "@/assets/smart-stack-pack-box.webp";
 
 // Free Resources hub (Adam, 11/25): three gift "packages", each a way into a
@@ -85,10 +88,140 @@ const GIFTS: Gift[] = [
 ];
 
 // Dec 4 workshop playbooks (Adam, 12/4): two Google Docs, anyone-with-link view.
-// Business one leads (SWS audience = local owners); Starting Out is the smaller "new to AI" link.
-const PLAYBOOK_BUSINESS_URL = "https://docs.google.com/document/d/1ayBNZpjxlBTjdew4j9nXpEt2ragaPcB_Hml5Xu9sPc8/edit";
-const PLAYBOOK_STARTER_URL = "https://docs.google.com/document/d/1FbSiu5Rdp-cikgzMXOmcC74e9jOWrfPySoDG4xLqrFY/edit";
+// Now a FREE GIFT like the others: name + email in, doc out, lead + Telegram ping
+// via the Hub qualify-submit (gift keys ai-blueprint-scaling / ai-blueprint-starter),
+// which also emails them the link. Business one leads (SWS audience = local owners);
+// Starting Out is the smaller "new to AI" option.
+type PlaybookGift = "ai-blueprint-scaling" | "ai-blueprint-starter";
+const PLAYBOOK_URL: Record<PlaybookGift, string> = {
+  "ai-blueprint-scaling": "https://docs.google.com/document/d/1ayBNZpjxlBTjdew4j9nXpEt2ragaPcB_Hml5Xu9sPc8/edit",
+  "ai-blueprint-starter": "https://docs.google.com/document/d/1FbSiu5Rdp-cikgzMXOmcC74e9jOWrfPySoDG4xLqrFY/edit",
+};
 const WORKSHOP_VIDEO_URL = "https://youtu.be/4Fg8sEJAT-Q";
+const PLAYBOOK_PANEL_ID = "ai-blueprint";
+const unlockKey = (gift: PlaybookGift) => `sws_${gift.replace(/-/g, "_")}_unlocked`;
+const inputClass =
+  "w-full rounded-xl bg-white/5 border border-white/15 px-4 py-3 text-foreground placeholder:text-muted-foreground focus:border-primary/60 focus:outline-none transition-colors";
+
+/** Same trade as the AI Operator Kit gate: first name + email (business, cell optional). */
+function PlaybookGate({ gift, compact = false }: { gift: PlaybookGift; compact?: boolean }) {
+  const [unlocked, setUnlocked] = useState(false);
+  const [form, setForm] = useState({ firstName: "", email: "", business: "", phone: "" });
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  // Read after mount: prerendered HTML is always the gated version.
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(unlockKey(gift)) === "1") setUnlocked(true);
+    } catch {
+      // storage blocked: gate shows, that's fine
+    }
+  }, [gift]);
+  const update = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setForm((f) => ({ ...f, [k]: e.target.value }));
+  const label = GIFT_LABEL[gift];
+  const slug = gift.replace(/-/g, "_");
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.firstName.trim() || !EMAIL_RE.test(form.email.trim())) {
+      setError("Add your first name and an email address.");
+      return;
+    }
+    setError("");
+    setSubmitting(true);
+    // The playbook is theirs either way: a failed lead write never blocks it.
+    await submitGiftLead({ gift, ...form });
+    trackEvent(`${slug}_unlock`, { has_phone: Boolean(form.phone.trim()) });
+    setSubmitting(false);
+    setUnlocked(true);
+    try {
+      localStorage.setItem(unlockKey(gift), "1");
+    } catch {
+      // ignore
+    }
+  };
+
+  if (unlocked) {
+    return (
+      <div className="mt-5" data-testid={`${gift}-unlocked`}>
+        <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
+          <Button variant="hero" size={compact ? "default" : "lg"} asChild>
+            <TrackedExternalLink
+              href={PLAYBOOK_URL[gift]}
+              trackingLabel={`free_resources_${slug}_open`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="gap-2 inline-flex items-center justify-center whitespace-normal text-center"
+            >
+              <BookOpen size={16} className="flex-shrink-0" />
+              Open the playbook
+            </TrackedExternalLink>
+          </Button>
+          {!compact && (
+            <TrackedExternalLink
+              href={WORKSHOP_VIDEO_URL}
+              trackingLabel="free_resources_playbook_video"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 text-primary font-semibold hover:underline"
+            >
+              <PlayCircle size={18} className="flex-shrink-0" />
+              Watch the workshop
+            </TrackedExternalLink>
+          )}
+        </div>
+        <p className="mt-3 text-xs text-muted-foreground">A copy of the link is on its way to your inbox too.</p>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={submit}
+      noValidate
+      aria-label={`Get ${label}`}
+      className="mt-5 rounded-2xl border border-primary/30 bg-card/70 backdrop-blur-sm p-5 text-left space-y-3"
+      data-testid={`${gift}-gate`}
+    >
+      <p className="font-heading font-bold text-lg">{compact ? "Get the starter playbook free" : "Get the free playbook"}</p>
+      <div className="grid sm:grid-cols-2 gap-3">
+        <label className="block">
+          <span className="sr-only">First name</span>
+          <input type="text" placeholder="First name *" value={form.firstName} onChange={update("firstName")} className={inputClass} autoComplete="given-name" maxLength={60} name={`${slug}_first_name`} />
+        </label>
+        <label className="block">
+          <span className="sr-only">Email</span>
+          <input type="email" inputMode="email" placeholder="Email *" value={form.email} onChange={update("email")} className={inputClass} autoComplete="email" maxLength={254} name={`${slug}_email`} />
+        </label>
+        <label className="block">
+          <span className="sr-only">Business name</span>
+          <input type="text" placeholder="Business (optional)" value={form.business} onChange={update("business")} className={inputClass} autoComplete="organization" maxLength={120} name={`${slug}_business`} />
+        </label>
+        <label className="block">
+          <span className="sr-only">Cell phone</span>
+          <input type="tel" placeholder="Cell (optional)" value={form.phone} onChange={update("phone")} className={inputClass} autoComplete="tel" maxLength={30} name={`${slug}_phone`} />
+        </label>
+      </div>
+      <p className="text-xs text-muted-foreground">{PHONE_CONSENT_LINE}</p>
+      {error && (
+        <p className="text-sm text-red-400" role="alert">
+          {error}
+        </p>
+      )}
+      <Button type="submit" variant="hero" size="lg" className="w-full" disabled={submitting}>
+        {submitting ? "Unlocking…" : "Send me the playbook"}
+      </Button>
+      <p className="text-xs text-muted-foreground leading-relaxed">
+        {giftConsentLine("We'll email you the playbook, and it opens right here.")} See our{" "}
+        <TrackedLink to="/privacy" trackingLabel={`${slug}_privacy`} className="underline underline-offset-2">
+          privacy policy
+        </TrackedLink>
+        .
+      </p>
+    </form>
+  );
+}
 
 const cardBase =
   "group relative flex flex-col h-full text-left rounded-3xl glass-strong p-5 md:p-6 overflow-hidden " +
@@ -146,6 +279,7 @@ const FreeResources = () => {
   const source = params.get("src");
   const panelRef = useRef<HTMLElement>(null);
   const [qrOpen, setQrOpen] = useState(false);
+  const [starterOpen, setStarterOpen] = useState(false);
 
   const scrollToPanel = useCallback(() => {
     // Wait a frame so the panel exists before scrolling to it.
@@ -157,6 +291,14 @@ const FreeResources = () => {
     if (location.hash === `#${QR_PANEL_ID}` || params.get("gift") === "lock-screen") {
       setQrOpen(true);
       scrollToPanel();
+    }
+    // #ai-blueprint / ?gift=ai-blueprint(-starter) land on the playbook gift.
+    const g = params.get("gift");
+    if (location.hash === `#${PLAYBOOK_PANEL_ID}` || g === "ai-blueprint" || g === "ai-blueprint-starter") {
+      if (g === "ai-blueprint-starter") setStarterOpen(true);
+      requestAnimationFrame(() =>
+        document.getElementById(PLAYBOOK_PANEL_ID)?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      );
     }
   }, [location.hash, params, scrollToPanel]);
 
@@ -248,62 +390,64 @@ const FreeResources = () => {
               )}
             </section>
 
-            {/* ── Bonus: Dec 4 workshop AI Blueprint playbooks ── */}
+            {/* ── Gift 4: Dec 4 workshop AI Blueprint playbooks (gated, Adam 12/4) ── */}
             <section
-              className="mt-12 glass-strong rounded-3xl p-6 md:p-10 border border-primary/30"
+              id={PLAYBOOK_PANEL_ID}
+              className="scroll-mt-28 mt-12 glass-strong rounded-3xl p-6 md:p-10 border border-primary/30 grid md:grid-cols-2 gap-8 md:gap-12 items-center"
               aria-labelledby="playbook-heading"
             >
-              <div className="flex items-center gap-2 mb-3">
-                <span className="text-[11px] font-bold uppercase tracking-wide text-primary bg-primary/15 border border-primary/30 rounded-full px-2 py-0.5">
-                  Free
-                </span>
-                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                  Bonus from the Dec 4 workshop
-                </span>
+              <div className="relative flex items-center justify-center">
+                <div aria-hidden className="absolute inset-6 rounded-full bg-primary/25 blur-3xl" />
+                <img
+                  src={playbookCard}
+                  alt="The free AI Blueprint playbook: every tool from the workshop, what it costs, where to start this week"
+                  width={700}
+                  height={473}
+                  loading="lazy"
+                  decoding="async"
+                  className="relative w-full max-w-[520px] h-auto drop-shadow-[0_20px_40px_rgba(0,0,0,0.55)]"
+                />
               </div>
-              <h2 id="playbook-heading" className="font-heading text-3xl md:text-4xl font-bold mb-3">
-                AI Blueprint: Scaling Your Business
-              </h2>
-              <p className="text-muted-foreground leading-relaxed mb-6 max-w-2xl">
-                The AI tools I actually use every day to run my business, and how to put them to work in yours. My free
-                playbook from the workshop "The AI Tools I Actually Use Every Day".
-              </p>
-              <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
-                <Button variant="hero" size="lg" asChild>
-                  <TrackedExternalLink
-                    href={PLAYBOOK_BUSINESS_URL}
-                    trackingLabel="free_resources_playbook_business"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="gap-2 inline-flex items-center justify-center whitespace-normal text-center"
-                  >
-                    <BookOpen size={16} className="flex-shrink-0" />
-                    Open the playbook
-                  </TrackedExternalLink>
-                </Button>
-                <TrackedExternalLink
-                  href={WORKSHOP_VIDEO_URL}
-                  trackingLabel="free_resources_playbook_video"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 text-primary font-semibold hover:underline"
-                >
-                  <PlayCircle size={18} className="flex-shrink-0" />
-                  Watch the workshop
-                </TrackedExternalLink>
-              </div>
-              <div className="mt-6 pt-5 border-t border-white/10">
-                <TrackedExternalLink
-                  href={PLAYBOOK_STARTER_URL}
-                  trackingLabel="free_resources_playbook_starter"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-foreground/80 hover:text-foreground"
-                >
-                  <span className="font-semibold text-foreground">New to AI? Start here:</span>
-                  <span className="text-primary font-semibold">AI Blueprint: Starting Out</span>
-                  <ArrowRight className="w-4 h-4 text-primary transition-transform group-hover:translate-x-1" />
-                </TrackedExternalLink>
+              <div>
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="text-[11px] font-bold uppercase tracking-wide text-primary bg-primary/15 border border-primary/30 rounded-full px-2 py-0.5">
+                    Free
+                  </span>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                    From the Dec 4 workshop
+                  </span>
+                </div>
+                <h2 id="playbook-heading" className="font-heading text-3xl md:text-4xl font-bold mb-3">
+                  {GIFT_LABEL["ai-blueprint-scaling"]}
+                </h2>
+                <p className="text-muted-foreground leading-relaxed mb-2 max-w-xl">
+                  The AI tools I actually use every day to run my business, what each one costs, and where to start this
+                  week. The playbook the room got at "The AI Tools I Actually Use Every Day".
+                </p>
+                <PlaybookGate gift="ai-blueprint-scaling" />
+                <div className="mt-6 pt-5 border-t border-white/10">
+                  {starterOpen ? (
+                    <>
+                      <p className="text-sm font-semibold text-foreground">
+                        New to AI? Start here: <span className="text-primary">{GIFT_LABEL["ai-blueprint-starter"]}</span>
+                      </p>
+                      <PlaybookGate gift="ai-blueprint-starter" compact />
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStarterOpen(true);
+                        trackButtonClick("free_resources_playbook_starter", "open", `#${PLAYBOOK_PANEL_ID}`);
+                      }}
+                      className="group inline-flex flex-wrap items-center gap-x-2 gap-y-1 min-h-[44px] text-sm text-foreground/80 hover:text-foreground text-left"
+                    >
+                      <span className="font-semibold text-foreground">New to AI? Start here:</span>
+                      <span className="text-primary font-semibold">{GIFT_LABEL["ai-blueprint-starter"]}</span>
+                      <ArrowRight className="w-4 h-4 text-primary transition-transform group-hover:translate-x-1" />
+                    </button>
+                  )}
+                </div>
               </div>
             </section>
 
