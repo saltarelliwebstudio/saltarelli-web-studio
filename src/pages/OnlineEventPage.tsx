@@ -112,7 +112,17 @@ const HeroGraphic = ({ ev }: { ev: SwsEvent }) => {
   if (ev.poster) {
     return (
       <div className="rounded-2xl p-[2px] shadow-[0_0_40px_rgba(174,58,236,0.35)]" style={{ backgroundImage: BRAND_GRADIENT }}>
-        <img src={ev.poster} alt={ev.title} className="block w-full rounded-[14px] aspect-video object-cover" loading="eager" />
+        <picture>
+          <source srcSet={ev.poster.replace(/\.jpe?g$/i, ".webp")} type="image/webp" />
+          <img
+            src={ev.poster}
+            alt={`${ev.title}. ${formatEventDay(ev, "short")}, ${formatEventTime(ev)}.`}
+            width={1600}
+            height={900}
+            className="block w-full h-auto rounded-[14px] aspect-video object-cover"
+            loading="eager"
+          />
+        </picture>
       </div>
     );
   }
@@ -377,6 +387,7 @@ const OnlineEventPage = ({ ev }: { ev: SwsEvent }) => {
         title={`${ev.title}: Free Webinar`}
         description={`${ev.series}. ${formatEventDay(ev, "short")}, ${formatEventTime(ev)} on Google Meet. ${ev.summary}`}
         type="article"
+        image={ev.poster ? `${SITE_URL}${ev.poster}` : undefined}
         schema={[businessSchema, eventSchema(ev, SITE_URL)]}
       />
       <div className="min-h-screen bg-background text-foreground relative flex flex-col overflow-x-hidden">

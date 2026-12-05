@@ -37,7 +37,21 @@ export const EventCardBody = ({
       className={`relative rounded-2xl p-px ${past ? "opacity-70" : ""}`}
       style={{ backgroundImage: past ? undefined : BRAND_GRADIENT, backgroundColor: past ? "hsl(var(--border))" : undefined }}
     >
-      <div className="rounded-2xl bg-card p-6 md:p-10 text-left flex flex-col md:flex-row md:items-center gap-6 md:gap-10">
+      <div className="rounded-2xl bg-card p-6 md:p-10 text-left">
+        {ev.poster && !past && (
+          <picture className="block mb-6 md:mb-8">
+            <source srcSet={ev.poster.replace(/\.jpe?g$/i, ".webp")} type="image/webp" />
+            <img
+              src={ev.poster}
+              alt={ev.title}
+              width={1600}
+              height={900}
+              loading="lazy"
+              className="block w-full h-auto aspect-video object-cover rounded-xl"
+            />
+          </picture>
+        )}
+        <div className="flex flex-col md:flex-row md:items-center gap-6 md:gap-10">
         <div className="flex-1 min-w-0">
           <span className="text-primary font-bold text-xs md:text-sm tracking-widest uppercase mb-2 block">
             {past ? "Past session" : ev.online ? "Free online webinar" : ev.free ? "Free live workshop" : "Live workshop"}
@@ -99,6 +113,7 @@ export const EventCardBody = ({
         )}
           </div>
         )}
+        </div>
       </div>
     </div>
   );

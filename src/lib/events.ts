@@ -144,9 +144,9 @@ export const EVENTS: SwsEvent[] = [
     online: "meet",
     joinUrl: "https://meet.google.com/zok-fqth-bvu",
     hook: "Stay till the end and you get a free Google Profile checklist, plus a live draw for a free 30-min Google check.",
-    // Swap in Adam's poster: drop it at public/events/get-found-google-dec-2026-poster.jpg
-    // (16:9 looks best) and uncomment the next line.
-    // poster: "/events/get-found-google-dec-2026-poster.jpg",
+    // Adam's approved poster A (12/4). A .webp twin sits next to it; the page
+    // serves the WebP and falls back to this JPG, which is also the og:image.
+    poster: "/events/get-found-google-dec-2026-poster.jpg",
     free: true,
   },
 ];
@@ -264,6 +264,7 @@ export function eventSchema(ev: SwsEvent, siteUrl: string) {
     "@type": "Event",
     name: `${ev.series}: ${ev.title}`,
     description: ev.summary,
+    ...(ev.poster ? { image: [`${siteUrl}${ev.poster}`] } : {}),
     startDate: ev.start,
     endDate: ev.end,
     eventStatus: "https://schema.org/EventScheduled",
