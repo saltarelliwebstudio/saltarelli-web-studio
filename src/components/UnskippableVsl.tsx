@@ -3,6 +3,17 @@ import { Play, Pause, Volume2, Maximize } from "lucide-react";
 import { trackEvent } from "@/components/PageTracker";
 
 /**
+ * Fast-start bar (Adam 2026-12-04): the visible bar races ahead early and slows near the end,
+ * so the video feels short. DISPLAY ONLY: tracking (trackEvent / GA4 milestones) keeps using the
+ * real maxWatched / duration. Same curve as the Hub's hosted sws-vsl-player.js.
+ */
+export function fastStart(f: number, power = 2): number {
+  if (!(f > 0)) return 0;
+  if (f >= 1) return 1;
+  return 1 - Math.pow(1 - f, power);
+}
+
+/**
  * Unskippable VSL player (Adam, 2026-11-20): no seek bar, no skip, no speed menu.
  * Controls = play/pause + unmute + fullscreen. Any forward seek snaps back to the
  * furthest point already watched. Rewatching earlier parts is fine.
@@ -251,7 +262,7 @@ export function UnskippableVsl({
       )}
 
       <div className="absolute inset-x-0 bottom-0 h-1.5 bg-black/40 z-30 pointer-events-none" aria-hidden="true">
-        <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
+        <div className="h-full bg-primary transition-[width] duration-300 ease-linear" style={{ width: `${fastStart(pct / 100) * 100}%` }} />
       </div>
     </div>
   );
