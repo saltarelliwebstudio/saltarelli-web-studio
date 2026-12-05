@@ -15,7 +15,7 @@ import { businessSchema } from "@/lib/schema";
 import scoreGlass from "@/assets/get-found-score-glass.webp";
 import lockScreenPhone from "@/assets/five-star-lock-screen-phone.webp";
 import kitBox from "@/assets/ai-operator-kit-box.webp";
-import playbookCard from "@/assets/ai-blueprint-two-docs.webp";
+import playbookCard from "@/assets/ai-blueprint-scaling-brand.webp";
 import { EMAIL_RE, GIFT_LABEL, PHONE_CONSENT_LINE, giftConsentLine, submitGiftLead } from "@/lib/giftLead";
 import { trackEvent } from "@/components/PageTracker";
 import sspBox from "@/assets/smart-stack-pack-box.webp";
@@ -395,12 +395,12 @@ const FreeResources = () => {
                 <div aria-hidden className="absolute inset-6 rounded-full bg-primary/25 blur-3xl" />
                 <img
                   src={playbookCard}
-                  alt="The free AI Blueprint playbook from the Dec 4 workshop: the tools, what they cost, where to start this week"
-                  width={902}
-                  height={972}
+                  alt="AI Blueprint: Scaling Your Business, the free playbook from the Dec 4 workshop: the tools, what they cost, where to start this week"
+                  width={1200}
+                  height={1200}
                   loading="lazy"
                   decoding="async"
-                  className="relative w-full max-w-[440px] h-auto max-h-[520px] object-contain rounded-2xl drop-shadow-[0_20px_40px_rgba(0,0,0,0.55)]"
+                  className="relative w-full max-w-[480px] aspect-square h-auto object-cover rounded-2xl bg-[#0B1026] border border-white/10 drop-shadow-[0_20px_40px_rgba(0,0,0,0.55)]"
                 />
               </div>
               <div>
