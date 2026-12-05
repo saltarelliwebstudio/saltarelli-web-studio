@@ -16,16 +16,15 @@ export type GiftSource =
   | "get-found-score"
   | "ai-operator-kit"
   | "lock-screen"
-  | "ai-blueprint-scaling"
-  | "ai-blueprint-starter";
+  | "ai-blueprint-scaling";
 
 export const GIFT_LABEL: Record<GiftSource, string> = {
   "get-found-score": "Get Found Score",
   "ai-operator-kit": "AI Operator Kit",
   "lock-screen": "Five-Star Lock Screen",
-  // Dec 4 workshop playbooks (Adam, 12/4). Keys must match the Hub qualify-submit GIFTS.
+  // Dec 4 workshop playbook (Adam, 12/4). Key must match the Hub qualify-submit GIFTS.
+  // Only Scaling ships on the site; the Hub still accepts ai-blueprint-starter (harmless).
   "ai-blueprint-scaling": "AI Blueprint: Scaling Your Business",
-  "ai-blueprint-starter": "AI Blueprint: Starting Out",
 };
 
 /** CASL: say plainly what they get + that Adam may follow up once. Shown on every gift form.
