@@ -35,8 +35,14 @@ const TRIGGER = "min-h-[56px] py-3 text-left font-heading text-base md:text-lg f
 const inputClass =
   "w-full rounded-xl bg-white/5 border border-white/15 px-4 py-3 text-foreground placeholder:text-muted-foreground focus:border-primary/60 focus:outline-none transition-colors";
 
+/** Loose client check; the Hub normalises to E.164 and has the final say. */
+const phoneLooksOk = (v: string) => {
+  const d = v.replace(/\D/g, "");
+  return d.length === 10 || (d.length === 11 && d.startsWith("1"));
+};
+
 const SignupForm = ({ ev, mode, setMode }: { ev: SwsEvent; mode: SignupMode; setMode: (m: SignupMode) => void }) => {
-  const [form, setForm] = useState({ firstName: "", email: "", business: "", hp: "" });
+  const [form, setForm] = useState({ firstName: "", email: "", phone: "", business: "", hp: "" });
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
@@ -46,8 +52,13 @@ const SignupForm = ({ ev, mode, setMode }: { ev: SwsEvent; mode: SignupMode; set
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.firstName.trim() || !form.email.trim()) {
-      setErrorMsg("Please add your first name and email.");
+    if (!form.firstName.trim() || !form.email.trim() || !form.phone.trim()) {
+      setErrorMsg("Please add your first name, email and cell number.");
+      setStatus("error");
+      return;
+    }
+    if (!phoneLooksOk(form.phone)) {
+      setErrorMsg("Please check your cell number (10 digits).");
       setStatus("error");
       return;
     }
@@ -64,6 +75,7 @@ const SignupForm = ({ ev, mode, setMode }: { ev: SwsEvent; mode: SignupMode; set
           event_slug: ev.slug,
           first_name: form.firstName.trim(),
           email: form.email.trim(),
+          phone: form.phone.trim(),
           business: form.business.trim(),
           mode,
           consent: true,
@@ -180,6 +192,20 @@ const SignupForm = ({ ev, mode, setMode }: { ev: SwsEvent; mode: SignupMode; set
           />
         </label>
       </div>
+      <label className="block">
+        <span className="sr-only">Cell number</span>
+        <input
+          type="tel"
+          placeholder="Cell number"
+          value={form.phone}
+          onChange={update("phone")}
+          className={inputClass}
+          autoComplete="tel"
+          inputMode="tel"
+          required
+          maxLength={20}
+        />
+      </label>
       <label className="block">
         <span className="sr-only">Business name (optional)</span>
         <input
