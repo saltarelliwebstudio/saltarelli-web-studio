@@ -231,7 +231,7 @@ const Index = () => {
                   <ShieldCheck className="text-primary shrink-0 mt-0.5" size={20} aria-hidden="true" />
                   <p className="text-sm text-foreground/80 leading-relaxed">
                     <span className="font-semibold text-foreground">60-day money-back guarantee.</span>{" "}
-                    If you're not happy in the first 60 days, you get your money back.
+                    If you're not happy in the first 60 days, you get your monthly fees back. Setup isn't refundable.
                     Not one client has ever asked for a refund.
                   </p>
                 </div>
