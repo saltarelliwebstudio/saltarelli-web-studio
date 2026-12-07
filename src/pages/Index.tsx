@@ -217,20 +217,34 @@ const Index = () => {
                 </Button>
               </motion.div>
 
-              <motion.p
+              <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.6, delay: 0.7 }}
-                className="mt-5 text-sm text-foreground/70 px-4"
+                className="mt-5 px-4 flex flex-col items-center gap-3"
               >
-                Month to month. If you're not satisfied inside the first 60 days, you get your money back.
-                <span className="block sm:inline sm:ml-1">
-                  Or call{" "}
-                  <a href={TELEPHONE_HREF} className="text-primary font-semibold hover:underline whitespace-nowrap">
-                    {TELEPHONE_DISPLAY}
-                  </a>
-                </span>
-              </motion.p>
+                {/* Guarantee line, copy approved by Adam 2026-12-07. */}
+                <div
+                  id="guarantee-line"
+                  className="inline-flex items-start gap-3 rounded-xl border border-primary/30 bg-card/50 backdrop-blur-sm px-4 py-3 text-left max-w-xl"
+                >
+                  <ShieldCheck className="text-primary shrink-0 mt-0.5" size={20} aria-hidden="true" />
+                  <p className="text-sm text-foreground/80 leading-relaxed">
+                    <span className="font-semibold text-foreground">60-day money-back guarantee.</span>{" "}
+                    If you're not happy in the first 60 days, you get your money back.
+                    Not one client has ever asked for a refund.
+                  </p>
+                </div>
+                <p className="text-sm text-foreground/70">
+                  Month to month.
+                  <span className="block sm:inline sm:ml-1">
+                    Or call{" "}
+                    <a href={TELEPHONE_HREF} className="text-primary font-semibold hover:underline whitespace-nowrap">
+                      {TELEPHONE_DISPLAY}
+                    </a>
+                  </span>
+                </p>
+              </motion.div>
 
             </div>
           </div>
