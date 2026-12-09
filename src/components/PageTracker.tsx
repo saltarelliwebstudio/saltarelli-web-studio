@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
-import { trackPhoneClick } from "@/lib/analytics";
+import { metaTrack, trackPhoneClick } from "@/lib/analytics";
 import { getEntrySource } from "@/lib/attribution";
 
 const SUPABASE_URL = "https://veyhxazlqekiweynjxhf.supabase.co";
@@ -62,7 +62,12 @@ export function PageTracker() {
   const heartbeatSent = useRef(new Set<number>());
 
   // Track page view on route change
+  // Meta Pixel: index.html fires the first PageView; fire one per later SPA route change.
+  const firstRoute = useRef(true);
+
   useEffect(() => {
+    if (firstRoute.current) firstRoute.current = false;
+    else metaTrack("PageView");
     trackPageView(location.pathname);
     pageLoadTime.current = Date.now();
     trackedSections.current.clear();

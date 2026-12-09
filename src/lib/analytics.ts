@@ -6,8 +6,18 @@ import { isBookingUrl } from "@/lib/attribution";
 declare global {
   interface Window {
     gtag?: (...args: unknown[]) => void;
+    fbq?: (...args: unknown[]) => void;
   }
 }
+
+/** Meta Pixel event (base code + PageView live in index.html). No-op if the pixel is blocked. */
+export const metaTrack = (event: string, params?: Record<string, unknown>): void => {
+  try {
+    if (typeof window !== "undefined" && window.fbq) window.fbq("track", event, params ?? {});
+  } catch {
+    /* never let ad tracking break a form */
+  }
+};
 
 /**
  * Tracks a button click event in Google Analytics + Supabase
@@ -58,6 +68,9 @@ export const trackFormLead = (method: string): void => {
     window.gtag("event", "form_submit", params);
     window.gtag("event", "generate_lead", params);
   }
+  // Meta: every form lead = Lead; event RSVPs also = CompleteRegistration (what webinar ads optimise for).
+  metaTrack("Lead", { content_name: method });
+  if (method.startsWith("event_signup")) metaTrack("CompleteRegistration", { content_name: method });
   trackEvent("form_lead", { method });
 };
 
@@ -74,5 +87,6 @@ export const trackPhoneClick = (href: string): void => {
       page_location: window.location.pathname,
     });
   }
+  metaTrack("Contact", { content_name: "phone_click" });
   trackEvent("phone_click", { href });
 };

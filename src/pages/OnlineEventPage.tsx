@@ -405,6 +405,17 @@ const OnlineEventPage = ({ ev }: { ev: SwsEvent }) => {
                 {ev.title}
               </h1>
 
+              {/* Phones (96% of ad traffic) land with the form below the fold: one big CTA up top. */}
+              {!past && doneName === null && (
+                <a
+                  href="#signup"
+                  onClick={() => trackButtonClick(`event_${ev.slug}_mobile_top_cta`, "Save my free spot", "#signup")}
+                  className="lg:hidden flex items-center justify-center w-full rounded-xl bg-primary text-primary-foreground font-bold text-lg py-4 mb-6 shadow-lg shadow-primary/30"
+                >
+                  Save my free spot ↓
+                </a>
+              )}
+
               <div className="mb-6">
                 <HeroGraphic ev={ev} />
               </div>
