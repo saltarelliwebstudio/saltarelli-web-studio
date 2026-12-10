@@ -86,7 +86,7 @@ const GetFoundScore = () => {
         <div className="fixed inset-0 bg-mesh pointer-events-none z-0" />
         <Header />
 
-        <main className="relative z-10 flex-1 px-4 md:px-6 pt-32 pb-20">
+        <main className="relative z-10 flex-1 px-4 md:px-6 pt-24 md:pt-32 pb-20">
           {/* The intro is two columns on md+ (glass render left, start card right);
               every quiz step after it stays in the narrow single column. */}
           <div className={`container mx-auto ${step === "intro" ? "max-w-5xl" : "max-w-2xl"}`}>
@@ -99,11 +99,11 @@ const GetFoundScore = () => {
                   width={700}
                   height={700}
                   decoding="async"
-                  className="w-full max-w-[220px] md:max-w-[440px] h-auto object-contain drop-shadow-[0_20px_60px_rgba(168,85,247,0.35)]"
+                  className="w-full max-w-[120px] md:max-w-[440px] h-auto object-contain drop-shadow-[0_20px_60px_rgba(168,85,247,0.35)]"
                 />
               </div>
               <div className="glass-strong rounded-2xl border border-primary/30 shadow-glow p-6 md:p-10">
-                <span className="w-12 h-12 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center mb-5">
+                <span className="hidden md:flex w-12 h-12 rounded-xl bg-primary/15 border border-primary/30 items-center justify-center mb-5">
                   <Gauge className="w-6 h-6 text-primary" />
                 </span>
                 <h1 className="font-heading text-3xl md:text-4xl font-bold mb-4">What's your Get Found Score?</h1>
@@ -111,7 +111,7 @@ const GetFoundScore = () => {
                   Ten quick questions about how customers find you, reach you, and pick you. You get a
                   score out of 100 and the three gaps costing you the most calls.
                 </p>
-                <p className="text-muted-foreground leading-relaxed mb-8">Takes about two minutes. Tap an answer to move on.</p>
+                <p className="text-muted-foreground leading-relaxed mb-6 md:mb-8">Takes about two minutes. Tap an answer to move on.</p>
                 <Button size="lg" className="w-full sm:w-auto" onClick={start}>
                   Start the check <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
