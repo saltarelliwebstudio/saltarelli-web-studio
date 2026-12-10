@@ -56,6 +56,15 @@ export interface SwsEvent {
   /** Optional poster image (path under /public) for the online page's hero
    *  graphic. Unset = the built-in branded graphic block. */
   poster?: string;
+  /** Poster pixel size [width, height]. Unset = 1600x900 (16:9). A portrait
+   *  poster (taller than wide) is shown uncropped at a narrower width. */
+  posterSize?: [number, number];
+  /** Small print under the in-person signup form (e.g. the host gets the
+   *  guest list). In-person mode only. */
+  inPersonNote?: string;
+  /** false = no AI Operator Kit for this event: in-person consent uses the
+   *  generic reminders line. Mirrors EVENT_EXTRAS[slug].kit in the Hub. */
+  kit?: boolean;
 }
 
 /** Where the webinar CTA sends people (book a call). */
@@ -149,6 +158,41 @@ export const EVENTS: SwsEvent[] = [
     poster: "/events/get-found-google-dec-2026-poster.jpg",
     free: true,
   },
+  {
+    // Adam 12/9-12/10: Session 2. Registration is OUR form only (no Eventbrite),
+    // for both the room and the livestream. Needs the Hub `events` row flipped
+    // public + rsvp_open (row exists as a draft) or the form answers
+    // "That event isn't open for signups."
+    slug: "get-found-first-jan-2027",
+    series: "Niagara AI Advancement Programme, Session 2",
+    title: "Get Found First: Marketing Your Business on Google + AI in 2027",
+    start: "2027-01-14T11:30:00-05:00",
+    end: "2027-01-14T13:00:00-05:00",
+    venue: "Niagara Falls Rankin Innovation Hub",
+    address: "4551 Zimmerman Ave, Niagara Falls, ON",
+    summary:
+      "A free session for Niagara business owners, in the room or on the livestream. How customers find a local business on Google and in AI search in 2027, and what you can fix the same day.",
+    bullets: [
+      "How Google picks the 3 businesses that show up on the map.",
+      "How ChatGPT and other AI search tools decide which local business to recommend.",
+      "Quick fixes you can make on your own business the same day.",
+    ],
+    eventbriteUrl: "",
+    livestream: true,
+    image: "/adam-headshot.jpg",
+    audience: [
+      "Niagara business owners who want more customers to find them on Google and in AI search.",
+      "Trades, health, service and retail. No tech background needed. Bring your phone and your questions.",
+    ],
+    // Parking not confirmed with the Hub yet: no parking line until it is.
+    // Adam's approved poster B. A .webp twin sits next to it.
+    poster: "/events/get-found-first-jan-2027-poster.jpg",
+    posterSize: [1122, 1402],
+    kit: false,
+    inPersonNote:
+      "Your name and business are shared with the Niagara Falls Innovation Hub, our host, for the guest list.",
+    free: true,
+  },
 ];
 
 /**
@@ -164,6 +208,18 @@ export const CONSENT_TEXT: Record<SignupMode, string> = {
 };
 
 /**
+ * In-person wording for events without the AI Operator Kit (`kit: false`).
+ * Must match CONSENT_TEXT_GENERIC_IN_PERSON in the Hub's
+ * supabase/functions/_shared/event_signup.ts.
+ */
+export const CONSENT_TEXT_GENERIC_IN_PERSON =
+  "Yes, email me event reminders plus tips from Saltarelli Web Studio. Unsubscribe anytime.";
+
+/** The checkbox label for this event + mode (same rule as the Hub's consentTextFor). */
+export const consentLabel = (ev: SwsEvent, mode: SignupMode): string =>
+  mode === "in_person" && ev.kit === false ? CONSENT_TEXT_GENERIC_IN_PERSON : CONSENT_TEXT[mode];
+
+/**
  * Online-only events (Google Meet): one line covering the email AND the two reminder
  * texts. Must match CONSENT_TEXT_ONLINE in the Hub's
  * supabase/functions/_shared/event_signup.ts.
@@ -172,6 +228,16 @@ export const CONSENT_TEXT_ONLINE =
   "Yes, also send me tips from Saltarelli Web Studio. Unsubscribe anytime.";
 
 const TZ = "America/Toronto";
+
+/** Poster [width, height]; 1600x900 when not set. */
+export const posterSize = (ev: SwsEvent): [number, number] => ev.posterSize ?? [1600, 900];
+/** Taller than wide (e.g. a 4:5 social poster): show it whole, never crop to 16:9. */
+export const isPortraitPoster = (ev: SwsEvent): boolean => {
+  const [w, h] = posterSize(ev);
+  return h > w;
+};
+/** Seats are booked on our own form (no venue Eventbrite). */
+export const seatsOnOurForm = (ev: SwsEvent): boolean => !ev.online && !ev.eventbriteUrl.trim();
 
 export const eventPath = (ev: SwsEvent) => `/events/${ev.slug}`;
 export const getEvent = (slug: string | undefined) => EVENTS.find((e) => e.slug === slug);

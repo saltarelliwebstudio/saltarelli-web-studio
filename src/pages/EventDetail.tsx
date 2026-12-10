@@ -15,13 +15,16 @@ import { trackButtonClick, trackFormLead } from "@/lib/analytics";
 import { supabase } from "@/integrations/supabase/client";
 import { SITE_URL, businessSchema } from "@/lib/schema";
 import {
-  CONSENT_TEXT,
+  consentLabel,
   eventPath,
   eventSchema,
   formatEventDay,
   formatEventTime,
   getEvent,
   isPast,
+  isPortraitPoster,
+  posterSize,
+  seatsOnOurForm,
   type SignupMode,
   type SwsEvent,
 } from "@/lib/events";
@@ -46,19 +49,24 @@ const SignupForm = ({ ev, mode, setMode }: { ev: SwsEvent; mode: SignupMode; set
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
+  // No Eventbrite: this form IS the seat booking (Jan 2027 on).
+  const ownSeats = seatsOnOurForm(ev);
+  // Standing rule (Adam 12/3): in person = cell number required. Livestream on
+  // our own form = optional. Eventbrite events kept it required in both modes.
+  const phoneRequired = mode === "in_person" || !ownSeats;
 
   const update = (field: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [field]: e.target.value }));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.firstName.trim() || !form.email.trim() || !form.phone.trim()) {
-      setErrorMsg("Please add your first name, email and cell number.");
+    if (!form.firstName.trim() || !form.email.trim() || (phoneRequired && !form.phone.trim())) {
+      setErrorMsg(phoneRequired ? "Please add your first name, email and cell number." : "Please add your first name and email.");
       setStatus("error");
       return;
     }
-    if (!phoneLooksOk(form.phone)) {
-      setErrorMsg("Please check your cell number (10 digits).");
+    if (form.phone.trim() && !phoneLooksOk(form.phone)) {
+      setErrorMsg(phoneRequired ? "Please check your cell number (10 digits)." : "Please check your cell number (10 digits), or leave it blank.");
       setStatus("error");
       return;
     }
@@ -98,9 +106,11 @@ const SignupForm = ({ ev, mode, setMode }: { ev: SwsEvent; mode: SignupMode; set
         <p className="text-muted-foreground">
           {mode === "livestream"
             ? "Check your email, your livestream link is on its way. (Check Promotions if you don't see it.)"
+            : ownSeats
+            ? "Your seat is saved and your confirmation is on its way. (Check Promotions if you don't see it.)"
             : "Your confirmation and the AI Operator Kit are on their way."}
         </p>
-        {mode === "in_person" && (
+        {mode === "in_person" && !ownSeats && ev.eventbriteUrl && (
           <p className="text-sm text-muted-foreground mt-4">
             Seats are booked on Eventbrite.{" "}
             <TrackedExternalLink
@@ -133,11 +143,13 @@ const SignupForm = ({ ev, mode, setMode }: { ev: SwsEvent; mode: SignupMode; set
     >
       <div>
         <h3 id="signup-heading" className="font-heading text-2xl font-bold">
-          {mode === "livestream" ? "Get the livestream link" : "Get the AI Operator Kit + reminders"}
+          {mode === "livestream" ? "Get the livestream link" : ownSeats ? "Save your seat" : "Get the AI Operator Kit + reminders"}
         </h3>
         <p className="text-sm text-muted-foreground mt-1">
           {mode === "livestream"
             ? "Free. We'll email you the link right away."
+            : ownSeats
+            ? "Free. This form is your registration. We'll email your confirmation right away."
             : "Free. Your seat itself is booked on Eventbrite."}
         </p>
       </div>
@@ -189,16 +201,17 @@ const SignupForm = ({ ev, mode, setMode }: { ev: SwsEvent; mode: SignupMode; set
         </label>
       </div>
       <label className="block">
-        <span className="sr-only">Cell number</span>
+        <span className="sr-only">{phoneRequired ? "Cell number" : "Cell number (optional)"}</span>
         <input
           type="tel"
-          placeholder="Cell number"
+          placeholder={phoneRequired ? "Cell number *" : "Cell number (optional)"}
           value={form.phone}
           onChange={update("phone")}
           className={inputClass}
           autoComplete="tel"
           inputMode="tel"
-          required
+          required={phoneRequired}
+          aria-required={phoneRequired}
           maxLength={20}
         />
       </label>
@@ -244,7 +257,7 @@ const SignupForm = ({ ev, mode, setMode }: { ev: SwsEvent; mode: SignupMode; set
           onChange={(e) => setConsent(e.target.checked)}
           className="mt-1 h-5 w-5 shrink-0 rounded accent-[#FF8519] cursor-pointer"
         />
-        <span className="text-sm text-foreground/85 leading-relaxed">{CONSENT_TEXT[mode]}</span>
+        <span className="text-sm text-foreground/85 leading-relaxed">{consentLabel(ev, mode)}</span>
       </label>
 
       {status === "error" && (
@@ -254,8 +267,19 @@ const SignupForm = ({ ev, mode, setMode }: { ev: SwsEvent; mode: SignupMode; set
       )}
 
       <Button type="submit" size="lg" className="w-full min-h-[48px]" disabled={status === "submitting"}>
-        {status === "submitting" ? "Saving your spot…" : mode === "livestream" ? "Send me the link" : "Send me the kit"}
+        {status === "submitting"
+          ? "Saving your spot…"
+          : mode === "livestream"
+          ? "Send me the link"
+          : ownSeats
+          ? "Save my seat"
+          : "Send me the kit"}
       </Button>
+      {mode === "in_person" && ev.inPersonNote && (
+        <p className="text-xs text-muted-foreground text-center" data-testid="in-person-note">
+          {ev.inPersonNote}
+        </p>
+      )}
       <p className="text-xs text-muted-foreground text-center">
         Saltarelli Web Studio, Niagara Region, Ontario. See our{" "}
         <TrackedLink to="/privacy" trackingLabel="event_form_privacy" className="underline underline-offset-2">
@@ -283,12 +307,17 @@ const Panel = ({ className, children }: { className?: string; children: React.Re
 const EventDetail = () => {
   const { slug } = useParams();
   const ev = getEvent(slug);
-  const [mode, setMode] = useState<SignupMode>("livestream");
+  // Our own form books the seat: open it on "in person" (the room is the event).
+  const [mode, setMode] = useState<SignupMode>(ev && seatsOnOurForm(ev) ? "in_person" : "livestream");
   const past = useMemo(() => (ev ? isPast(ev) : false), [ev]);
 
   if (!ev) return <NotFound />;
   // Online-only events (Google Meet): the simple 3-field page, no venue / Eventbrite.
   if (ev.online) return <OnlineEventPage ev={ev} />;
+
+  const ownSeats = seatsOnOurForm(ev);
+  const portrait = isPortraitPoster(ev);
+  const [posterW, posterH] = posterSize(ev);
 
   const goToForm = (m: SignupMode) => {
     setMode(m);
@@ -303,6 +332,7 @@ const EventDetail = () => {
         title={`${ev.title}: Free AI Workshop`}
         description={`${ev.series}. ${formatEventDay(ev, "short")}, ${formatEventTime(ev)} at ${ev.venue}, or watch the free livestream. ${ev.summary}`}
         type="article"
+        image={ev.poster ? `${SITE_URL}${ev.poster}` : undefined}
         schema={[businessSchema, eventSchema(ev, SITE_URL)]}
       />
       <div className="min-h-screen bg-background text-foreground relative flex flex-col overflow-x-hidden">
@@ -321,6 +351,28 @@ const EventDetail = () => {
             <h1 className="font-heading text-[2.15rem] leading-[1.08] md:text-5xl font-bold tracking-tight mb-5 text-balance">
               {ev.title}
             </h1>
+
+            {ev.poster && (
+              <div
+                className={cn(
+                  "rounded-2xl p-[2px] shadow-[0_0_40px_rgba(174,58,236,0.35)] mb-6",
+                  portrait && "max-w-[340px] sm:max-w-sm mx-auto",
+                )}
+                style={{ backgroundImage: BRAND_GRADIENT }}
+              >
+                <picture>
+                  <source srcSet={ev.poster.replace(/\.jpe?g$/i, ".webp")} type="image/webp" />
+                  <img
+                    src={ev.poster}
+                    alt={`${ev.title}. ${formatEventDay(ev, "short")}, ${formatEventTime(ev)}.`}
+                    width={posterW}
+                    height={posterH}
+                    className={cn("block w-full h-auto rounded-[14px]", !portrait && "aspect-video object-cover")}
+                    loading="eager"
+                  />
+                </picture>
+              </div>
+            )}
 
             <ul className="space-y-2 text-foreground/90 text-base mb-7">
               <li className="flex items-start gap-3">
@@ -350,6 +402,22 @@ const EventDetail = () => {
             ) : (
               <div className="mb-10">
                 <div className={`grid gap-3 ${ev.livestream ? "sm:grid-cols-2" : ""}`}>
+                  {ownSeats ? (
+                    <button
+                      type="button"
+                      onClick={() => goToForm("in_person")}
+                      className="flex flex-col items-center justify-center min-h-[64px] px-5 py-3 rounded-2xl font-heading font-bold text-white text-lg shadow-[0_0_24px_rgba(255,133,25,0.35)] hover:brightness-110 transition"
+                      style={{ backgroundImage: BRAND_GRADIENT }}
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <Ticket size={20} />
+                        Reserve my seat
+                      </span>
+                      <span className="text-xs font-medium text-white/85">
+                        Free, in person{ev.seats ? ` · ${ev.seats} seats` : ""}
+                      </span>
+                    </button>
+                  ) : (
                   <TrackedExternalLink
                     href={ev.eventbriteUrl}
                     target="_blank"
@@ -366,6 +434,7 @@ const EventDetail = () => {
                       Free, in person{ev.seats ? ` · ${ev.seats} seats` : ""}
                     </span>
                   </TrackedExternalLink>
+                  )}
                   {ev.livestream && (
                     <button
                       type="button"
@@ -380,13 +449,15 @@ const EventDetail = () => {
                     </button>
                   )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => goToForm("in_person")}
-                  className="mt-2 w-full text-center text-sm text-primary font-semibold underline underline-offset-4 min-h-[44px]"
-                >
-                  In person? Get the free kit + reminders
-                </button>
+                {!ownSeats && (
+                  <button
+                    type="button"
+                    onClick={() => goToForm("in_person")}
+                    className="mt-2 w-full text-center text-sm text-primary font-semibold underline underline-offset-4 min-h-[44px]"
+                  >
+                    In person? Get the free kit + reminders
+                  </button>
+                )}
               </div>
             )}
 

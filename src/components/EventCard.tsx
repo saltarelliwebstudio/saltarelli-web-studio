@@ -3,7 +3,7 @@ import { ArrowRight, CalendarDays, MapPin, PlayCircle, Radio, Video } from "luci
 import { TrackedLink } from "@/components/TrackedLink";
 import { TrackedExternalLink } from "@/components/TrackedExternalLink";
 import { getEventNow, isPrerendering } from "@/lib/liveSession";
-import { eventPath, formatEventDay, formatEventTime, getNextEvent, isLiveWindow, type SwsEvent } from "@/lib/events";
+import { eventPath, formatEventDay, formatEventTime, getNextEvent, isLiveWindow, isPortraitPoster, posterSize, type SwsEvent } from "@/lib/events";
 
 const BRAND_GRADIENT = "linear-gradient(90deg, #FF8519, #AE3AEC)";
 
@@ -39,15 +39,15 @@ export const EventCardBody = ({
     >
       <div className="rounded-2xl bg-card p-6 md:p-10 text-left">
         {ev.poster && !past && (
-          <picture className="block mb-6 md:mb-8">
+          <picture className={`block mb-6 md:mb-8 ${isPortraitPoster(ev) ? "max-w-[300px] sm:max-w-xs mx-auto" : ""}`}>
             <source srcSet={ev.poster.replace(/\.jpe?g$/i, ".webp")} type="image/webp" />
             <img
               src={ev.poster}
               alt={ev.title}
-              width={1600}
-              height={900}
+              width={posterSize(ev)[0]}
+              height={posterSize(ev)[1]}
               loading="lazy"
-              className="block w-full h-auto aspect-video object-cover rounded-xl"
+              className={`block w-full h-auto rounded-xl ${isPortraitPoster(ev) ? "" : "aspect-video object-cover"}`}
             />
           </picture>
         )}
