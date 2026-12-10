@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { getCountdownParts, getEventNow, isPrerendering } from "@/lib/liveSession";
 import { formatEventDay, formatEventStartTime, getLiveWindowEvent, getNextEvent } from "@/lib/events";
 import { TrackedLink } from "@/components/TrackedLink";
@@ -26,6 +27,7 @@ export const AnnouncementBanner = () => {
   const [mounted, setMounted] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
   const barRef = useRef<HTMLDivElement>(null);
+  const { pathname } = useLocation();
 
   useEffect(() => {
     if (isPrerendering()) return;
@@ -40,7 +42,12 @@ export const AnnouncementBanner = () => {
   // Event-day "watch live" mode wins over the countdown (src/lib/events.ts
   // liveUrl + liveUntil). Hides itself at liveUntil.
   const liveEv = now ? getLiveWindowEvent(now) : undefined;
-  const visible = mounted && now !== null && (ev !== undefined || liveEv !== undefined);
+  // No event coming up -> the bar promotes the ONE lead magnet instead (Adam
+  // 2026-12-10: Get Found Score only, 90 days; swap the webinar bar for a
+  // Score bar after the Dec 12 webinar). Hidden on /score itself. When a new
+  // event is added to src/lib/events.ts, its countdown takes the bar back.
+  const scoreBar = ev === undefined && liveEv === undefined && !pathname.startsWith("/score");
+  const visible = mounted && now !== null && (ev !== undefined || liveEv !== undefined || scoreBar);
 
   // The header and page offset by --banner-height. The bar is one line on
   // desktop and two on mobile, so measure it rather than hard-coding a height.
@@ -62,6 +69,37 @@ export const AnnouncementBanner = () => {
   }, [visible]);
 
   if (!visible || !now) return null;
+
+  if (!ev && !liveEv) {
+    return (
+      <div
+        ref={barRef}
+        role="region"
+        aria-label="Free Get Found Score"
+        className="fixed top-0 left-0 right-0 z-[60] text-white border-b border-white/10"
+        style={{
+          backgroundColor: "hsl(var(--background))",
+          backgroundImage: "linear-gradient(90deg, rgba(255,133,25,0.22), rgba(174,58,236,0.22))",
+        }}
+      >
+        <div className="absolute inset-x-0 bottom-0 h-px" style={{ backgroundImage: BRAND_GRADIENT }} aria-hidden="true" />
+        <div className="container mx-auto px-4 md:px-6 py-1.5 flex items-center justify-center gap-3">
+          <p className="text-xs min-[375px]:text-[13px] sm:text-sm font-heading font-semibold leading-tight">
+            <span className="hidden sm:inline mr-1.5" aria-hidden="true">🔍</span>
+            How easy is your business to find? Free 2-minute Get Found Score
+          </p>
+          <TrackedLink
+            to="/score?src=banner"
+            trackingLabel="score_banner"
+            className="relative flex-shrink-0 inline-flex items-center justify-center h-8 px-3.5 rounded-full text-xs sm:text-sm font-heading font-bold text-white whitespace-nowrap shadow-[0_0_16px_rgba(255,133,25,0.35)] hover:brightness-110 transition before:absolute before:content-[''] before:-inset-y-1.5 before:-inset-x-1"
+            style={{ backgroundImage: BRAND_GRADIENT }}
+          >
+            Get my score
+          </TrackedLink>
+        </div>
+      </div>
+    );
+  }
 
   if (liveEv) {
     const t = now.getTime();
