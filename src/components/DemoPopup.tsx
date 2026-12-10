@@ -7,6 +7,7 @@ import { WatchPageLink } from "@/components/WatchPageCta";
 import { trackEvent } from "@/components/PageTracker";
 import { useChatOpen } from "@/lib/chatOpenStore";
 import { GOOGLE_REVIEW_COUNT, GOOGLE_RATING } from "@/data/googleReviews";
+import { isEventDetailPath } from "@/lib/eventPage";
 
 /**
  * Exit-intent booking popup for the Free Website Demo.
@@ -60,7 +61,8 @@ export const DemoPopup = () => {
   // restarting the clock on every navigation would mean they never see it.
   const startedAtRef = useRef<number | null>(null);
 
-  const suppressed = SUPPRESSED_PATHS.includes(pathname);
+  // Event pages: the RSVP form is the only action, never interrupt it (Adam 12/10).
+  const suppressed = SUPPRESSED_PATHS.includes(pathname) || isEventDetailPath(pathname);
 
   const markSeen = () => {
     try {
@@ -170,7 +172,7 @@ export const DemoPopup = () => {
   const closeAfterCta = () => setIsOpen(false);
 
   return (
-    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
+    <Dialog open={isOpen && !suppressed} onOpenChange={handleOpenChange}>
       {/*
         `block` overrides DialogContent's `grid`: a position:sticky child of a
         grid container sticks only within its own grid row, so the close bar

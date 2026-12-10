@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { TrackedExternalLink } from "@/components/TrackedExternalLink";
 import { TrackedLink } from "@/components/TrackedLink";
 import { trackButtonClick, trackFormLead } from "@/lib/analytics";
+import { trackEvent } from "@/components/PageTracker";
 import { supabase } from "@/integrations/supabase/client";
 import { SITE_URL, businessSchema } from "@/lib/schema";
 import { buildIcs, googleCalendarUrl } from "@/lib/calendar";
@@ -23,12 +24,15 @@ import { errorMessage, readUtm } from "@/lib/signup";
 
 /**
  * Online-only event page (Google Meet webinar). Adam 12/4: "as simple as possible".
- * What / when / one form (first name, email, phone) -> thank-you with
- * "Add to my calendar" (Google link + .ics for Apple/Outlook).
+ * What / when / one form (first name, email, optional phone) -> thank-you
+ * with "Add to my calendar" (Google link + .ics for Apple/Outlook).
  *
  * Posts to the Hub's event-signup function as mode "livestream"; the Hub
- * resolves the slug from its `events` table, sends the branded confirmation
- * and requires the phone (online-only events) for the reminder texts.
+ * resolves the slug from its `events` table and sends the confirmation with
+ * the Meet link. Adam 12/10: only name + email are required. Phone is
+ * optional (given = they asked for the text reminder). The tips checkbox is
+ * optional: unticked still gets the confirmation + Meet link (transactional),
+ * just no marketing.
  */
 
 const BRAND_GRADIENT = "linear-gradient(90deg, #FF8519, #AE3AEC)";
@@ -189,7 +193,7 @@ const AddToCalendar = ({ ev }: { ev: SwsEvent }) => (
   </div>
 );
 
-const ThankYou = ({ ev, firstName }: { ev: SwsEvent; firstName: string }) => (
+const ThankYou = ({ ev, firstName, texted }: { ev: SwsEvent; firstName: string; texted: boolean }) => (
   <div className="glass-strong rounded-2xl border border-primary/30 shadow-glow p-6 md:p-8" role="status">
     <div className="text-center mb-6">
       <CheckCircle2 className="w-11 h-11 text-primary mx-auto mb-3" />
@@ -207,10 +211,12 @@ const ThankYou = ({ ev, firstName }: { ev: SwsEvent; firstName: string }) => (
         <Video size={18} className="text-primary mt-0.5 shrink-0" />
         <span>Your confirmation email with the Google Meet link is on its way. (Check Promotions if you don't see it.)</span>
       </li>
-      <li className="flex items-start gap-3">
-        <MessageSquareText size={18} className="text-primary mt-0.5 shrink-0" />
-        <span>We'll text you a reminder the day before and 1 hour before.</span>
-      </li>
+      {texted && (
+        <li className="flex items-start gap-3">
+          <MessageSquareText size={18} className="text-primary mt-0.5 shrink-0" />
+          <span>We'll text you a reminder the day before and 1 hour before.</span>
+        </li>
+      )}
       {ev.hook && (
         <li className="flex items-start gap-3">
           <Gift size={18} className="text-primary mt-0.5 shrink-0" />
@@ -221,7 +227,7 @@ const ThankYou = ({ ev, firstName }: { ev: SwsEvent; firstName: string }) => (
   </div>
 );
 
-const SignupForm = ({ ev, onDone }: { ev: SwsEvent; onDone: (firstName: string) => void }) => {
+const SignupForm = ({ ev, onDone }: { ev: SwsEvent; onDone: (r: { firstName: string; texted: boolean }) => void }) => {
   const [form, setForm] = useState({ firstName: "", email: "", phone: "", hp: "" });
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -232,16 +238,19 @@ const SignupForm = ({ ev, onDone }: { ev: SwsEvent; onDone: (firstName: string) 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.firstName.trim() || !form.email.trim() || !form.phone.trim()) {
-      setErrorMsg("Please add your first name, email and phone.");
+    // Every block is logged (site_events "event_form_error") so a form that
+    // stops people is visible in the data instead of looking like no interest.
+    const block = (reason: string, msg: string) => {
+      setErrorMsg(msg);
+      trackEvent("event_form_error", { slug: ev.slug, reason });
+    };
+    if (!form.firstName.trim() || !form.email.trim()) {
+      block("missing_name_or_email", "Please add your first name and email.");
       return;
     }
-    if (!phoneLooksOk(form.phone)) {
-      setErrorMsg("Please check your phone number (10 digits).");
-      return;
-    }
-    if (!consent) {
-      setErrorMsg("Please tick the box so we can send you the link and reminders.");
+    const phone = form.phone.trim();
+    if (phone && !phoneLooksOk(phone)) {
+      block("bad_phone", "Please check your phone number (10 digits), or leave it blank.");
       return;
     }
     setBusy(true);
@@ -252,9 +261,9 @@ const SignupForm = ({ ev, onDone }: { ev: SwsEvent; onDone: (firstName: string) 
           event_slug: ev.slug,
           first_name: form.firstName.trim(),
           email: form.email.trim(),
-          phone: form.phone.trim(),
+          phone,
           mode: "livestream",
-          consent: true,
+          consent,
           company_website: form.hp,
           source: "saltarelliwebstudio.ca",
           utm: readUtm(),
@@ -263,11 +272,12 @@ const SignupForm = ({ ev, onDone }: { ev: SwsEvent; onDone: (firstName: string) 
       const payload = data as { ok?: boolean } | null;
       if (error || !payload?.ok) throw new Error(await errorMessage(error, data));
       trackFormLead("event_signup_online");
-      onDone(form.firstName.trim());
+      onDone({ firstName: form.firstName.trim(), texted: Boolean(phone) });
       // Bring the thank-you card (with the calendar button) into view on phones.
       requestAnimationFrame(() => document.getElementById("signup")?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      const msg = err instanceof Error ? err.message : "Something went wrong. Please try again.";
+      block("server", msg);
     } finally {
       setBusy(false);
     }
@@ -315,16 +325,16 @@ const SignupForm = ({ ev, onDone }: { ev: SwsEvent; onDone: (firstName: string) 
         />
       </label>
       <label className="block">
-        <span className="sr-only">Phone (for the reminder texts)</span>
+        {/* Visible caption: the full wording doesn't fit in a 390px placeholder. */}
+        <span className="block text-xs text-muted-foreground mb-1.5 ml-1">Phone (optional, for a text reminder)</span>
         <input
           type="tel"
-          placeholder="Phone (for the reminder texts)"
+          placeholder="Phone"
           value={form.phone}
           onChange={update("phone")}
           className={inputClass}
           autoComplete="tel"
           inputMode="tel"
-          required
           maxLength={20}
         />
       </label>
@@ -352,7 +362,6 @@ const SignupForm = ({ ev, onDone }: { ev: SwsEvent; onDone: (firstName: string) 
           checked={consent}
           onChange={(e) => setConsent(e.target.checked)}
           className="mt-0.5 h-5 w-5 shrink-0 rounded accent-[#FF8519] cursor-pointer"
-          required
         />
         <span className="text-xs md:text-sm text-foreground/80 leading-snug">{CONSENT_TEXT_ONLINE}</span>
       </label>
@@ -378,7 +387,8 @@ const SignupForm = ({ ev, onDone }: { ev: SwsEvent; onDone: (firstName: string) 
 
 const OnlineEventPage = ({ ev }: { ev: SwsEvent }) => {
   const past = isPast(ev);
-  const [doneName, setDoneName] = useState<string | null>(null);
+  const [done, setDone] = useState<{ firstName: string; texted: boolean } | null>(null);
+  const doneName = done?.firstName ?? null;
 
   return (
     <>
@@ -441,7 +451,7 @@ const OnlineEventPage = ({ ev }: { ev: SwsEvent }) => {
             <div className="lg:sticky lg:top-32">
               {!past && (
                 <section id="signup" className="scroll-mt-40 mb-8">
-                  {doneName !== null ? <ThankYou ev={ev} firstName={doneName} /> : <SignupForm ev={ev} onDone={setDoneName} />}
+                  {done !== null ? <ThankYou ev={ev} firstName={done.firstName} texted={done.texted} /> : <SignupForm ev={ev} onDone={setDone} />}
                 </section>
               )}
 

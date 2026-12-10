@@ -169,7 +169,7 @@ export const CONSENT_TEXT: Record<SignupMode, string> = {
  * supabase/functions/_shared/event_signup.ts.
  */
 export const CONSENT_TEXT_ONLINE =
-  "Yes, email and text me the Google Meet link and reminders, plus tips from Saltarelli Web Studio. Reply STOP to opt out.";
+  "Yes, also send me tips from Saltarelli Web Studio. Unsubscribe anytime.";
 
 const TZ = "America/Toronto";
 

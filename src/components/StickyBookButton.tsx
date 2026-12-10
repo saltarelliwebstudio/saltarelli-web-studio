@@ -7,15 +7,19 @@ import { watchPageUrl } from "@/lib/attribution";
 import { useChatOpen } from "@/lib/chatOpenStore";
 import { useHideFloatingButtons } from "@/lib/fabVisibility";
 import { cn } from "@/lib/utils";
+import { isEventDetailPath } from "@/lib/eventPage";
 
 export const StickyBookButton = () => {
   // Lives outside <Routes>, so subscribe to the route or the booking link keeps
   // the first page's utm_content after in-site navigation.
-  useLocation();
+  const { pathname } = useLocation();
   // Phones only: hide while a form is on screen or a field has focus (lib/fabVisibility.ts).
   const hideForForm = useHideFloatingButtons();
   // The open chat panel covers this corner, so step out of its way.
-  if (useChatOpen()) return null;
+  const chatOpen = useChatOpen();
+  if (chatOpen) return null;
+  // Event pages: the RSVP form is the only action (Adam 12/10).
+  if (isEventDetailPath(pathname)) return null;
 
   return (
     // Desktop (md+): pill to the LEFT of the chat bubble, which owns bottom-6 right-6.

@@ -43,6 +43,11 @@ const BLOCKED_HOSTS = [
   "supabase.co",
   "youtube.com",
   "ytimg.com",
+  // Meta Pixel: without this every build fired ~26 real PageViews from
+  // 127.0.0.1 into the ad dataset and baked fbevents.js + a
+  // signals/config?domain=127.0.0.1 script into every static page.
+  "connect.facebook.net",
+  "facebook.com",
 ];
 
 const MIME = {
@@ -203,6 +208,11 @@ function cleanHtml(html) {
         /<script[^>]*src="[^"]*_vercel\/(?:insights|speed-insights)[^"]*"[^>]*><\/script>/g,
         ""
       )
+      // Script tags the Meta Pixel snippet injects at runtime (fbevents.js,
+      // signals/config). The inline snippet in index.html re-adds them in the
+      // browser; baked copies would load twice. The inline snippet has no
+      // src attribute, so it is untouched.
+      .replace(/<script\b[^>]*\bsrc="https:\/\/connect\.facebook\.net\/[^"]*"[^>]*>\s*<\/script>/g, "")
       // CalendlyEmbed builds embed_domain from window.location.hostname, which
       // during prerender is the local snapshot server. Calendly refuses to paint
       // when it can't verify the framing domain, so a baked 127.0.0.1 would ship

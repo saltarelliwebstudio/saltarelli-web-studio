@@ -62,11 +62,6 @@ const SignupForm = ({ ev, mode, setMode }: { ev: SwsEvent; mode: SignupMode; set
       setStatus("error");
       return;
     }
-    if (!consent) {
-      setErrorMsg("Please tick the box so we're allowed to email you.");
-      setStatus("error");
-      return;
-    }
     setStatus("submitting");
     setErrorMsg("");
     try {
@@ -78,7 +73,8 @@ const SignupForm = ({ ev, mode, setMode }: { ev: SwsEvent; mode: SignupMode; set
           phone: form.phone.trim(),
           business: form.business.trim(),
           mode,
-          consent: true,
+          // Optional (Adam 12/10): unticked still gets the confirmation, no marketing.
+          consent,
           company_website: form.hp,
           source: "saltarelliwebstudio.ca",
           utm: readUtm(),
@@ -247,7 +243,6 @@ const SignupForm = ({ ev, mode, setMode }: { ev: SwsEvent; mode: SignupMode; set
           checked={consent}
           onChange={(e) => setConsent(e.target.checked)}
           className="mt-1 h-5 w-5 shrink-0 rounded accent-[#FF8519] cursor-pointer"
-          required
         />
         <span className="text-sm text-foreground/85 leading-relaxed">{CONSENT_TEXT[mode]}</span>
       </label>

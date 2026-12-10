@@ -1,13 +1,16 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Mail, Phone, Instagram, Facebook, Podcast, Linkedin, Youtube, Twitter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trackButtonClick } from "@/lib/analytics";
 import { CITY_PAGES, GOOGLE_ADS_PAGE, TELEPHONE_HREF, TELEPHONE_DISPLAY } from "@/lib/schema";
 import logo from "@/assets/sws-logo.png";
 import { watchPageUrl } from "@/lib/attribution";
+import { isEventDetailPath } from "@/lib/eventPage";
 
 export const Footer = () => {
+  // Event pages: the RSVP form is the only action (Adam 12/10).
+  const showExpertCta = !isEventDetailPath(useLocation().pathname);
   return (
     <footer className="relative z-20 glass-strong border-t border-border/50 mt-auto">
       <div className="container mx-auto px-5 md:px-6 py-12 md:py-16">
@@ -95,9 +98,11 @@ export const Footer = () => {
                 <span className="text-sm">saltarelliwebstudio@gmail.com</span>
               </a>
               <p className="text-sm text-muted-foreground italic pt-2">Response time: 24-48 hours</p>
+              {showExpertCta && (
               <Button variant="hero" size="sm" className="mt-4 w-full sm:w-auto" asChild>
                 <a href={watchPageUrl("footer_qualify")} target="_blank" rel="noopener noreferrer" onClick={(e) => trackButtonClick("footer_qualify", "Talk to an Expert", e.currentTarget.href)}>Talk to an Expert</a>
               </Button>
+              )}
             </div>
           </div>
         </div>

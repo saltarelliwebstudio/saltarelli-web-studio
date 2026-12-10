@@ -7,11 +7,14 @@ import { trackButtonClick } from "@/lib/analytics";
 import logo from "@/assets/sws-logo.png";
 import { watchPageUrl } from "@/lib/attribution";
 import { TELEPHONE_HREF, TELEPHONE_DISPLAY } from "@/lib/schema";
+import { isEventDetailPath } from "@/lib/eventPage";
 
 export const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
+  // Event pages: the RSVP form is the only action, so no "Talk to an Expert" (Adam 12/10).
+  const showExpertCta = !isEventDetailPath(location.pathname);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -173,12 +176,14 @@ export const Header = () => {
               <Phone size={16} />
               <span className="hidden 2xl:inline text-foreground/80">{TELEPHONE_DISPLAY}</span>
             </a>
+            {showExpertCta && (
             <Button variant="hero" size="sm" asChild className="ml-2">
               <a href={watchPageUrl("header_qualify")} target="_blank" rel="noopener noreferrer" onClick={(e) => trackButtonClick("header_qualify", "Talk to an Expert", e.currentTarget.href)} className="gap-2 inline-flex items-center">
                 <Sparkles size={16} />
                 Talk to an Expert
               </a>
             </Button>
+            )}
           </div>
 
           {/* Mobile: tap-to-call sits next to the menu toggle, always visible. */}
@@ -295,6 +300,7 @@ export const Header = () => {
                   </div>
                   
                   {/* CTA Button */}
+                  {showExpertCta && (
                   <motion.div
                     custom={navLinks.length}
                     variants={linkVariants}
@@ -309,6 +315,7 @@ export const Header = () => {
                       </a>
                     </Button>
                   </motion.div>
+                  )}
                 </div>
               </motion.div>
             </>
