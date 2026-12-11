@@ -59,6 +59,8 @@ export interface SwsEvent {
   /** Poster pixel size [width, height]. Unset = 1600x900 (16:9). A portrait
    *  poster (taller than wide) is shown uncropped at a narrower width. */
   posterSize?: [number, number];
+  /** Room inside the venue (e.g. "Boardroom"). Shown on the poster hero. */
+  room?: string;
   /** Small print under the in-person signup form (e.g. the host gets the
    *  guest list). In-person mode only. */
   inPersonNote?: string;
@@ -170,6 +172,7 @@ export const EVENTS: SwsEvent[] = [
     end: "2027-01-14T13:00:00-05:00",
     venue: "Niagara Falls Rankin Innovation Hub",
     address: "4551 Zimmerman Ave, Niagara Falls, ON",
+    room: "Boardroom",
     summary:
       "A free session for Niagara business owners, in the room or on the livestream. How customers find a local business on Google and in AI search in 2027, and what you can fix the same day.",
     bullets: [

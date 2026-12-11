@@ -22,7 +22,6 @@ import {
   formatEventTime,
   getEvent,
   isPast,
-  isPortraitPoster,
   posterSize,
   seatsOnOurForm,
   type SignupMode,
@@ -35,6 +34,8 @@ import OnlineEventPage from "./OnlineEventPage";
 const BRAND_GRADIENT = "linear-gradient(90deg, #FF8519, #AE3AEC)";
 /** Accordion row: big tap target, no underline-on-hover. */
 const TRIGGER = "min-h-[56px] py-3 text-left font-heading text-base md:text-lg font-bold hover:no-underline";
+const PRIMARY_CTA =
+  "w-full sm:w-auto sm:min-w-[260px] inline-flex flex-col items-center justify-center min-h-[64px] px-8 py-3 rounded-2xl font-heading font-bold text-white text-lg shadow-[0_0_24px_rgba(255,133,25,0.35)] hover:brightness-110 transition";
 const inputClass =
   "w-full rounded-xl bg-white/5 border border-white/15 px-4 py-3 text-foreground placeholder:text-muted-foreground focus:border-primary/60 focus:outline-none transition-colors";
 
@@ -316,8 +317,9 @@ const EventDetail = () => {
   if (ev.online) return <OnlineEventPage ev={ev} />;
 
   const ownSeats = seatsOnOurForm(ev);
-  const portrait = isPortraitPoster(ev);
   const [posterW, posterH] = posterSize(ev);
+  // Poster events get the two-column hero: poster left, all details right.
+  const posterHero = Boolean(ev.poster);
 
   const goToForm = (m: SignupMode) => {
     setMode(m);
@@ -341,6 +343,251 @@ const EventDetail = () => {
         <Header />
 
         <main className="relative z-10 flex-1 px-4 md:px-6 pt-28 md:pt-36 pb-20">
+          {posterHero ? (
+            /* ── Poster events: poster on the left, every detail together on the right ── */
+            <div className="container mx-auto max-w-6xl">
+              <div className="grid gap-7 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-10 lg:gap-14 md:items-start mb-12">
+                <div className="md:sticky md:top-28 w-full max-w-[420px] mx-auto md:max-w-none">
+                  <div
+                    className="rounded-2xl p-[2px] shadow-[0_0_40px_rgba(174,58,236,0.35)]"
+                    style={{ backgroundImage: BRAND_GRADIENT }}
+                  >
+                    <picture>
+                      <source srcSet={ev.poster!.replace(/\.jpe?g$/i, ".webp")} type="image/webp" />
+                      <img
+                        src={ev.poster}
+                        alt={`${ev.title}. ${formatEventDay(ev, "short")}, ${formatEventTime(ev)}.`}
+                        width={posterW}
+                        height={posterH}
+                        className="block w-full h-auto rounded-[14px]"
+                        loading="eager"
+                      />
+                    </picture>
+                  </div>
+                </div>
+
+                <div className="min-w-0" data-testid="event-details">
+                      <span className="inline-flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-3.5 py-1 text-[11px] font-bold tracking-widest uppercase text-primary mb-4">
+                        <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                        {past ? "Past session" : ev.free ? "Free workshop" : "Workshop"}
+                      </span>
+                      <p className="text-sm text-muted-foreground mb-2">{ev.series}</p>
+                      <h1 className="font-heading text-[2.15rem] leading-[1.08] md:text-4xl lg:text-5xl font-bold tracking-tight mb-5 text-balance">
+                        {ev.title}
+                      </h1>
+
+                  <ul className="space-y-3 text-foreground/90 text-base mb-6">
+                    <li className="flex items-start gap-3">
+                      <CalendarDays size={19} className="text-primary mt-0.5 shrink-0" />
+                      <span className="min-w-0">
+                        {formatEventDay(ev)}
+                        <span className="block text-muted-foreground text-sm">{formatEventTime(ev)}</span>
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <MapPin size={19} className="text-primary mt-0.5 shrink-0" />
+                      <span className="min-w-0">
+                        {ev.venue}
+                        <span className="block text-muted-foreground text-sm">{ev.address}</span>
+                        {(ev.room || ev.livestream) && (
+                          <span className="block text-muted-foreground text-sm">
+                            {[ev.room, ev.livestream ? "livestream" : ""].filter(Boolean).join(" + ")}
+                          </span>
+                        )}
+                      </span>
+                    </li>
+                    {ev.free && (
+                      <li className="flex items-start gap-3">
+                        <Ticket size={19} className="text-primary mt-0.5 shrink-0" />
+                        <span className="min-w-0">
+                          Free
+                          <span className="block text-muted-foreground text-sm">
+                            In person{ev.livestream ? " or on the livestream" : ""}
+                          </span>
+                        </span>
+                      </li>
+                    )}
+                  </ul>
+
+                  <ul className="space-y-2.5 mb-7">
+                    {ev.bullets.map((b) => (
+                      <li key={b} className="flex items-start gap-3 text-foreground/85 leading-relaxed">
+                        <CheckCircle2 size={18} className="text-primary mt-1 shrink-0" />
+                        <span className="min-w-0">{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {past ? (
+                    <div className="glass-strong rounded-2xl border border-white/10 p-8 text-center">
+                      <h2 className="font-heading text-2xl font-bold mb-2">This session has wrapped.</h2>
+                      <p className="text-muted-foreground mb-4">See what's coming up next.</p>
+                      <TrackedLink to="/events" trackingLabel={`event_${ev.slug}_past_to_events`} className="text-primary font-semibold underline underline-offset-4">
+                        Upcoming events
+                      </TrackedLink>
+                    </div>
+                  ) : (
+                    <div>
+                      {ownSeats ? (
+                        <button
+                          type="button"
+                          onClick={() => goToForm("in_person")}
+                          className={PRIMARY_CTA}
+                          style={{ backgroundImage: BRAND_GRADIENT }}
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            <Ticket size={20} />
+                            Save my seat
+                          </span>
+                          <span className="text-xs font-medium text-white/85">
+                            Free, in person{ev.seats ? ` · ${ev.seats} seats` : ""}
+                          </span>
+                        </button>
+                      ) : (
+                        <TrackedExternalLink
+                          href={ev.eventbriteUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          trackingLabel={`event_${ev.slug}_eventbrite`}
+                          className={PRIMARY_CTA}
+                          style={{ backgroundImage: BRAND_GRADIENT }}
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            <Ticket size={20} />
+                            Save my seat
+                          </span>
+                          <span className="text-xs font-medium text-white/85">
+                            Free, in person{ev.seats ? ` · ${ev.seats} seats` : ""}
+                          </span>
+                        </TrackedExternalLink>
+                      )}
+                      {ev.livestream && (
+                        <button
+                          type="button"
+                          onClick={() => goToForm("livestream")}
+                          className="mt-2 flex items-center gap-1.5 text-sm text-primary font-semibold underline underline-offset-4 min-h-[44px]"
+                        >
+                          <Radio size={16} />
+                          Can't make it in person? Watch the livestream, free
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="max-w-2xl mx-auto">
+                {/* ── Everything else, folded into dropdowns ── */}
+                <Accordion type="multiple" className="rounded-2xl border border-white/10 bg-card/50 backdrop-blur-sm px-5 mb-12">
+                  {!posterHero && (
+                    <AccordionItem value="leave-with" className="border-white/10">
+                      <AccordionTrigger className={TRIGGER}>What you'll leave with</AccordionTrigger>
+                      <Panel className="text-base">
+                        <ul className="space-y-2.5">
+                          {ev.bullets.map((b) => (
+                            <li key={b} className="flex items-start gap-3 text-foreground/85 leading-relaxed">
+                              <CheckCircle2 size={18} className="text-primary mt-1 shrink-0" />
+                              <span className="min-w-0">{b}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </Panel>
+                    </AccordionItem>
+                  )}
+
+                  {ev.audience && ev.audience.length > 0 && (
+                    <AccordionItem value="who-for" className="border-white/10">
+                      <AccordionTrigger className={TRIGGER}>Who it's for</AccordionTrigger>
+                      <Panel className="text-base">
+                        <ul className="space-y-2 text-foreground/85 leading-relaxed">
+                          {ev.audience.map((a) => (
+                            <li key={a}>{a}</li>
+                          ))}
+                        </ul>
+                      </Panel>
+                    </AccordionItem>
+                  )}
+
+                  <AccordionItem value="where" className="border-white/10">
+                    <AccordionTrigger className={TRIGGER}>Where + parking</AccordionTrigger>
+                    <Panel className="text-base text-foreground/85 leading-relaxed space-y-2">
+                      <p>
+                        <strong className="text-foreground">{ev.venue}</strong>
+                        <br />
+                        {ev.address}
+                      </p>
+                      {ev.parking && <p className="text-muted-foreground">{ev.parking}</p>}
+                      <TrackedExternalLink
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${ev.venue}, ${ev.address}`)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        trackingLabel={`event_${ev.slug}_maps`}
+                        className="inline-flex items-center gap-1.5 text-primary font-semibold underline underline-offset-4 min-h-[44px]"
+                      >
+                        Open in Google Maps
+                        <ExternalLink size={14} />
+                      </TrackedExternalLink>
+                    </Panel>
+                  </AccordionItem>
+
+                  {ev.livestream && (
+                    <AccordionItem value="livestream" className="border-white/10">
+                      <AccordionTrigger className={TRIGGER}>Can't make it in person?</AccordionTrigger>
+                      <Panel className="text-base text-foreground/85 leading-relaxed">
+                        <p className="mb-2">
+                          Watch it live from anywhere, free. Put your name and email in the form below and we'll email you
+                          the link right away.
+                        </p>
+                        {!past && (
+                          <button
+                            type="button"
+                            onClick={() => goToForm("livestream")}
+                            className="inline-flex items-center gap-1.5 text-primary font-semibold underline underline-offset-4 min-h-[44px]"
+                          >
+                            Get the livestream link
+                            <ArrowRight size={16} />
+                          </button>
+                        )}
+                      </Panel>
+                    </AccordionItem>
+                  )}
+
+                  <AccordionItem value="host" className="border-b-0">
+                    <AccordionTrigger className={TRIGGER}>Who's running it</AccordionTrigger>
+                    <Panel className="text-base">
+                      <div className="flex items-start gap-4">
+                        {ev.image && (
+                          <img
+                            src={ev.image}
+                            alt="Adam Saltarelli"
+                            width={64}
+                            height={64}
+                            className="w-16 h-16 rounded-full object-cover border border-primary/30 shrink-0"
+                            loading="lazy"
+                          />
+                        )}
+                        <p className="min-w-0 text-foreground/85 leading-relaxed">
+                          <strong className="text-foreground">Adam Saltarelli</strong>, founder of Saltarelli Web Studio. He
+                          builds websites and AI systems for Niagara businesses and runs his own business on the tools he'll
+                          show you.{" "}
+                          <TrackedLink to="/about" trackingLabel={`event_${ev.slug}_about`} className="text-primary underline underline-offset-4">
+                            More about Adam
+                          </TrackedLink>
+                        </p>
+                      </div>
+                    </Panel>
+                  </AccordionItem>
+                </Accordion>
+
+                {/* ── Signup form ── */}
+                {!past && (
+                  <section id="signup" className="scroll-mt-28">
+                    <SignupForm ev={ev} mode={mode} setMode={setMode} />
+                  </section>
+                )}
+              </div>
+            </div>
+          ) : (
           <div className="container mx-auto max-w-2xl">
             {/* ── Above the fold: what, when, where, and the two choices ── */}
             <span className="inline-flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-3.5 py-1 text-[11px] font-bold tracking-widest uppercase text-primary mb-4">
@@ -351,29 +598,6 @@ const EventDetail = () => {
             <h1 className="font-heading text-[2.15rem] leading-[1.08] md:text-5xl font-bold tracking-tight mb-5 text-balance">
               {ev.title}
             </h1>
-
-            {ev.poster && (
-              <div
-                className={cn(
-                  "rounded-2xl p-[2px] shadow-[0_0_40px_rgba(174,58,236,0.35)] mb-6",
-                  portrait && "max-w-[340px] sm:max-w-sm mx-auto",
-                )}
-                style={{ backgroundImage: BRAND_GRADIENT }}
-              >
-                <picture>
-                  <source srcSet={ev.poster.replace(/\.jpe?g$/i, ".webp")} type="image/webp" />
-                  <img
-                    src={ev.poster}
-                    alt={`${ev.title}. ${formatEventDay(ev, "short")}, ${formatEventTime(ev)}.`}
-                    width={posterW}
-                    height={posterH}
-                    className={cn("block w-full h-auto rounded-[14px]", !portrait && "aspect-video object-cover")}
-                    loading="eager"
-                  />
-                </picture>
-              </div>
-            )}
-
             <ul className="space-y-2 text-foreground/90 text-base mb-7">
               <li className="flex items-start gap-3">
                 <CalendarDays size={19} className="text-primary mt-0.5 shrink-0" />
@@ -463,19 +687,21 @@ const EventDetail = () => {
 
             {/* ── Everything else, folded into dropdowns ── */}
             <Accordion type="multiple" className="rounded-2xl border border-white/10 bg-card/50 backdrop-blur-sm px-5 mb-12">
-              <AccordionItem value="leave-with" className="border-white/10">
-                <AccordionTrigger className={TRIGGER}>What you'll leave with</AccordionTrigger>
-                <Panel className="text-base">
-                  <ul className="space-y-2.5">
-                    {ev.bullets.map((b) => (
-                      <li key={b} className="flex items-start gap-3 text-foreground/85 leading-relaxed">
-                        <CheckCircle2 size={18} className="text-primary mt-1 shrink-0" />
-                        <span className="min-w-0">{b}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </Panel>
-              </AccordionItem>
+              {!posterHero && (
+                <AccordionItem value="leave-with" className="border-white/10">
+                  <AccordionTrigger className={TRIGGER}>What you'll leave with</AccordionTrigger>
+                  <Panel className="text-base">
+                    <ul className="space-y-2.5">
+                      {ev.bullets.map((b) => (
+                        <li key={b} className="flex items-start gap-3 text-foreground/85 leading-relaxed">
+                          <CheckCircle2 size={18} className="text-primary mt-1 shrink-0" />
+                          <span className="min-w-0">{b}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </Panel>
+                </AccordionItem>
+              )}
 
               {ev.audience && ev.audience.length > 0 && (
                 <AccordionItem value="who-for" className="border-white/10">
@@ -568,6 +794,7 @@ const EventDetail = () => {
               </section>
             )}
           </div>
+          )}
         </main>
 
         <Footer />
